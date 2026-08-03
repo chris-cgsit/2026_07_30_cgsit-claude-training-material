@@ -177,7 +177,7 @@ Der Skill sagt das selbst an der betreffenden Stelle: *„Adapt the command to t
 ticket tool."* Genau **drei** Zeilen von 254 sind GitHub-spezifisch — das ist der Grund,
 warum derselbe Skill bei verschiedenen Kunden laufen kann.
 
-Was dazugehört: [`docs/rfcs/TEMPLATE.md`](docs/rfcs/TEMPLATE.md),
+Was dazugehört: [`.claude/skills/rfcs/TEMPLATE.md`](.claude/skills/rfcs/TEMPLATE.md),
 [`docs/rfcs/README.md`](docs/rfcs/README.md) als Index und
 [`docs/rfc-planning-discipline.md`](docs/rfc-planning-discipline.md) mit den Regeln dahinter.
 

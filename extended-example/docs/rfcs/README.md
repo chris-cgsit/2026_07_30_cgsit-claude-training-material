@@ -40,7 +40,9 @@ dem Merge auf **In Review** und geht erst nach einem geprüften Deploy auf **Don
 
 Der Skill führt durch einen Intake: Typ, Komplexität, Priorität, dann die Beschreibung,
 dann leitet er die betroffenen Module **selbst** aus dem Code her und lässt sie bestätigen.
-Vorlage ist [`TEMPLATE.md`](TEMPLATE.md), die Regeln dahinter stehen in
+Vorlage ist [`.claude/skills/rfcs/TEMPLATE.md`](../../.claude/skills/rfcs/TEMPLATE.md) —
+sie liegt beim Skill, nicht hier, damit `/rfcs` mitsamt seiner Vorlage in ein anderes
+Repository kopiert werden kann. Die Regeln dahinter stehen in
 [`../rfc-planning-discipline.md`](../rfc-planning-discipline.md).
 
 Wann überhaupt ein RFC und wann nicht, entscheidet die Tabelle im Skill — Faustregel: im
