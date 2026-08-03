@@ -1,11 +1,22 @@
 # Claude Code Training — Kursmaterial
 
 Alles, was ihr aus der 3-tägigen Claude-Code-Schulung der CGS IT Solutions GmbH mitnehmt,
-in einem Repository. Stand: **v0.11.5**.
+in einem Repository.
+
+## Holen
 
 ```bash
 git clone https://github.com/chris-cgsit/2026_07_30_cgsit-claude-training-material.git
 ```
+
+Ohne git geht es auch: auf der [Releases-Seite](../../releases) unter *Assets* das
+**Source code (zip)** herunterladen und auspacken.
+
+> **Zwei Versionsnummern, und sie meinen Verschiedenes.** Das *Paket* hat eine eigene
+> Nummer (1.0.0, 1.1.0, …) — sie zählt, wie oft dieses Repository neu gepackt wurde.
+> Der *Kursinhalt* darin trägt die Version der Folien, hier **v0.11.5**; sie steht
+> auch in jeder Fußzeile. Wer prüfen will, ob er den aktuellen Stand hat, vergleicht
+> die Kursversion — nicht die Paketversion.
 
 ## Was hier liegt
 
