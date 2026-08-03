@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-project-diagram" style="color:rgba(255,255,255,0.6);"></i> Modul 5 — Agentic Software Development:<br>Der End-to-End-Phasen-Workflow</title>
+    <!-- GENERIERT aus slides-src/modul-05-phasen-workflow/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-project-diagram" style="color:rgba(255,255,255,0.6);"></i> Modul 5 &middot; Agentic Software Development:<br>Der End-to-End-Phasen-Workflow &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-project-diagram" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-project-diagram" style="color:rgba(255,255,255,0.6);"></i> Modul 5</h1>
+                <h2>Agentic Software Development:<br>Der End-to-End-Phasen-Workflow</h2>
+                <p>Tag 2 · ca. 150 Minuten · Kernmodul</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-warum"><span class="num">1</span><span class="what"><strong>Warum Phasen und Gates?</strong> — die Begründung aus Modul 1; Artefakt oder Alibi</span></a>
+                    <a class="step toc-link" href="#/s-kern"><span class="num">2</span><span class="what"><strong>Der Kern-Workflow</strong> — die Kette von Analyse bis Deploy: neun Stationen, ein Mensch-Gate</span></a>
+                    <a class="step toc-link" href="#/s-2d"><span class="num">3</span><span class="what"><strong>Das 2D-Modell</strong> — Phasen kreuzen Truth-Baselines</span></a>
+                    <a class="step toc-link" href="#/s-projektwahl"><span class="num">4</span><span class="what"><strong>Projektwahl &amp; Plan Mode</strong> — der billigste Ort zum Eingreifen, und wo der Kontext geschnitten wird</span></a>
+                    <a class="step toc-link" href="#/s-spec"><span class="num">5</span><span class="what"><strong>Spec-driven Development</strong> — die Spec ist die Wahrheit, der Task ist das Delta</span></a>
+                    <a class="step toc-link" href="#/s-alignment"><span class="num">6</span><span class="what"><strong>Brainstorming &amp; Alignment</strong> — Missverständnis vor dem Code fangen</span></a>
+                    <a class="step toc-link" href="#/s-research"><span class="num">7</span><span class="what"><strong>Auto Research</strong> — verstehen, bevor man löst</span></a>
+                    <a class="step toc-link" href="#/s-bauen"><span class="num">8</span><span class="what"><strong>Bauen</strong> — Vertical Slicing, Atomic Pull Requests, drei Wege zur Parallelität</span></a>
+                    <a class="step toc-link" href="#/s-sdlc"><span class="num">9</span><span class="what"><strong>Agentic SDLC vs. Agentic Programs</strong> — zwei Dinge, ein Wort</span></a>
+                    <a class="step toc-link" href="#/s-beleg"><span class="num">10</span><span class="what"><strong>Der Beleg</strong> — ein real gelebter Workflow, plus Zusammenfassung</span></a>
+                    <a class="step toc-link gate" href="#/s-uebung"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Übung 5</strong> — ein Feature durch alle Phasen</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-bullseye icon-large"></i> Lernziel Modul 5</h2>
+                <div class="lead"><p>Der Teilnehmer kann den kompletten <strong>Phasen-Workflow von Analyse bis Deploy</strong> mit <strong>Gates</strong> und <strong>Artefakten</strong> aufsetzen und durchführen.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Phase</strong> &mdash; jederzeit sagen können, wo im Ablauf die Arbeit gerade steht.</li>
+                    <li><strong>Artefakt</strong> &mdash; jede Phase hinterlässt ein Dokument, das ein Mensch lesen und beurteilen kann.</li>
+                    <li><strong>Gate</strong> &mdash; zwischen zwei Phasen entscheidet jemand oder etwas, ob es weitergeht.</li>
+                </ol>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> „Aufsetzen und durchführen" ist ein Handlungsziel &mdash; am Ende des Moduls läuft die Kette einmal vollständig.</div>
+            </section>
+
+            <section class="section-slide" id="s-warum">
+                <h2><i class="las la-question-circle"></i> Warum überhaupt Phasen und Gates?</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-link icon-large"></i> Rückgriff auf Modul 1</h2>
+<div class="small">
+<ol class="punkte">
+<li><strong>Nicht-deterministisch</strong> — zweimal dieselbe Aufgabe heißt zweimal ein anderer Weg. Der Weg ist nicht wiederholbar, also nicht prüfbar.</li>
+<li><strong>Stateless</strong> — zwischen zwei Sessions bleibt nichts. Was nur im Chat stand, existiert morgen nicht mehr.</li>
+<li><strong>Agent-Schleife</strong> — der Agent handelt selbstständig weiter. Ein Irrtum in Runde 2 wird in Runde 7 zur ausgebauten Fehlarchitektur.</li>
+</ol>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Man kann dem <strong>Weg</strong> nicht trauen und sich auf das <strong>Gedächtnis</strong> nicht verlassen &mdash; verlässlich ist nur, was als Datei liegen bleibt.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-anchor icon-large"></i> Die Antwort: Zwischenstände verankern</h2>
+                <div class="lead"><p>Wenn der Weg nicht reproduzierbar ist, muss man die <strong>Zwischenstände</strong> festhalten &mdash; und zwar so, dass ein Mensch sie in Minuten beurteilen kann.</p></div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Ein langer Lauf</h4>
+                        <p>Prompt rein, 40 Minuten Agent, 60 geänderte Dateien raus.</p>
+                        <p>Prüfbar erst am Ende &mdash; und dann nur noch als Ganzes.</p>
+                        <p>Fehler aus Minute 3 sind in Minute 40 einbetoniert.</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Eine Kette von Phasen</h4>
+                        <p>Jede Phase endet mit einem <strong>lesbaren Artefakt</strong>.</p>
+                        <p>Jedes Artefakt hat ein <strong>Gate</strong>: freigegeben oder nicht.</p>
+                        <p>Der Fehler aus Minute 3 wird in Minute 4 gefunden.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Der Phasen-Workflow ist kein Prozess-Fetisch.<br>Er ist die einzige bekannte Antwort auf <strong>„der Weg ist nicht überprüfbar"</strong>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-vial icon-large"></i> Artefakt oder Alibi?</h2>
+                <div class="lead"><p>Aus Modul 4 kennt ihr die Regel <em>„was nur im Verlauf lebt, ist weg"</em>.<br>Als Phasen-Artefakt reicht das nicht: <strong>eine Datei im Repo ist noch kein Gate.</strong> Vier Prüffragen &mdash; und zu jeder das Alibi, das in der Praxis dafür durchgeht.</p></div>
+<div class="small">
+<ol class="punkte">
+<li><strong>Liegt es im Diff?</strong> — sonst ist es keine Wahrheit, sondern eine Erinnerung.</li>
+<li><strong>Ist es in wenigen Minuten lesbar?</strong> <span class="muted">— Alibi: der 400-Zeilen-Plan. Er hat einen Dateinamen, liegt im Repo — und wird nie geprüft.</span></li>
+<li><strong>Steht ein Ja-Nein-Kriterium drin?</strong> <span class="muted">— Alibi: „sieht gut aus". Das erzeugt eine Diskussion, kein Gate.</span></li>
+<li><strong>Trägt es seinen Nachweis?</strong> <span class="muted">— Alibi: der abgehakte Punkt ohne die Testausgabe darunter.</span></li>
+</ol>
+</div>
+                <div class="merksatz bodenkasten nogo"><i class="las la-ban"></i> Ein Artefakt, das niemand liest, hat kein Gate &mdash; es hat das <strong>Gefühl eines Gates</strong>.<br>Gegenmittel steht im Prompt: <em>„max. eine Bildschirmseite"</em>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-traffic-light icon-large"></i> Was ein Gate ist</h2>
+                <div class="lead"><p>In Modul 4 wart ihr an drei Stellen Torwächter.<br>Ein <strong>Gate</strong> ist dieselbe Stelle, nur <em>aufgeschrieben</em> &mdash; und die entscheidende Nachricht ist: <strong>meistens steht ihr dort gar nicht selbst.</strong></p></div>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-cogs"></i>Mechanisch &mdash; der Normalfall</h4><p>Test, Build, Lint, Hook. Kein Urteilsvermögen, dafür gratis, unbestechlich und nie müde. <strong>Hier gehört die Mehrzahl hin.</strong></p></div>
+                    <div class="card"><h4><i class="las la-robot"></i>Agent &mdash; wo Urteil nötig ist</h4><p>Ein Review-Subagent mit sauberem Kontext gegen feste Kriterien. Skaliert, ermüdet nicht &mdash; irrt aber wie jedes Modell.</p></div>
+                    <div class="card"><h4><i class="las la-user-check"></i>Mensch &mdash; die Ausnahme HUMAN</h4><p>Pflicht genau dort, wo die Entscheidung <strong>nicht rückholbar</strong> ist. Jedes weitere Mensch-Gate kostet Aufmerksamkeit, die anderswo fehlt.</p></div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-balance-scale"></i> <strong>Je irreversibler der nächste Schritt, desto menschlicher das Gate</strong> &mdash; und umgekehrt: Wer den Menschen überall hinstellt, erzeugt die <em>Approval Fatigue</em> aus Modul 4 auf Prozessebene.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-plug icon-large"></i> Wie ein Gate verdrahtet wird</h2>
+                <div class="lead"><p>Ein Gate ist kein Vorsatz, sondern <strong>drei Bauteile</strong> &mdash; und sie sind bewusst getrennt: Der <strong>Skill</strong> führt den Ablauf, der <strong>Subagent</strong> fällt das Urteil, der <strong>Hook</strong> prüft den Nachweis.</p></div>
+                <div class="duo" style="grid-template-columns:1fr 1.1fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Skill &mdash; der Ablauf.</strong> Er ruft den Reviewer, trägt dessen Urteil ein, testet, baut. Und er hält an: <em>bricht der Test, wird nicht committet; bricht der Build, wird nichts kopiert.</em></li>
+                            <li><strong>Subagent &mdash; das Urteil.</strong> Prüft gegen <code>docs/architecture.md</code>. Sein <code>tools:</code>-Eintrag lässt nur Lesen zu &mdash; er <em>kann</em> nichts ändern. Und er hat euren Verlauf nicht.</li>
+                            <li><strong>Hook &mdash; der Nachweis.</strong> Behauptet ein Dokument einen Status, ohne die Review-Notiz mit Datum zu tragen, meldet er das zurück.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.4em;">
+                    <span class="k">/rfc review 001</span><br>
+                    <span class="c">  beauftragt den Subagenten,</span><br>
+                    <span class="c">  übernimmt sein Urteil wörtlich</span><br>
+                    &nbsp;&nbsp;&nbsp;<span class="s">architecture-reviewer</span><br>
+                    <span class="c">     tools: Read, Grep, Glob</span><br>
+                    <br>
+                    <span class="k">/ship 001</span><br>
+                    <span class="c">  mvn -q test</span>   <span class="hl">rot: kein Commit</span><br>
+                    <span class="c">  Abgleich gegen den RFC</span><br>
+                    <br>
+                    <span class="k">/deploy</span><br>
+                    <span class="c">  mvn clean package</span>  <span class="hl">rot: kein release/</span><br>
+                    <br>
+                    <span class="s">rfc-gate.py</span> <span class="c">(PostToolUse)</span><br>
+                    <span class="c">  Status ohne Nachweis</span> <span class="hl">exit 2</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo"><i class="las la-ban"></i> Ein Skill ist eine <strong>Bitte</strong> &mdash; das Modell kann ihm folgen.<br>Ein Test, ein Build oder ein Hook ist eine <strong>Garantie</strong>.<br>Wer ein Gate nur in einen Skill schreibt, hat es <em>beschrieben</em>, nicht gebaut.</div>
+                <div class="stamp">checked am 2026-07-29 gegen cgsit-finance und ctrain-seminar-app</div>
+            </section>
+
+            <section class="section-slide" id="s-kern">
+                <h2><i class="las la-stream"></i> Der Kern-Workflow</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-stream icon-large"></i> Die Kette</h2>
+                <div class="lead"><p>Fünf Phasen, und zwischen je zweien ein Gate.<br><strong>Von neun Stationen steht der Mensch an genau einer.</strong></p></div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:9px;align-items:flex-start;margin:10px auto 4px;">
+<div class="dg-col" style="gap:5px;">
+<div class="dg-proc" style="min-width:104px;padding:8px 10px;">Analyse</div>
+<div class="dg-data" style="font-size:0.42em;padding:6px 12px;"><span>Problem-Statement<br/>Research-Notiz</span></div>
+</div>
+<div class="dg-gate" style="margin-top:16px;"><i class="las la-flag"></i>Analyse-Review</div>
+<div class="dg-col" style="gap:5px;">
+<div class="dg-proc" style="min-width:104px;padding:8px 10px;">Planung</div>
+<div class="dg-data" style="font-size:0.42em;padding:6px 12px;"><span>Spec / RFC mit<br/>Implementation-Checklist</span></div>
+</div>
+<div class="dg-gate" style="margin-top:16px;"><i class="las la-flag"></i>Design-Freigabe</div>
+<div class="dg-col" style="gap:5px;">
+<div class="dg-proc" style="min-width:104px;padding:8px 10px;">Umsetzung</div>
+<div class="dg-data" style="font-size:0.42em;padding:6px 12px;"><span>Code + Tests<br/>im Diff</span></div>
+</div>
+<div class="dg-gate" style="margin-top:16px;"><i class="las la-flag"></i>Code-Review</div>
+<div class="dg-col" style="gap:5px;">
+<div class="dg-proc" style="min-width:104px;padding:8px 10px;">Test</div>
+<div class="dg-data" style="font-size:0.42em;padding:6px 12px;"><span>grüner Lauf — nicht<br/>seine Behauptung</span></div>
+</div>
+<div class="dg-gate" style="margin-top:16px;"><i class="las la-flag"></i>CI grün</div>
+<div class="dg-gate human" style="margin-top:16px;"><i class="las la-user"></i>Deploy-Gate<br/>der Mensch</div>
+<div class="dg-col" style="gap:5px;">
+<div class="dg-proc" style="min-width:104px;padding:8px 10px;">Deploy</div>
+<div class="dg-data" style="font-size:0.42em;padding:6px 12px;"><span>laufende Version<br/>+ aktualisierte Doku</span></div>
+</div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:2px;"></span>Phase</span><span><span class="sw" style="width:11px;height:11px;background:#eef3f8;border:1.5px solid #9db4d6;border-radius:2px;"></span>Artefakt auf der Platte</span><span><i class="las la-flag" style="color:#e94560;"></i> Gate &middot; Maschine oder Agent</span><span><i class="las la-user" style="color:#e67e22;"></i> Gate &middot; Mensch</span></div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-search"></i> Probe für jede Phase: <strong>Kann ich benennen, was am Ende auf der Platte liegt?</strong> Wenn nicht, ist es keine Phase &mdash; es ist eine Hoffnung.</div>
+            </section>
+
+            <section class="section-slide" id="s-2d">
+                <h2><i class="las la-th"></i> Das 2D-Modell &mdash; der eigentliche Bauplan</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-th icon-large"></i> Zwei Dimensionen, nicht eine</h2>
+                <div class="lead"><p>Ein Task läuft <strong>waagrecht durch die Zeit</strong>.<br>Die Wahrheiten, an die er sich hält, <strong>stehen</strong> &mdash; über allen Tasks.</p></div>
+<div class="dg-wrap">
+<div style="text-align:center;"><span class="dg-cap">Der Task &middot; beginnt, läuft durch, endet &middot; vergänglich</span></div>
+<div class="dg compact" style="margin:4px auto 2px;gap:8px;">
+<div class="dg-proc" style="min-width:0;padding:7px 12px;">Analyse</div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-proc" style="min-width:0;padding:7px 12px;">Design</div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-proc" style="min-width:0;padding:7px 12px;">Implement</div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-proc" style="min-width:0;padding:7px 12px;">Test</div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-proc" style="min-width:0;padding:7px 12px;">Deploy</div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-proc" style="min-width:0;padding:7px 12px;">Run</div>
+</div>
+<div style="text-align:center;margin-top:9px;"><span class="dg-cap">Die Baselines &middot; existieren vor und nach jedem Task &middot; dauerhaft</span></div>
+<div class="dg-matrix" style="grid-template-columns:1fr;width:62%;gap:4px;margin:4px auto 0;">
+<div class="mr" style="text-align:center;">Requirements &middot; was gebaut werden soll</div>
+<div class="mr" style="text-align:center;">Architektur &amp; Domain-Modelle</div>
+<div class="mr" style="text-align:center;">Code-Konventionen (Rules)</div>
+<div class="mr" style="text-align:center;">Test-Strategie &amp; Testdaten</div>
+<div class="mr" style="text-align:center;">Release-Safety &amp; Betrieb</div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:2px;"></span>Phase &middot; Kette</span><span><span class="sw" style="width:11px;height:11px;background:#eef3f8;border:1.5px solid #9db4d6;border-radius:2px;"></span>Baseline &middot; Stapel</span></div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-plus"></i> Ein Task <strong>respektiert</strong> die Baselines und <strong>schreibt sie als Delta fort</strong> &mdash; er erfindet sie nicht neu.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-crosshairs icon-large"></i> Am Kreuz sitzt das Gate</h2>
+                <div class="lead"><p>Dasselbe Raster, jetzt gefüllt: <strong>jede Phase kreuzt genau eine Baseline</strong>.</p></div>
+<div class="dg-wrap">
+<div class="dg-matrix" style="grid-template-columns:104px repeat(6,minmax(0,1fr));">
+<div class="mcorner">Baselines <i class="las la-arrow-down"></i></div>
+<div class="mh">Analyse</div>
+<div class="mh">Design</div>
+<div class="mh">Implement</div>
+<div class="mh">Test</div>
+<div class="mh">Deploy</div>
+<div class="mh">Run</div>
+<div class="mr">Requirements</div>
+<div class="mx"><b>Problem Statement</b><i class="las la-flag"></i> Analyse-Review</div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mr">Architektur &amp; Domain</div>
+<div class="mc"></div>
+<div class="mx"><b>Proposed Design</b><i class="las la-flag"></i> Design-Gate</div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mr">Code-Konventionen</div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mx"><b>Code</b><i class="las la-flag"></i> Self-Review</div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mr">Test-Strategie</div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mx"><b>Tests</b><i class="las la-flag"></i> Test-Layer-Check</div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mr">Release- &amp; Prod-Safety</div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mx"><b>Deploy</b><i class="las la-user"></i> Deploy-Gate</div>
+<div class="mc"></div>
+<div class="mr">Betrieb</div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mc"></div>
+<div class="mx"><b>Prod-Zustand</b><i class="las la-flag"></i> Closeout</div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:2px;"></span>Phase</span><span><span class="sw" style="width:11px;height:11px;background:#eef3f8;border:1.5px solid #9db4d6;border-radius:2px;"></span>Baseline</span><span><span class="sw" style="width:11px;height:11px;background:#fdeef1;border:1.5px solid #e94560;border-radius:2px;"></span>Delta + Gate</span></div>
+</div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Die Diagonale ist die ganze Aussage: <strong>kein Kreuz doppelt, keine Baseline übersprungen.</strong> Wer eine Phase ohne ihre Baseline fährt, hat kein Artefakt und nichts zu prüfen.</div>
+                <div class="stamp">checked am 2026-07-21 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-shield icon-large"></i> Ehrlichkeit als Teil des Modells</h2>
+                <div class="merksatz sm"><i class="las la-quote-left"></i> „Der volle 4-Schicht-Stack ist <strong>unsere eigene Synthese</strong> &mdash; von keinem der beiden Frameworks als Standard belegt (<strong>bewusste Design-Wette, kein Industrie-Standard</strong>)." &mdash; RFC-223, Abschnitt „Benchmark-Verdikt 2D", 2026-07-01</div>
+<div class="left-80 small">
+<p>Extern belegt ist nur ein Teil: die <strong>Trennung Truth/Delta</strong>
+                    (OpenSpec trennt <code>specs/</code> von <code>changes/</code>) und die
+                    <strong>horizontale Pipeline</strong> (QRSPI). Die geschichtete Vertikale
+                    über alle fünf Ebenen ist eine eigene Wette.</p>
+</div>
+            </section>
+
+            <section class="section-slide" id="s-projektwahl">
+                <h2><i class="las la-map-signs"></i> Projektwahl &amp; Plan Mode</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-map-signs icon-large"></i> Projektwahl für den ersten Durchlauf</h2>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Gut geeignet für den ersten Durchlauf</h4>
+                        <p>Ein Projekt mit <strong>lauffähigem Build und Tests</strong> &mdash; das mechanische Gate muss existieren.</p>
+                        <p><strong>Überschaubarer Umfang</strong>, damit der Agent das System erfassen kann.</p>
+                        <p>Ein <strong>echtes, kleines Feature</strong> mit klarem Abnahmekriterium.</p>
+                        <p>Ein Bereich, in dem <strong>ihr</strong> das Urteil habt &mdash; ihr sitzt an den Gates.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Schlecht für den ersten Durchlauf</h4>
+                        <p>Kein Test, kein Build &mdash; dann gibt es nichts, was objektiv grün wird.</p>
+                        <p>Der kritischste Produktionsdienst &mdash; falscher Ort zum Üben.</p>
+                        <p>Ein Feature, dessen Fachlichkeit noch verhandelt wird.</p>
+                        <p>„Alles auf einmal migrieren" &mdash; kein Gate ist je erreichbar.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp"><i class="las la-lightbulb"></i> Der erste Durchlauf soll den <strong>Workflow</strong> beweisen, nicht das Projekt retten.<br>Kleines Feature, vollständige Kette.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-drafting-compass icon-large"></i> Plan Mode</h2>
+                <div class="lead"><p>Claude Code kennt einen Modus, in dem der Agent <strong>recherchiert und plant, aber nichts schreibt</strong> &mdash; am Ende steht ein Plan, den man annimmt oder ablehnt.</p></div>
+<div class="steps">
+<div class="step"><span class="num">1</span><span class="what"><strong>Planen lassen</strong> — der Agent liest, sucht, versteht. Keine Datei wird verändert.</span></div>
+<div class="step gate"><span class="num"><i class="las la-flag"></i></span><span class="what"><span class="gate-badge">GATE</span> <strong>Plan REVIEWEN</strong> — nicht überfliegen. Lesen, korrigieren, ablehnen.</span></div>
+<div class="step"><span class="num">2</span><span class="what"><strong>Dann erst Code</strong> — und zwar gegen den freigegebenen Plan, nicht gegen die ursprüngliche Idee.</span></div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-coins"></i> Der Plan ist der <strong>billigste Ort zum Eingreifen</strong>.<br>Ein falscher Satz im Plan kostet 20 Sekunden.<br>Derselbe Fehler in 30 Dateien kostet einen Tag.</div>
+                <div class="stamp">checked am 2026-07-21 gegen Doku</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-clipboard-check icon-large"></i> Wie man einen Plan wirklich reviewt</h2>
+                <div class="lead"><p>Sechs Fragen an jeden Plan &mdash; der Plan wird geprüft wie ein Pull Request (PR), nicht gelesen wie ein Aufsatz.</p></div>
+<div class="small">
+<ol class="punkte">
+<li><strong>Löst der Plan das richtige Problem?</strong> Nicht: ist er gut geschrieben. Plausible Prosa ist gratis.</li>
+<li><strong>Nennt er konkrete Dateien?</strong> Ein Plan ohne Pfade ist ein Aufsatz, kein Plan.</li>
+<li><strong>Passt er zur bestehenden Architektur?</strong> Oder baut er stillschweigend eine zweite daneben?</li>
+<li><strong>Steht drin, wie man es prüft?</strong> Welcher Test, welcher Endpunkt, welche Ausgabe — vor dem Code, nicht danach.</li>
+<li><strong>Ist er zerlegt?</strong> Phasen, die einzeln lauffähig sind — oder ein Block „dann bau ich das halt".</li>
+<li><strong>Was fehlt?</strong> Die teuersten Planfehler sind Auslassungen, keine falschen Sätze.</li>
+</ol>
+</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-cut icon-large"></i> Wo der Kontext geschnitten wird</h2>
+                <div class="lead"><p>Plan Mode ist die <strong>Recherchephase vor einem Gate</strong>, nicht das Gate selbst.<br>Und jede Phasengrenze, an der ein <strong>Artefakt entsteht</strong>, ist zugleich ein verlustfreier Schnitt.</p></div>
+                <div class="duo" style="grid-template-columns:1.5fr 1fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Recherchieren</strong> &mdash; Problem und Umfeld verstehen. Im <strong>Plan Mode</strong>, damit nichts geschrieben wird, solange der Scope wackelt.</li>
+                            <li><strong>Grob planen und festhalten</strong> &mdash; Plan-Modus <em>verlassen</em> (Schreiben ist ein Edit), Problem Statement und grobes Design in die Spec.</li>
+                            <li><strong>Jetzt schneiden:</strong> der Zustand steht im Artefakt, nicht mehr nur im Verlauf &mdash; <code>/clear</code> kostet nichts. Dieselbe Logik steckt in <em>jedem</em> Workflow-Framework (Modul 6).</li>
+                            <li><strong>Fein-Design</strong> &mdash; wieder Plan Mode, Einstieg ist die Spec. Ergebnis: Schritte und Abnahme.</li>
+                            <li><strong>Schneiden, dann bauen</strong> &mdash; Schritt für Schritt. Wird es <em>innerhalb</em> lang: <code>/compact</code>, nicht <code>/clear</code>.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="k">Recherche</span>     <span class="c">Plan Mode — nur lesen</span><br>
+                    &nbsp;&nbsp;&nbsp;|<br>
+                    <span class="k">Spec schreiben</span> <span class="c">Plan-Modus aus</span>  <span class="hl">ARTEFAKT</span><br>
+                    &nbsp;&nbsp;&nbsp;|  <span class="hl">/clear</span>   <span class="c">verlustfrei</span><br>
+                    <span class="k">Fein-Design</span>   <span class="c">Plan Mode</span>      <span class="hl">ARTEFAKT</span><br>
+                    &nbsp;&nbsp;&nbsp;|  <span class="hl">/clear</span><br>
+                    <span class="k">Bauen</span>        <span class="c">Schritt 1 … n</span><br>
+                    &nbsp;&nbsp;&nbsp;|  <span class="hl">/compact</span> <span class="c">nur innerhalb</span><br>
+                    <br>
+                    <span class="c"># /clear an Artefakt-Grenzen,</span><br>
+                    <span class="c"># /compact innerhalb einer Phase</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Falle: Die Plan-Freigabe bietet „Ja, jetzt editieren" an &mdash; damit überspringt man die eigenen Gates.<br><strong>Ein Werkzeug-Gate ist noch kein Prozess-Gate.</strong></div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/permission-modes</div>
+            </section>
+
+            <section class="section-slide" id="s-spec">
+                <h2><i class="las la-file-contract"></i> Spec-driven Development</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-contract icon-large"></i> Die Spec ist die Wahrheit</h2>
+                <div class="lead"><p><strong>Spec-driven Development</strong> heißt: nicht der Code ist die maßgebliche Beschreibung des Systems, sondern eine gepflegte <strong>Spezifikation</strong> &mdash; und jede Änderung ist ein <strong>Delta</strong> dagegen.</p></div>
+<div class="split">
+<div>
+<h4><i class="las la-mountain"></i> Truth (steht)</h4>
+<p>Requirements-Doku, Architektur-Doku, Domain-Modelle mit ihren
+                        Invarianten.</p>
+<p>Wird nur durch abgeschlossene Deltas fortgeschrieben.</p>
+</div>
+<div>
+<h4><i class="las la-exchange-alt"></i> Delta (vergeht)</h4>
+<p>Der einzelne RFC / die einzelne Spec für dieses eine Vorhaben.</p>
+<p>Sagt explizit: <em>was kommt neu, was ändert sich, was fällt weg.</em></p>
+</div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-sync"></i> Nach dem Deploy wird das Delta <strong>zurück in die Truth gemerged</strong>.<br>Passiert das nicht, driftet die Doku &mdash; und der Agent baut ab morgen gegen eine Lüge.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-check-double icon-large"></i> Das Herzstück jeder Spec: die Done-Definition</h2>
+                <div class="lead"><p>Modul 4 gab euch das Abnahmekriterium für <em>eine Iteration</em> &mdash; die Done-Definition ist dasselbe für das <em>ganze Vorhaben</em>, und sie sieht <strong>je nach Typ völlig anders aus</strong>.</p></div>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Typ</th>
+                <th>Done-Definition</th>
+                <th>Beweis</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>Feature</td><td>„User kann X tun"</td><td>E2E-Test, der X verifiziert</td></tr>
+                <tr><td>Refactor</td><td>„Bug-Typ Y ist strukturell unmöglich"</td><td>Test, der Y aktiv ausschließt</td></tr>
+                <tr><td>Migration</td><td>„Alter Zustand weg, neuer zu 100 % abgedeckt"</td><td>Query, die es beweist</td></tr>
+                <tr><td>Cleanup</td><td>„Symbol existiert nicht mehr"</td><td><code>grep</code> zeigt 0 Treffer</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten nogo"><i class="las la-ban"></i> Wer die Done-Definition nicht ausformulieren kann, hat kein Planungsproblem &mdash; er hat ein <strong>Verständnisproblem</strong>.<br>Der Code wird es nicht lösen.</div>
+                <div class="stamp">checked am 2026-07-21 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-hand-paper icon-large"></i> Das Design-Gate &mdash; „Brain Surgery Moment"</h2>
+                <div class="lead"><p>Ein Haken in der Spec: <em>„Design freigegeben &mdash; ab hier ist Code erlaubt."</em> Vorher: <strong>null Zeilen Code</strong>.</p></div>
+                <div class="merksatz"><i class="las la-coins"></i> An dem Punkt, an dem das Design fertig und <strong>noch kein Code geschrieben</strong> ist, ist eine Korrektur fast gratis.<br>Jede Minute später wird sie teurer.</div>
+                <div class="incident">
+                    <span class="datum">2026-05-26 &mdash; RFC-184 (cgsit-finance)</span>
+                    Ein Architektur-Refactor wurde geplant, dann in „MVP + Cleanup follow-up" zerlegt und nur zur Hälfte umgesetzt. Vier Tage später erzeugte genau diese Halb-Architektur den Privacy-Bug, den der RFC hätte verhindern sollen.
+                    <span class="lehre">Das war kein Code-Bug &mdash; das war ein Planungs-Prozess-Bug. Konsequenz: das Design-Gate ist seither Pflicht bei Refactor, Migration und allem, was Privacy, Geld oder Mandantengrenzen berührt.</span>
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-alignment">
+                <h2><i class="las la-comments"></i> Brainstorming, Planning &amp; Alignment</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-comments icon-large"></i> Drei Gespräche, nicht eins</h2>
+                <div class="lead"><p>Das Modell ist darauf optimiert, <strong>hilfreich zu wirken</strong> &mdash; es liefert lieber sofort eine Lösung als eine ehrliche Optionsliste.<br>Wer alle drei Gespräche in <em>einen</em> Prompt packt, bekommt nur das dritte: <strong>die Optionen wurden nie erwogen.</strong></p></div>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-lightbulb"></i>Brainstorming</h4><p>Divergent: Optionen und Annahmen, <strong>ohne</strong> festgelegte Lösung.<br>Kippt zu: „Ich habe da schon mal etwas gebaut."</p></div>
+                    <div class="card"><h4><i class="las la-drafting-compass"></i>Planning</h4><p>Konvergent: eine Option, zerlegt, mit Prüfkriterien. Ergebnis ist ein Artefakt.<br>Kippt zu: Plan ohne Dateipfade.</p></div>
+                    <div class="card"><h4><i class="las la-handshake"></i>Alignment</h4><p>Bestätigend: „Habe ich dich richtig verstanden?"<br>Kippt zu: gar nicht &mdash; es fühlt sich überflüssig an.</p></div>
+                </div>
+<div class="prompt good" style="font-size:0.44em;">
+<span class="prompt-label"><i class="las la-check-circle"></i> Brainstorming erzwingen — Lösung verbieten</span>
+Give me three options with trade-offs and the assumption each one rests on.
+Do not decide, do not write code, do not recommend one.
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-handshake icon-large"></i> Alignment als Pflicht-Schleife</h2>
+                <div class="lead"><p>Eine Spec hat eine formale Abnahme, eine <strong>spontane Zuruf-Aufgabe hat keine</strong> &mdash; also ersetzt eine kurze Bestätigungsschleife die fehlende Abnahme.</p></div>
+<div class="steps">
+<div class="step"><span class="num">1</span><span class="what"><strong>Verstanden:</strong> ein bis zwei Zeilen, was der Agent aus der Eingabe gelesen hat.</span></div>
+<div class="step"><span class="num">2</span><span class="what"><strong>Plan:</strong> was konkret geändert wird — Dateien, Verhalten, betroffene Ansichten.</span></div>
+<div class="step human"><span class="num"><i class="las la-user"></i></span><span class="what"><span class="gate-badge human">HUMAN</span> <strong>Auf OK warten</strong> — außer der Mensch sagt ausdrücklich „mach einfach".</span></div>
+</div>
+                <div class="incident">
+                    <span class="datum">2026-06-09 &mdash; cgsit-finance</span>
+                    Mehrere Änderungsrunden an einer Ansicht liefen ohne diese Schleife. Ergebnis: eine doppelte Box und ein Zugriffs-Bug fielen erst <strong>nach dem Deploy</strong> auf.
+                    <span class="lehre">Seither ist der Understanding-Loop für alle Nicht-Spec-Eingaben Pflicht, die zu Commit oder Deploy führen. Ausgenommen: Tippfehler und Einzeiler &mdash; sonst wird jede Kleinigkeit zum Projekt.</span>
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-research">
+                <h2><i class="las la-search-plus"></i> Auto Research &amp; Context-Isolation</h2>
+                <p>Verstehen, bevor man löst</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-search-plus icon-large"></i> Auto Research &amp; Context-Isolation</h2>
+                <div class="lead"><p>Vor dem Design ein eigener <strong>Research-Schritt</strong> &mdash; in einem <strong>Subagenten mit sauberem Kontext</strong>, dessen Auftrag bewusst <em>keine</em> Lösungsrichtung enthält.</p></div>
+<div class="prompt good"><span class="prompt-label">Research-Auftrag — ohne Lösungs-Framing</span>Understand subsystem X. List facts, constraints, invariants and options.
+Do NOT propose a solution. Cite file:line for every claim.</div>
+                <div class="merksatz bodenkasten"><i class="las la-brain"></i> Gegen <strong>„completion bleed"</strong>: Liegt das Ticket im Kontext, baut der Agent die naheliegende Lösung, bevor er das System verstanden hat.<br>Der teure Denkfehler passiert dann <em>vor</em> dem Design &mdash; nicht als halb gebaute Lösung.</div>
+                <div class="stamp">checked am 2026-07-21 gegen cgsit-finance</div>
+            </section>
+
+            <section class="section-slide" id="s-bauen">
+                <h2><i class="las la-layer-group"></i> Bauen: Slicing, Atomic PRs, Parallelität</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-layer-group icon-large"></i> Vertical Slicing</h2>
+                <div class="lead"><p>Vertikal statt schichtweise schneiden kennt ihr aus der agilen Praxis.<br>Neu ist der <strong>Preis</strong>: Ein Agent baut eine horizontale Schicht in einer Stunde <em>fertig</em> &mdash; die falsche Annahme aus Schicht 1 fällt erst in Schicht 3 auf.<br><strong>Tempo macht schlechte Zerlegung teurer, nicht billiger.</strong></p></div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Horizontal &mdash; Schicht für Schicht</h4>
+                        <p>Monatelang nichts abzunehmen: <strong>kein Gate ist erreichbar</strong>.</p>
+                        <p>Der Integrationsfehler zeigt sich ganz am Schluss &mdash; dann aber in allen Schichten gleichzeitig.</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Vertikal &mdash; dünne Scheibe</h4>
+                        <p><em>Ein</em> Anwendungsfall durch alle Schichten: Endpunkt, Service, Persistenz, Test.</p>
+                        <p>Jede Scheibe hat ihr eigenes Gate &mdash; der Integrationsfehler zeigt sich in Scheibe 1.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-cut"></i> Prüffrage für jede Scheibe: <strong>„Ist dieses Paket für sich allein deploybar und umkehrbar?"</strong> Wenn nein &mdash; mit dem nächsten zusammenlegen, nicht einzeln ausliefern.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-code-branch icon-large"></i> Refactoring &amp; Atomic PRs</h2>
+                <div class="lead"><p>Bei <strong>Features</strong> ist Aufteilen gut &mdash; jede Scheibe liefert Nutzen; bei <strong>Refactorings</strong> ist Aufteilen gefährlich.</p></div>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Typ</th>
+                <th>Wert ist…</th>
+                <th>Aufteilen in mehrere Deploys?</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><strong>Feature</strong></td><td>neue sichtbare Funktion</td><td>ja &mdash; jede Phase liefert für sich Nutzen</td></tr>
+                <tr><td><strong>Refactor</strong></td><td>eine strukturelle Eigenschaft</td><td><strong>nein &mdash; atomarer Deploy Pflicht</strong></td></tr>
+                <tr><td><strong>Migration</strong></td><td>Daten-/API-Wandel</td><td>nur mit Rollback-Plan und dokumentierten Zwischenzuständen</td></tr>
+                <tr><td><strong>Cleanup</strong></td><td>toter Code, Doku, Tests</td><td>ja, trivial</td></tr>
+                </tbody>
+                </table>
+                <div class="incident">
+                    <span class="datum">Regel aus RFC-184 &mdash; cgsit-finance, CLAUDE.md §3</span>
+                    „Bei Architektur-Refactors ist die <strong>Halb-Architektur strikt schlechter als die alte komplette Architektur</strong> &mdash; sie hat alle Risiken beider Welten gleichzeitig." Belegt: Backend-Schicht getrennt, Frontend nicht getrennt <i class="las la-long-arrow-alt-right ar"></i> der Bug-Typ bestand in der Vermittlungsschicht weiter.
+                    <span class="lehre">Verboten sind seither: „Backend zuerst, Frontend später", „MVP jetzt, Cleanup als Folge-Ticket", „Phase 1 deployt, Phase 2 anderes Ticket". Wenn die Zeit nicht reicht: <strong>Umfang kürzen, nicht halb umsetzen.</strong></span>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-users-cog icon-large"></i> Parallel Agent Development</h2>
+                <div class="lead"><p>Parallelität verspricht Faktor 4 und liefert selten Faktor 2.<br>Der Grund ist nicht die Technik: Vier Agenten produzieren vier Artefakte, die <strong>eine</strong> Person abnehmen muss.<br><strong>Der Engpass wandert vom Bauen zum Beurteilen.</strong></p></div>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Parallelisiert gut</h4>
+                        <p><strong>Lesende Arbeit</strong> &mdash; Recherche, Analyse, Review: getrennte Kontexte, kein Konflikt.</p>
+                        <p><strong>Getrennte Arbeitsbäume</strong> für wirklich disjunkte Features.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Parallelisiert schlecht</h4>
+                        <p>Zwei Agenten in <strong>einem</strong> Arbeitsbaum &mdash; sie überschreiben sich.</p>
+                        <p>Gemeinsame Schnittstelle &mdash; beide ändern denselben Vertrag, keiner weiß es.</p>
+                    </div>
+                </div>
+                <div class="incident">
+                    <span class="datum">2026-07-01 &mdash; cgsit-finance</span>
+                    Parallele Container-Builds ließen die Entwicklungsmaschine regelmäßig in den Speicher laufen. Statt einer Konvention wurde ein <strong>Hook</strong> eingebaut, der einen zweiten gleichzeitigen Build hart blockiert.
+                    <span class="lehre">Wo Parallelität nachweislich schadet, hilft keine Regel im Dokument &mdash; nur eine Sperre, die der Agent nicht umgehen kann.</span>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-users icon-large"></i> Wege zur Parallelität</h2>
+                <div class="lead"><p>Sie unterscheiden sich in einer Frage: <strong>müssen die Arbeiter miteinander reden?</strong></p></div>
+<div class="dg-wrap">
+<div class="topo">
+<div class="tp"><div class="tp-pic"><div class="row"><div class="nd">W1</div><div class="nd">W2</div><div class="nd">W3</div></div></div><div class="tp-name">Git-Worktrees</div><div class="tp-say">Niemand redet. <strong>Ihr</strong> koordiniert.<br/>Getrennte Features, volle Kontrolle. Kosten gering.</div></div>
+<div class="tp"><div class="tp-pic"><div class="row"><div class="nd lead">Lead</div></div><div class="row"><i class="las la-long-arrow-alt-up ar"></i><i class="las la-long-arrow-alt-up ar"></i><i class="las la-long-arrow-alt-up ar"></i></div><div class="row"><div class="nd">S1</div><div class="nd">S2</div><div class="nd">S3</div></div></div><div class="tp-name">Subagenten</div><div class="tp-say">Melden nur <strong>nach oben</strong>.<br/>Fokussierte Zuarbeit, bei der nur das Ergebnis zählt. Kosten gering.</div></div>
+<div class="tp"><div class="tp-pic"><div class="row"><div class="nd lead">Lead</div></div><div class="row"><i class="las la-long-arrow-alt-up ar"></i><i class="las la-long-arrow-alt-up ar"></i><i class="las la-long-arrow-alt-up ar"></i></div><div class="row"><div class="nd">A</div><i class="las la-arrows-alt-h ar talk"></i><div class="nd">B</div><i class="las la-arrows-alt-h ar talk"></i><div class="nd">C</div></div></div><div class="tp-name">Agent Teams <em>experimentell</em></div><div class="tp-say">Schreiben <strong>einander</strong>, geteilte Aufgabenliste.<br/>Recherche, Review, konkurrierende Hypothesen. Kosten <strong>deutlich höher</strong>.</div></div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:50%;"></span>Arbeiter</span><span><span class="sw" style="width:11px;height:11px;background:#6c5ce7;border-radius:50%;"></span>Lead</span><span><i class="las la-arrows-alt-h" style="color:#6c5ce7;"></i> reden miteinander</span></div>
+</div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Standardmäßig aus:</strong> Agent Teams brauchen <code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</code>. Der Lead spawnt auf eure Ansage, nie von selbst.</li>
+                    <li><strong>Die stärksten Fälle sind Denk-, nicht Bauaufgaben:</strong> drei Reviewer mit verschiedenen Brillen, oder fünf Hypothesen, die sich gegenseitig widerlegen sollen.</li>
+                </ol>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Für sequenzielle Arbeit, gleiche Dateien oder viele Abhängigkeiten ist <strong>eine</strong> Session besser.<br>Zwei Mitglieder in derselben Datei überschreiben sich.</div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/agent-teams</div>
+            </section>
+
+            <section class="section-slide" id="s-sdlc">
+                <h2><i class="las la-sitemap"></i> Agentic SDLC vs. Agentic Programs</h2>
+                <p>Zwei Dinge, ein Wort</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-sitemap icon-large"></i> Agentic SDLC vs. Agentic Programs</h2>
+<div class="split">
+<div>
+<h4><i class="las la-recycle"></i> Agentic SDLC</h4>
+<p>Der <strong>Entwicklungsprozess</strong> ist agentisch: Agenten
+                        analysieren, planen, bauen, testen und reviewen — entlang von Phasen
+                        und Gates.</p>
+<p>Das <strong>Produkt</strong> ist ganz normale Software.</p>
+<p>Gates schützen das <strong>Repository</strong>.</p>
+<p><strong>Darum geht es in diesem Kurs.</strong></p>
+</div>
+<div>
+<h4><i class="las la-robot"></i> Agentic Programs</h4>
+<p>Das <strong>Produkt selbst</strong> enthält Agenten: es plant, ruft
+                        Werkzeuge auf und handelt zur Laufzeit beim Anwender.</p>
+<p>Der Entwicklungsprozess kann dabei klassisch sein.</p>
+<p>Gates schützen den <strong>Anwender in Produktion</strong>.</p>
+<p>Eigene Disziplin — nicht Gegenstand dieses Kurses.</p>
+</div>
+</div>
+                <div class="merksatz bodenkasten nogo"><i class="las la-ban"></i> Beides heißt „agentic" und wird ständig verwechselt.<br>Wer die Begriffe mischt, diskutiert im Team aneinander vorbei &mdash; besonders wenn es um <strong>Sicherheit und Haftung</strong> geht.</div>
+                <div class="stamp">checked am 2026-07-21 gegen Doku</div>
+            </section>
+
+            <section class="section-slide" id="s-beleg">
+                <h2><i class="las la-clipboard-list"></i> Der Beleg: ein real gelebter Workflow</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-clipboard-list icon-large"></i> Der CGS-Workflow &mdash; verdichtet</h2>
+<div class="steps" style="font-size:0.56em;">
+<div class="step"><span class="num">1</span><span class="what"><strong>Plan / Clarify</strong> — bei unklarem Umfang zuerst nachfragen. <em>(Sub-Schritt 1b: Understanding-Loop bei Zuruf-Aufgaben)</em></span></div>
+<div class="step"><span class="num">2</span><span class="what"><strong>Spec oder Ticket?</strong> — Entscheidungstabelle: neues Feature/Architektur <i class="las la-long-arrow-alt-right ar"></i> RFC, kleiner Fix <i class="las la-long-arrow-alt-right ar"></i> Ticket.</span></div>
+<div class="step gate"><span class="num"><i class="las la-flag"></i></span><span class="what"><span class="gate-badge">2a · GATE</span> <strong>Analyse-Review</strong> (Draft <i class="las la-long-arrow-alt-right ar"></i> Accepted): richtiges Problem? Done-Definition prüfbar? Test-Strategie vorgesehen?</span></div>
+<div class="step"><span class="num">3</span><span class="what"><strong>Spec / Konzept</strong> — Architektur- und Domain-Dokumente <em>zuerst lesen</em>, dann das Fach-Dokument fortschreiben.</span></div>
+<div class="step gate"><span class="num"><i class="las la-flag"></i></span><span class="what"><span class="gate-badge">3a · GATE</span> <strong>Design-Freigabe + Design-Review</strong> — <strong>0 Code davor.</strong> Haken nicht gesetzt <i class="las la-long-arrow-alt-right ar"></i> das Werkzeug warnt.</span></div>
+<div class="step"><span class="num">4–5</span><span class="what"><strong>Implementieren + lokal verifizieren</strong> — Code und Tests zusammen, Test-Ebene nach Entscheidungsmatrix.</span></div>
+<div class="step"><span class="num">6</span><span class="what"><strong>Checkliste nachziehen</strong> <em>(6a: Doku-Pflichten gegen die geänderten Pfade prüfen — gleicher Commit; 6b: Migrations-Sicherheitscheck)</em></span></div>
+<div class="step gate"><span class="num"><i class="las la-flag"></i></span><span class="what"><span class="gate-badge">7b · GATE</span> <strong>Self-Review (Pflicht)</strong> — feste Checkliste; in sensiblen Bereichen zusätzlich ein Review-Subagent vor dem Commit.</span></div>
+<div class="step"><span class="num">8–11</span><span class="what"><strong>Commit <i class="las la-long-arrow-alt-right ar"></i> Push <i class="las la-long-arrow-alt-right ar"></i> CI</strong> — Push autonom, CI ist das mechanische Gate. Wartezeit für den lokalen Rauchtest nutzen.</span></div>
+<div class="step human"><span class="num"><i class="las la-user"></i></span><span class="what"><span class="gate-badge human">13 · HUMAN</span> <strong>Vor dem Deploy immer fragen</strong> — Datenbank-Backup davor, wenn Migrationen dabei sind.</span></div>
+<div class="step"><span class="num">14</span><span class="what"><strong>Deploy + verifizieren</strong> <em>(14a: Betriebsbereitschafts-Check — Alarme, Metriken, Fehlermuster, Betriebsdoku)</em></span></div>
+<div class="step gate"><span class="num"><i class="las la-flag"></i></span><span class="what"><span class="gate-badge">15a · GATE</span> <strong>Closeout-Review</strong> — Done-Definition erfüllt? Bug-Typ strukturell unmöglich? Spec fortgeschrieben? Bei Nein: Status bleibt offen.</span></div>
+</div>
+                <div class="stamp">checked am 2026-07-21 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-balance-scale icon-large"></i> Wann der volle Ablauf zu viel ist</h2>
+                <div class="lead"><p>Die ehrliche Kehrseite: nicht jede Änderung verdient die volle Kette.</p></div>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Voller Ablauf</h4>
+                        <p>Mehrere Module betroffen, neue Architektur, Migration, Refactoring.</p>
+                        <p>Sensible Bereiche: Geld, Rechte, personenbezogene Daten, Mandantengrenzen.</p>
+                        <p>Etwas, das ihr in sechs Monaten noch verstehen müsst.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Abgekürzt</h4>
+                        <p>Ein bis zwei Dateien, klarer Umfang, keine Wirkung über das Modul hinaus: Ticket, machen, ausliefern.</p>
+                        <p>Tippfehler, Beschriftung, Formatierung.</p>
+                        <p>Die Disziplin besteht darin, zu <strong>merken, wann man die Grenze überschreitet</strong> &mdash; nicht darin, jeden Tippfehler zum Projekt zu machen.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo"><i class="las la-ban"></i> Ein Prozess, den alle umgehen, ist schlechter als ein kleinerer, den alle einhalten.<br>Die <strong>Zeremonie-Falle</strong> ist ein eigenes Thema in Modul 6.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-flag-checkered icon-large"></i> Modul 5 in fünf Sätzen</h2>
+<div class="small">
+<ol class="punkte">
+<li>Weil der <strong>Weg</strong> nicht prüfbar ist, verankert man <strong>Zwischenstände</strong> als reviewbare Artefakte.</li>
+<li>Jede Phase hat <strong>genau ein Artefakt</strong> und <strong>genau ein Gate</strong> — sonst ist sie keine Phase.</li>
+<li>Der Task läuft <strong>horizontal</strong>, die Wahrheiten stehen <strong>vertikal</strong>; am Kreuz liegt das Delta.</li>
+<li>Der <strong>Plan</strong> ist der billigste Ort zum Eingreifen — die <strong>halb gebaute Architektur</strong> der teuerste.</li>
+<li>Jede Regel braucht einen <strong>datierten Auslöser</strong>. Regeln ohne Vorfall werden nicht befolgt.</li>
+</ol>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Wer nur eine Sache mitnimmt: <strong>Nenne für jede Phase das Artefakt, das am Ende auf der Platte liegt.</strong> Alles andere folgt daraus.</div>
+            </section>
+
+            <section id="s-uebung">
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 5 &mdash; Ein Feature durch alle Phasen</h2>
+<div class="uebung">
+<h3><i class="las la-tasks"></i> Aufgabe</h3>
+<p>Baut am Beispielprojekt <code>seminar-api</code> (Quarkus — Seminare und
+                    Buchungen) ein Feature im <strong>vollen Phasen-Workflow</strong>. Vorschlag:
+                    <em>„Eine Buchung kann storniert werden; ein storniertes Seminar gibt seinen
+                    Platz wieder frei."</em></p>
+<div class="small" style="margin-top:8px;">
+<strong>Pflicht — ein Artefakt pro Phase, jede Phase mit Gate:</strong>
+<ul style="margin-top:4px;">
+<li><i class="las la-angle-right"></i> <strong>Analyse</strong> <i class="las la-long-arrow-alt-right ar"></i> <code>analysis.md</code> — Problem, Fakten mit <code>file:line</code>, offene Fragen. Gate: richtiges Problem?</li>
+<li><i class="las la-angle-right"></i> <strong>Planung</strong> <i class="las la-long-arrow-alt-right ar"></i> <code>spec.md</code> mit <strong>Done-Definition</strong> und Phasen P1…Pn. Gate: <em>Design freigegeben — ab hier Code</em>.</li>
+<li><i class="las la-angle-right"></i> <strong>Umsetzung</strong> <i class="las la-long-arrow-alt-right ar"></i> Diff einer <strong>vertikalen Scheibe</strong> (Endpunkt <i class="las la-long-arrow-alt-right ar"></i> Service <i class="las la-long-arrow-alt-right ar"></i> Persistenz). Gate: Self-Review, Diff gelesen.</li>
+<li><i class="las la-angle-right"></i> <strong>Test</strong> <i class="las la-long-arrow-alt-right ar"></i> Ausgabe von <code>mvn test</code>. Gate: grün, nicht behauptet-grün.</li>
+<li><i class="las la-angle-right"></i> <strong>Deploy-Ersatz</strong> <i class="las la-long-arrow-alt-right ar"></i> Commit auf einem Branch. Gate: <strong>Mensch</strong> gibt frei.</li>
+<li><i class="las la-angle-right"></i> <strong>Closeout</strong> <i class="las la-long-arrow-alt-right ar"></i> <code>spec.md</code> fortgeschrieben. Gate: Done-Definition wirklich erfüllt?</li>
+</ul>
+</div>
+<div class="ziel">
+<strong>Verifizierbares Ergebnis:</strong> Sechs Artefakte liegen im Repo
+                        — eins pro Phase — und <code>mvn test</code> ist
+                        <strong>grün</strong>. Jedes Gate ist im jeweiligen Artefakt sichtbar
+                        abgehakt, mit Datum.
+                    </div>
+</div>
+<p class="small muted">Dauer ca. 45 Minuten · Zweierteams — einer prompted, einer sitzt an den Gates · nach der Hälfte tauschen</p>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Modul 5 &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

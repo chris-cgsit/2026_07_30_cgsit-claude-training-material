@@ -1,0 +1,110 @@
+{
+  "rooms": [
+    {
+      "name": "Seminarraum A",
+      "capacity": 16,
+      "opens": "08:00",
+      "closes": "18:00",
+      "equipment": ["beamer", "whiteboard"]
+    },
+    {
+      "name": "Seminarraum B",
+      "capacity": 8,
+      "opens": "09:00",
+      "closes": "17:00",
+      "equipment": ["whiteboard"]
+    },
+    {
+      "name": "Labor",
+      "capacity": 12,
+      "opens": "08:00",
+      "closes": "20:00",
+      "equipment": ["beamer", "whiteboard", "workstations"]
+    }
+  ],
+  "sessions": [
+    {
+      "id": "S1",
+      "title": "Clean Architecture kompakt",
+      "day": "2026-09-14",
+      "room": "Seminarraum A",
+      "trainer": "Weber",
+      "participants": 14,
+      "start": "09:00",
+      "end": "12:30",
+      "requires": ["beamer"]
+    },
+    {
+      "id": "S2",
+      "title": "Testing Legacy Systems",
+      "day": "2026-09-14",
+      "room": "Seminarraum A",
+      "trainer": "Klein",
+      "participants": 10,
+      "start": "12:00",
+      "end": "15:00"
+    },
+    {
+      "id": "S3",
+      "title": "Modern Java in Practice",
+      "day": "2026-09-14",
+      "room": "Labor",
+      "trainer": "Weber",
+      "participants": 12,
+      "start": "11:00",
+      "end": "13:00",
+      "requires": ["workstations"]
+    },
+    {
+      "id": "S4",
+      "title": "Container und Cloud Basics",
+      "day": "2026-09-14",
+      "room": "Seminarraum B",
+      "trainer": "Klein",
+      "participants": 10,
+      "start": "15:10",
+      "end": "17:00"
+    },
+    {
+      "id": "S5",
+      "title": "Fruehstuecks-Workshop Git",
+      "day": "2026-09-15",
+      "room": "Seminarraum B",
+      "trainer": "Nowak",
+      "participants": 6,
+      "start": "08:30",
+      "end": "10:00"
+    },
+    {
+      "id": "S6",
+      "title": "Datenbanken tunen",
+      "day": "2026-09-15",
+      "room": "Labor",
+      "trainer": "Nowak",
+      "participants": 8,
+      "start": "10:30",
+      "end": "12:00",
+      "requires": ["workstations", "dual-screens"]
+    },
+    {
+      "id": "S7",
+      "title": "Domain-Driven Design Intensiv",
+      "day": "2026-09-15",
+      "room": "Seminarraum C",
+      "trainer": "Weber",
+      "participants": 10,
+      "start": "13:00",
+      "end": "16:00"
+    },
+    {
+      "id": "S8",
+      "title": "Code Review in der Praxis",
+      "day": "2026-09-15",
+      "room": "Seminarraum A",
+      "trainer": "Klein",
+      "participants": 12,
+      "start": "09:00",
+      "end": "10:15"
+    }
+  ]
+}

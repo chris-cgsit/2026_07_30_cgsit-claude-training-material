@@ -1,0 +1,408 @@
+/* ============================================
+   CGS IT — Diagram components for slide decks
+   Reusable pipeline / flow graphics.
+   Depends on theme.css color variables.
+   ============================================ */
+
+/* ---- Horizontal flow (Issue → Spec → Code → …) ---- */
+.flow {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin: 12px auto;
+    max-width: 96%;
+}
+.flow-step {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(15, 52, 96, 0.12);
+    border-top: 4px solid var(--cgs-accent);
+    padding: 16px 12px 12px;
+    width: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+.flow-step i {
+    font-size: 1.9em;
+    color: var(--cgs-accent);
+    margin-bottom: 8px;
+}
+.flow-step .step-title {
+    font-weight: 700;
+    font-size: 0.6em;
+    color: var(--cgs-dark);
+    line-height: 1.2;
+}
+.flow-step .step-sub {
+    font-size: 0.46em;
+    color: #777;
+    margin-top: 5px;
+    line-height: 1.3;
+}
+.flow-arrow {
+    align-self: center;
+    color: var(--cgs-highlight);
+    font-size: 1.5em;
+    margin: 0 4px;
+    flex: 0 0 auto;
+}
+/* Dark flow node (e.g. Git remote, registry) */
+.flow-step.dark {
+    background: linear-gradient(160deg, var(--cgs-primary) 0%, var(--cgs-accent) 100%);
+    border-top-color: var(--cgs-highlight);
+    box-shadow: 0 4px 16px rgba(15, 52, 96, 0.22);
+}
+.flow-step.dark i,
+.flow-step.dark .step-title { color: #fff; }
+.flow-step.dark .step-sub { color: rgba(255, 255, 255, 0.72); }
+.flow-step.dark code { background: rgba(255, 255, 255, 0.16); color: #fff; }
+
+/* ---- Pipeline (Build → Unit → IT → System-Test) ---- */
+.pipeline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    margin: 16px auto;
+    max-width: 98%;
+}
+.pipe-stage {
+    position: relative;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(15, 52, 96, 0.14);
+    border-top: 4px solid var(--cgs-accent);
+    padding: 18px 12px 14px;
+    width: 158px;
+    min-height: 128px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+.pipe-stage .stage-icon {
+    font-size: 2.1em;
+    color: var(--cgs-accent);
+    margin-bottom: 8px;
+}
+.pipe-stage .stage-title {
+    font-weight: 700;
+    font-size: 0.62em;
+    color: var(--cgs-dark);
+    line-height: 1.2;
+}
+.pipe-stage .stage-sub {
+    font-size: 0.46em;
+    color: #777;
+    margin-top: 6px;
+    line-height: 1.35;
+}
+.pipe-stage.optional {
+    border-top-style: dashed;
+    border-top-color: #f39c12;
+    background: #fffdf6;
+}
+.pipe-stage.optional .stage-icon { color: #f39c12; }
+.pipe-stage .stage-flag {
+    position: absolute;
+    top: -10px;
+    right: -8px;
+    background: #f39c12;
+    color: #fff;
+    font-size: 0.4em;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 10px;
+    letter-spacing: 0.04em;
+}
+.pipe-arrow {
+    color: var(--cgs-accent);
+    font-size: 1.7em;
+    margin: 0 5px;
+    flex: 0 0 auto;
+}
+
+/* Small "basis / sidecar" chip inside a stage card (e.g. minimal Docker DB) */
+.pipe-stage .stage-basis {
+    margin-top: 7px;
+    font-size: 0.4em;
+    font-weight: 700;
+    background: #eef3f8;
+    color: var(--cgs-accent);
+    border-radius: 8px;
+    padding: 4px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    line-height: 1.2;
+}
+.pipe-stage.skippable .stage-basis { background: #eaf3fb; color: #2980b9; }
+.pipe-stage.optional .stage-basis { background: #fff3e0; color: #c8810c; }
+
+/* Artefakt strip below a pipeline */
+.artifact-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 16px auto 0;
+    max-width: 90%;
+    border: 1.5px dashed rgba(15, 52, 96, 0.3);
+    border-radius: 12px;
+    padding: 10px 16px;
+}
+.artifact-strip-label {
+    font-weight: 700;
+    color: var(--cgs-highlight);
+    font-size: 0.46em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.artifact-chip {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(15, 52, 96, 0.1);
+    border-left: 3px solid var(--cgs-accent);
+    padding: 8px 15px;
+    font-size: 0.5em;
+    font-weight: 600;
+    color: var(--cgs-dark);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.artifact-chip i { color: var(--cgs-accent); margin: 0; }
+
+/* Source node (e.g. Git repository) — visually distinct, dark */
+.pipe-node {
+    background: linear-gradient(160deg, var(--cgs-primary) 0%, var(--cgs-accent) 100%);
+    border-radius: 12px;
+    border-top: 4px solid var(--cgs-highlight);
+    box-shadow: 0 4px 16px rgba(15, 52, 96, 0.22);
+    padding: 18px 12px 14px;
+    width: 132px;
+    min-height: 128px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+.pipe-node .stage-icon { font-size: 2.1em; color: #fff; margin-bottom: 8px; }
+.pipe-node .stage-title { font-weight: 700; font-size: 0.62em; color: #fff; line-height: 1.2; }
+.pipe-node .stage-sub { font-size: 0.46em; color: rgba(255, 255, 255, 0.72); margin-top: 6px; line-height: 1.35; }
+
+/* Arrow with a small label above it (e.g. "push") */
+.pipe-arrow-lab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 5px;
+    flex: 0 0 auto;
+}
+.pipe-arrow-lab .lab {
+    font-size: 0.42em;
+    font-weight: 700;
+    color: #888;
+    letter-spacing: 0.05em;
+    margin-bottom: 2px;
+}
+.pipe-arrow-lab i { color: var(--cgs-accent); font-size: 1.7em; }
+
+/* Skippable stage (default off, opt-in) — dashed blue */
+.pipe-stage.skippable {
+    border-top-style: dashed;
+    border-top-color: #2980b9;
+    background: #f7fbff;
+}
+.pipe-stage.skippable .stage-icon { color: #2980b9; }
+.stage-flag.blue { background: #2980b9; }
+
+/* Caption under a diagram (e.g. "läuft im CI-Runner") */
+.diagram-caption {
+    text-align: center;
+    font-size: 0.5em;
+    color: #888;
+    margin-top: 6px;
+    letter-spacing: 0.02em;
+}
+
+/* Bracket spanning several stages (e.g. "CI-Runner (Docker)") */
+.ci-bracket {
+    position: relative;
+    margin: 10px auto 0;
+    border: 2px dashed rgba(15, 52, 96, 0.35);
+    border-radius: 10px;
+    padding: 6px 10px 4px;
+    display: inline-block;
+}
+.ci-bracket .ci-bracket-label {
+    position: absolute;
+    top: -11px;
+    left: 16px;
+    background: var(--cgs-light);
+    padding: 0 8px;
+    font-size: 0.46em;
+    font-weight: 700;
+    color: var(--cgs-accent);
+    letter-spacing: 0.03em;
+}
+
+/* ---- AWS account boundary boxes ---- */
+.aws-account {
+    position: relative;
+    border: 2px dashed #ff9900;
+    border-radius: 14px;
+    background: #fffdf7;
+    padding: 18px 16px 14px;
+}
+.aws-account.prod {
+    border-color: #c0392b;
+    background: #fdf6f5;
+}
+.aws-account-label {
+    position: absolute;
+    top: -12px;
+    left: 16px;
+    background: #ff9900;
+    color: #1a1a2e;
+    font-size: 0.4em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 3px 12px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.aws-account.prod .aws-account-label { background: #c0392b; color: #fff; }
+
+/* Zone inside an account: fixed (persistent) vs ephemeral */
+.zone {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(15, 52, 96, 0.08);
+    padding: 12px 14px;
+    text-align: left;
+}
+.zone + .zone { margin-top: 12px; }
+.zone-fixed { border-left: 4px solid var(--cgs-accent); }
+.zone-ephemeral { border: 2px dashed #7b4fbf; }
+.zone .zone-head {
+    font-weight: 700;
+    font-size: 0.62em;
+    color: var(--cgs-dark);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+}
+.zone .zone-body { font-size: 0.5em; color: #666; line-height: 1.4; }
+.zone-tag {
+    font-size: 0.82em;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 8px;
+    margin-left: auto;
+}
+.zone-tag.persistent { background: #eef3f8; color: var(--cgs-accent); }
+.zone-tag.ephemeral { background: #f1eafc; color: #7b4fbf; }
+
+/* Nested sub-account (dev/test inside the AWS org/main) */
+.aws-account.sub {
+    border-color: #2980b9;
+    background: #f5f9fd;
+}
+.aws-account.sub .aws-account-label { background: #2980b9; color: #fff; }
+.aws-org {
+    border: 2px solid #888;
+    border-radius: 16px;
+    background: #fafafa;
+    padding: 22px 18px 16px;
+    position: relative;
+}
+.aws-org-label {
+    position: absolute;
+    top: -12px;
+    left: 18px;
+    background: #555;
+    color: #fff;
+    font-size: 0.42em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 3px 12px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Variant letter badge (A/B/C/D) */
+.vbadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.7em;
+    height: 1.7em;
+    border-radius: 50%;
+    background: var(--cgs-highlight);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.9em;
+    margin-right: 8px;
+    flex: 0 0 auto;
+}
+.vbadge.a { background: #24292e; }
+.vbadge.b { background: #ff9900; color: #1a1a2e; }
+.vbadge.c { background: #c0392b; }
+.vbadge.d { background: #609926; }
+
+/* small gap pill */
+.gap-pill {
+    background: #fdecea;
+    color: #c0392b;
+    font-weight: 700;
+    font-size: 0.8em;
+    padding: 1px 8px;
+    border-radius: 8px;
+}
+
+/* Lifecycle pills: apply → test → destroy */
+.lifecycle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+.lifecycle .lc-pill {
+    font-size: 0.46em;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: #f3eafc;
+    color: #6c3fb0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.lifecycle .lc-pill.kill { background: #fdecea; color: #c0392b; }
+.lifecycle .lc-arrow { color: #7b4fbf; font-weight: 700; }
+
+/* ---- Git branch graph (inline SVG) ---- */
+.gitgraph-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 14px auto 0;
+}
+.gitgraph-wrap svg {
+    width: 1000px;
+    max-width: 92%;
+    height: auto;
+}

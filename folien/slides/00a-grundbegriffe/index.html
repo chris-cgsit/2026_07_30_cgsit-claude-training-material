@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-seedling" style="color:rgba(255,255,255,0.6);"></i> Kapitel 0.2 — LLM-Grundlagen & Grundkonzepte</title>
+    <!-- GENERIERT aus slides-src/00a-grundbegriffe/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+    <style>
+/* KI/ML/LLM als verschachtelte Ringe */
+        .mk { max-width: 560px; margin: 12px auto 4px; }
+        .mk-ring { border-radius: 14px; padding: 36px 20px 22px; position: relative; }
+        .mk-ring > .mk-cap { position: absolute; top: 9px; left: 14px; font-size: 0.42em; font-weight: 700; letter-spacing: 0.04em; padding: 3px 11px; border-radius: 12px; color: #fff; }
+        .mk-ki  { background: #eef2f8; border: 1.5px solid #b9c6da; box-shadow: 0 5px 16px rgba(15,52,96,0.10); }
+        .mk-ki  > .mk-cap { background: #5b6b85; }
+        .mk-ml  { background: #e2ebf7; border: 1.5px solid #9db4d6; margin: 8px; }
+        .mk-ml  > .mk-cap { background: #3f5b86; }
+        .mk-llm { background: #fdeef1; border: 2px solid var(--cc-accent); margin: 8px; padding: 22px 18px 18px; text-align: center; }
+        .mk-llm > .mk-cap { background: var(--cc-accent); }
+        .mk-llm .mk-core { font-size: 0.6em; font-weight: 700; color: #7a2233; }
+        .mk-llm .mk-sub { font-size: 0.44em; color: #9a5a68; margin-top: 3px; }
+        .tokline { display:flex; flex-wrap:wrap; gap:4px; justify-content:center; margin:12px auto; max-width:88%; }
+        .tokline span { border:1px solid #cfd6dd; border-radius:4px; padding:3px 7px; font-family:'Consolas',monospace; font-size:0.5em; background:#fff; }
+        .tokline span:nth-child(odd){ background:#eef3f8; }
+        /* Lösungs-Quadrat (2x2, groessere Boxen) */
+        .solgrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:80%; margin:10px auto 4px; }
+        .solbox { background:#fff; border:1px solid #e0e5ea; border-radius:12px; padding:11px 18px; text-align:left;
+                  box-shadow:0 4px 14px rgba(15,52,96,0.07); }
+        .solbox .sb-head { display:flex; align-items:center; gap:12px; margin-bottom:7px; }
+        .solbox .sb-ic { color:var(--cc-accent); font-size:1.5em; }
+        .solbox h4 { margin:0; font-size:0.7em; color:var(--cc-dark); }
+        .steps.bridge .num { background:none; color:var(--cc-accent); font-size:1.1em; }
+        .solbox p { margin:0; font-size:0.5em; color:#555; line-height:1.4; }
+        .solbox .kontert { display:inline-block; margin-top:6px; font-size:0.42em; background:#fdeef1; color:#7a2233;
+                           padding:3px 10px; border-radius:11px; font-weight:600; }
+        .solbox .kontert i { margin-right:5px; }
+        /* Wissens-Matrix: Aktualität (alt) x Herkunft (spezifisch) */
+        .kmx { display:grid;
+               grid-template-columns:26px 94px 1fr 1fr;
+               grid-template-rows:auto 1fr 1fr 26px;
+               grid-template-areas:"yax .    chL chR" "yax rTop q3 q4" "yax rBot q1 q2" ".   .    xax xax";
+               gap:6px 7px; max-width:92%; margin:6px auto 2px; font-size:0.44em; }
+        .kmx-yax { grid-area:yax; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:#4a5a75; font-weight:700; }
+        .kmx-yax i { font-size:1.8em; color:var(--cc-accent); }
+        .kmx-yax span { writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap; letter-spacing:0.02em; }
+        .kmx-xax { grid-area:xax; display:flex; align-items:center; justify-content:center; gap:8px; color:#4a5a75; font-weight:700; }
+        .kmx-xax i { font-size:1.8em; color:var(--cc-accent); }
+        .kmx .kh { text-align:center; font-weight:700; color:#4a5a75; align-self:end; }
+        .kmx .kh small, .kmx .kv small { display:block; font-weight:400; opacity:0.7; }
+        .kmx .kv { display:flex; flex-direction:column; align-items:flex-end; justify-content:center; text-align:right; font-weight:700; color:#4a5a75; }
+        .kmx .a-chL{grid-area:chL} .kmx .a-chR{grid-area:chR}
+        .kmx .a-rTop{grid-area:rTop} .kmx .a-rBot{grid-area:rBot}
+        .kmx .a-q1{grid-area:q1} .kmx .a-q2{grid-area:q2} .kmx .a-q3{grid-area:q3} .kmx .a-q4{grid-area:q4}
+        .kmx .kcell { border-radius:8px; padding:7px 9px 9px; text-align:center; line-height:1.3; }
+        .kmx .kcell .qtag { display:block; font-size:0.82em; font-weight:700; opacity:0.5; margin-bottom:1px; letter-spacing:0.04em; }
+        .kmx .kcell .qh { display:block; font-weight:700; margin-bottom:2px; }
+        .kmx .kcell .qex { display:block; font-weight:400; font-style:italic; opacity:0.72; margin-bottom:4px; }
+        .kmx .kcell .qsol { display:block; font-weight:600; }
+        .kmx .kcell.ok  { background:#eaf7ef; border:1.5px solid #27ae60; color:#1e7a44; }
+        .kmx .kcell.mid { background:#fef6ea; border:1.5px solid #e08a1e; color:#8a5410; }
+        .kmx .kcell.hot { background:#fdeef1; border:1.5px solid var(--cc-accent); color:#7a2233; }
+    </style>
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-seedling" style="color:rgba(255,255,255,0.6);"></i> Kapitel 0.2 &middot; LLM-Grundlagen & Grundkonzepte &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-seedling" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-seedling" style="color:rgba(255,255,255,0.6);"></i> Kapitel 0.2</h1>
+                <h2>LLM-Grundlagen &amp; Grundkonzepte</h2>
+                <p>Bevor es losgeht: dieselben Wörter</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-landkarte"><span class="num">1</span><span class="what"><strong>Die Landkarte</strong> — KI, ML, LLM</span></a>
+                    <a class="step toc-link" href="#/s-kontext"><span class="num">2</span><span class="what"><strong>Vom Prompt ins Kontextfenster</strong> — Tokenizer, Slots, System-Prompt</span></a>
+                    <a class="step toc-link" href="#/s-inneren"><span class="num">3</span><span class="what"><strong>Im Inneren des Modells</strong> — Transformer, Vorhersage, autoregressiv, Prefill/Decode, Caching</span></a>
+                    <a class="step toc-link" href="#/s-halluzination"><span class="num">4</span><span class="what"><strong>Prompt, Antwort, Halluzination</strong> — die Grundbegriffe der Ausgabe</span></a>
+                    <a class="step toc-link" href="#/s-training"><span class="num">5</span><span class="what"><strong>Wie ein Modell entsteht</strong> — Pre-Training, Fine-Tuning, Compiler-Feedback</span></a>
+                    <a class="step toc-link" href="#/s-grenzen"><span class="num">6</span><span class="what"><strong>Grenzen</strong> — was ein LLM nicht ist, Text statt AST</span></a>
+                    <a class="step toc-link" href="#/s-fazit"><span class="num">7</span><span class="what"><strong>Problemfelder &amp; Lösungen</strong> — und was dagegen hilft</span></a>
+                    <a class="step toc-link gate" href="#/s-uebung"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Mini-Übung</strong> — die Wissens-Matrix anwenden, mit Auflösung</span></a>
+                    <a class="step toc-link gate" href="#/glossar"><span class="num"><i class="las la-book"></i></span><span class="what"><strong>Glossar</strong> — alle Begriffe zum Nachschlagen (am Ende)</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-info-circle icon-large"></i> Wozu dieses Kapitel</h2>
+                <div class="merksatz lg"><i class="las la-comments"></i> Damit wir ab Modul 1 <strong>dieselben Wörter</strong> benutzen: LLM, Token, Kontextfenster, Prompt, Halluzination.<br>Kein KI-Kurs &mdash; nur die Begriffe, die wir die nächsten drei Tage brauchen.</div>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Ihr müsst das nicht können</h4>
+                        <p>Wer täglich mit KI-Werkzeugen arbeitet, darf hier auf Durchzug schalten &mdash; für euch ist das Wiederholung.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-lightbulb"></i> Aber es lohnt sich</h4>
+                        <p>Fast jeder Einstiegsfehler in Modul 1 lässt sich auf ein missverstandenes Grundwort zurückführen. Eine Viertelstunde, die sich auszahlt.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-layer-group icon-large"></i> Die Landkarte: KI, ML, LLM</h2>
+<div class="mk">
+<div class="mk-ring mk-ki"><span class="mk-cap">KI · Künstliche Intelligenz</span>
+<div class="mk-ring mk-ml"><span class="mk-cap">ML · Machine Learning</span>
+<div class="mk-ring mk-llm"><span class="mk-cap">LLM</span>
+<div class="mk-core">Large Language Model</div>
+<div class="mk-sub">Claude, GPT &amp; Co. — hier baut Claude Code auf</div>
+</div>
+</div>
+</div>
+</div>
+<p class="small muted" style="font-size:0.52em;text-align:center;margin-top:10px;">
+                    Von außen nach innen immer spezifischer: LLM steckt in ML, ML in KI.
+                    Kurzdefinitionen im <a href="#/glossar" style="color:var(--cc-accent);text-decoration:underline;font-weight:700;">Glossar</a> am Kapitelende.
+                </p>
+            </section>
+
+            <section>
+                <h2><i class="las la-cut icon-large"></i> Vom Prompt zum Kontextfenster</h2>
+<div class="left-80 small" style="margin-bottom:2px;">
+<p>Bevor das Modell rechnet, wird euer <strong>Prompt</strong> aufbereitet: ein
+                    <strong>Tokenizer</strong> zerlegt ihn deterministisch in <strong>Tokens</strong>, jedes
+                    Token wird zu einem Vektor (<strong>Embedding</strong>) und belegt einen
+                    <strong>Slot</strong> im Kontextfenster.</p>
+</div>
+<div class="dg-wrap">
+<div class="dg">
+<div class="dg-col">
+<span class="dg-cap">Mensch</span>
+<div class="dg-actor"><i class="las la-user"></i><span>User</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Client · nimmt den Prompt</span>
+<div class="dg-proc"><i class="las la-terminal"></i>Claude Code<span class="sub">Console / Web-Input</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Daten</span>
+<div class="dg-data"><span><span class="lbl">Prompt</span>„…die Buchung"</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Prozess</span>
+<div class="dg-proc"><i class="las la-cut"></i>Tokenizer<span class="sub">Text <i class="las la-long-arrow-alt-right ar"></i> Tokens</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">landet im Array</span>
+<div class="dg-slots">
+<div class="sh">Kontextfenster</div>
+<div class="dg-slot sys"><span class="idx">0</span> System-Prompt</div>
+<div class="dg-slot hist"><span class="idx">1</span> vorherige Eingaben …</div>
+<div class="dg-slot inp"><span class="idx">k</span> Der·Kunde·…·ung</div>
+<div class="dg-slot free"><span class="idx">n</span> frei</div>
+</div>
+</div>
+</div>
+<div class="dg-legend-in">
+<span><span class="sw" style="width:16px;height:8px;background:#0f3460;border-radius:2px;"></span>Prozess</span>
+<span><span class="sw" style="width:16px;height:8px;background:#eef3f8;border:1.5px solid #9db4d6;transform:skewX(-14deg);"></span>Daten</span>
+<span><i class="las la-user" style="color:#6c5ce7;"></i> Mensch</span>
+</div>
+</div>
+<p class="small muted" style="font-size:0.48em;text-align:center;margin:8px auto 0;">
+<i class="las la-cut"></i> Tokenizer-Beispiel — ganze Wörter zerfallen in Teil-Tokens:
+                </p>
+<div class="tokline" style="margin:4px auto;">
+<span>Der</span><span> Kunde</span><span> storn</span><span>iert</span><span> die</span><span> Buch</span><span>ung</span>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-eraser"></i> <strong>Zwischen zwei Aufrufen bleibt nichts</strong> &mdash; das Modell ist „stateless": was es „wissen" soll, muss jedes Mal im Kontextfenster stehen (praktische Folgen: Modul 1).</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-mask icon-large"></i> Der unsichtbare Rahmen: System-Prompt &amp; Tools</h2>
+<div class="left-80 small" style="margin-bottom:2px;font-size:0.9em;">
+<p>Slot 0 im Kontextfenster ist der <strong>System-Prompt</strong> — den tippst
+                    <em>nicht du</em>. Den setzt <strong>Claude Code</strong> unsichtbar davor, bei jedem Aufruf.</p>
+</div>
+<div class="dg-wrap">
+<div class="dg compact">
+<div class="dg-col">
+<span class="dg-cap">Mensch</span>
+<div class="dg-actor"><i class="las la-user"></i><span>User</span></div>
+<div class="dg-data" style="margin-top:6px;"><span>„Refactore diese Klasse"</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Client · hängt davor</span>
+<div class="dg-proc"><i class="las la-terminal"></i>Claude Code<span class="sub">System-Prompt + Tool-Defs + Skill-Katalog + CLAUDE.md</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap"><i class="las la-long-arrow-alt-right ar"></i> Kontextfenster</span>
+<div class="dg-slots">
+<div class="sh">Kontextfenster</div>
+<div class="dg-slot sys"><span class="idx">0</span> System-Prompt + Tools</div>
+<div class="dg-slot hist"><span class="idx">…</span> CLAUDE.md, Verlauf</div>
+<div class="dg-slot inp"><span class="idx">k</span> „Refactore diese Klasse"</div>
+</div>
+</div>
+</div>
+<div class="dg-legend-in">
+<span><span class="sw" style="width:16px;height:8px;background:#0f3460;border-radius:2px;"></span>Prozess</span>
+<span><span class="sw" style="width:16px;height:8px;background:#eef3f8;border:1.5px solid #9db4d6;transform:skewX(-14deg);"></span>Daten</span>
+</div>
+</div>
+<div class="left-80" style="max-width:88%;">
+<div class="codeblock" style="font-size:0.46em;max-width:100%;margin:4px 0;">
+<span class="c"># So sieht Slot 0 ungefähr aus (gekürzt):</span><br/>
+                        „Du bist ein präziser Software-Agent. Tools: <span class="hl">Bash, Edit, Read, Grep</span> …<br/>
+                        Antworte für Tool-Calls im vorgegebenen Format. Halte dich an die Projektregeln …<br/>
+<span class="c">Verfügbare Skills:</span> <span class="hl">/deploy</span> <span class="c">— „veröffentlicht den Stand …"</span> · <span class="hl">/commit</span> <span class="c">— „…"</span>"
+                    </div>
+</div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Entmystifiziert: <strong>Claude Code ist eine CLI-Anwendung, die einen großen System-Prompt + Tool-Definitionen + einen Katalog der verfügbaren Skills vor jeden deiner Prompts schnallt.</strong> Daher „weiß" der Agent, welche Werkzeuge er hat &mdash; und Slot 0 ist nie leer, kostet also immer Kontext.<br><strong>Die vollständige Liste aller Blöcke: Modul 3.</strong></div>
+            </section>
+
+            <section>
+                <h2><i class="las la-project-diagram icon-large"></i> Im Inneren: durch die Schichten</h2>
+<div class="left-80 small" style="margin-bottom:2px;font-size:0.9em;">
+<p>Der Input ist das Kontextfenster als <strong>Folge von Vektoren</strong> (je Token einer).
+                    Diese laufen durch <strong>N Transformer-Schichten</strong> — je <strong>Self-Attention</strong>
+                    + <strong>Feed-Forward</strong> + <strong>Residual</strong>, wiederholt <strong>pro Token</strong>.</p>
+</div>
+<div class="dg-wrap">
+<div class="dg compact">
+<div class="dg-col">
+<span class="dg-cap">Daten · Vektoren</span>
+<div class="dg-vecs"><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div>
+<span class="dg-cap">je Token 1 Vektor</span>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-loop">
+<span class="loop-badge">pro Token neu durchlaufen</span>
+<div class="dg-col">
+<span class="dg-cap">Prozess</span>
+<div class="dg-proc stack">
+<div style="font-weight:700;"><i class="las la-cogs"></i>Transformer · N Schichten</div>
+<div class="dg-layer">Schicht 1 · Attention + Feed-Forward</div>
+<div class="dg-layer">weitere Schichten</div>
+<div class="dg-layer accent">Schicht N · Attention + Feed-Forward</div>
+<div style="font-size:0.76em;opacity:0.85;margin-top:6px;color:#ffd9e0;">trainierte Gewichte = das Modell (z.B. Opus 4.8)</div>
+</div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Prozess</span>
+<div class="dg-proc"><i class="las la-project-diagram"></i>Output-Projektion<span class="sub">Wahrscheinlichkeit je Token</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Daten</span>
+<div class="dg-data out"><span><span class="lbl">wahrsch. =</span> 1 Token</span></div>
+</div>
+</div>
+</div>
+<div class="dg-loop-back"><i class="las la-undo"></i> Token anhängen <i class="las la-long-arrow-alt-right ar"></i> alles erneut, bis Stopp-Token (autoregressiv, nächste Folie)</div>
+<div class="dg-legend-in">
+<span><span class="sw" style="width:16px;height:8px;background:#0f3460;border-radius:2px;"></span>Prozess</span>
+<span><span class="sw" style="width:16px;height:8px;background:#eef3f8;border:1.5px solid #9db4d6;transform:skewX(-14deg);"></span>Daten</span>
+<span><span class="sw" style="width:14px;height:8px;background:linear-gradient(90deg,#6c5ce7,#9db4d6);border-radius:2px;"></span>Vektoren</span>
+<span>· vereinfacht</span>
+</div>
+</div>
+                <div class="merksatz bodenkasten nogo xs"><i class="las la-exclamation-circle"></i> <strong>Ein Durchlauf durch alle N Schichten = genau 1 Token</strong> (nicht zwingend ein Wort: „Buchung" = 2 Tokens = 2 Durchläufe).<br>Die <strong>Output-Projektion sitzt innen</strong> und liefert ein Token, noch keinen Text &mdash; Token<i class="las la-long-arrow-alt-right ar"></i>Text (Detokenizer) erst am Ende.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-forward icon-large"></i> Die Vorhersage ist <em>bedingt</em> durch den Kontext</h2>
+<div class="left-80 small" style="margin-bottom:2px;font-size:0.9em;">
+<p>Das Modell berechnet über sein <strong>ganzes Vokabular</strong> eine Wahrscheinlichkeitsverteilung
+                    fürs nächste Token — <strong>bedingt durch alle Tokens im Kontextfenster</strong>:
+                    <span style="white-space:nowrap;font-family:Consolas,monospace;">P(nächstes Token | Kontext)</span>.</p>
+</div>
+<div class="dg-wrap">
+<div class="dg compact">
+<div class="dg-col">
+<span class="dg-cap">Daten · Kontext (Auszug)</span>
+<div class="dg-data"><span style="font-family:Consolas,monospace;font-size:0.92em;">Konto·Beleg·Rechnung<br/>· … ·storniert·die·<b style="color:#e94560;">?</b></span></div>
+<span class="dg-cap">setzt die Domäne: Buchhaltung</span>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Prozess</span>
+<div class="dg-proc"><i class="las la-cogs"></i>Transformer</div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Daten · Verteilung übers Vokabular</span>
+<div class="dg-dist">
+<div class="dg-bar top"><span class="bl">Buchung</span><span class="bt"><span style="width:62%"></span></span><span class="bp">62%</span></div>
+<div class="dg-bar"><span class="bl">Rechnung</span><span class="bt"><span style="width:28%"></span></span><span class="bp">28%</span></div>
+<div class="dg-bar"><span class="bl">Reise</span><span class="bt"><span style="width:2%"></span></span><span class="bp">2%</span></div>
+</div>
+</div>
+</div>
+<div class="dg-legend-in">
+<span><span class="sw" style="width:16px;height:8px;background:#eef3f8;border:1.5px solid #9db4d6;transform:skewX(-14deg);"></span>Daten</span>
+<span><span class="sw" style="width:16px;height:8px;background:#0f3460;border-radius:2px;"></span>Prozess</span>
+</div>
+</div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Nicht magisch, sondern konditioniert:</strong> weil der Kontext „Konto/Beleg/Rechnung" enthält, ist „Buchung" wahrscheinlich.</li>
+                    <li><strong>Anderer Kontext, andere Verteilung:</strong> derselbe Satz zwischen Flug und Hotel macht „Reise" wahrscheinlich &mdash; bei gleichen letzten Tokens.</li>
+                    <li><strong>Gewählt wird meist gezogen, nicht stur das Top-1</strong> &mdash; daher wird dieselbe Frage unterschiedlich beantwortet (Modul 1, Nicht-Determinismus).</li>
+                </ol>
+            </section>
+
+            <section>
+                <h2><i class="las la-redo icon-large"></i> Autoregressiv &mdash; Token für Token</h2>
+<div class="left-80 small" style="margin-bottom:2px;font-size:0.9em;">
+<p>Der Transformer liefert <strong>Token für Token</strong> (Folie zuvor), jedes angehängt
+                    und neu durchlaufen — bis ein <strong>Stopp-Token</strong> kommt. Dann schließt sich
+                    der Kreis von „Vom Prompt…": die Tokens werden zu Text und gehen zurück an dich.</p>
+</div>
+<div class="dg-wrap">
+<div class="dg compact">
+<div class="dg-col">
+<span class="dg-cap">Prozess · Loop</span>
+<div class="dg-proc"><i class="las la-redo"></i>Generierung<span class="sub">Token für Token, bis Stopp-Token</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Daten</span>
+<div class="dg-data"><span>Token-Folge</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Prozess</span>
+<div class="dg-proc"><i class="las la-font"></i>Detokenizer<span class="sub">Tokens <i class="las la-long-arrow-alt-right ar"></i> Text</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Client</span>
+<div class="dg-proc"><i class="las la-terminal"></i>Claude Code</div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Mensch</span>
+<div class="dg-actor"><i class="las la-user"></i><span>User liest</span></div>
+</div>
+</div>
+<div class="dg-legend-in">
+<span><span class="sw" style="width:16px;height:8px;background:#0f3460;border-radius:2px;"></span>Prozess</span>
+<span><span class="sw" style="width:16px;height:8px;background:#eef3f8;border:1.5px solid #9db4d6;transform:skewX(-14deg);"></span>Daten</span>
+<span><i class="las la-user" style="color:#6c5ce7;"></i> Mensch</span>
+</div>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-coins"></i> <strong>Jedes Token = ein voller Durchlauf über den ganzen Kontext.</strong> Zwei Folgen für den ganzen Kurs: langer Output = mehr Rechenaufwand (teurer, langsamer), und der Verlauf muss jedes Mal wieder mit hinein.<br>Was das praktisch heißt <i class="las la-long-arrow-alt-right ar"></i> <strong>Modul 1</strong>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-exchange-alt icon-large"></i> Lesen und Schreiben kosten verschieden</h2>
+<div class="left-80 small" style="margin-bottom:2px;font-size:0.9em;">
+<p>Ein Aufruf zerfällt in zwei Phasen mit völlig anderem Kosten-Profil: den Kontext
+                    <strong>einlesen</strong> (Prefill) und die Antwort <strong>schreiben</strong> (Decode).</p>
+</div>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-bolt"></i> 1. Prefill &mdash; Input lesen massiv parallel</h4>
+                        <p><strong>Wie:</strong> Das Modell liest den ganzen Prompt (alle Slots) auf einmal &mdash; die Transformer-Schichten verarbeiten alle Tokens <em>gleichzeitig</em>.</p>
+                        <p><strong>Ergebnis:</strong> der <strong>KV-Cache</strong> (Key-Value-Cache) &mdash; die im Speicher abgelegte „Verständnis-Matrix" des gesamten Kontexts.</p>
+                        <p><strong>Profil:</strong> schnell und ressourcenschonend.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-hourglass-half"></i> 2. Decode &mdash; Output schreiben strikt sequenziell</h4>
+                        <p><strong>Wie:</strong> der autoregressive Loop (Folie zuvor) &mdash; auf Basis des KV-Cache entsteht <em>ein</em> Token, wird angehängt, dann von vorn.</p>
+                        <p><strong>Flaschenhals:</strong> nicht parallelisierbar &mdash; Token 2 braucht zwingend Token 1.</p>
+                        <p><strong>Profil:</strong> langsam (man sieht den Text „tippen") und teuer (belegt den Grafikprozessor, die GPU).</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten xs"><i class="las la-hourglass-half"></i> <strong>Fazit:</strong> „Lies diese 50 Dateien" (Prefill) dauert oft kürzer als „Schreib mir 50 Zeilen Code" (Decode).<br><strong>Pro Token</strong> ist der Output der langsame und teure Teil &mdash; warum der Input <em>in Summe</em> trotzdem ins Geld ginge: nächste Folie.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-recycle icon-large"></i> Prompt Caching macht Agenten bezahlbar</h2>
+<div class="left-80 small" style="margin-bottom:2px;font-size:0.9em;">
+<p>Weil die API <strong>stateless</strong> ist, schickt Claude Code bei jedem Schritt den ganzen
+                    Kontext neu. Ohne Caching liefe der Prefill jedes Mal komplett.</p>
+</div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-exclamation-triangle"></i> Ohne Caching</h4>
+                        <p><strong>Turn 1:</strong> [20k statische Tokens] + Frage <i class="las la-long-arrow-alt-right ar"></i> Prefill über ~20.050 Tokens.</p>
+                        <p><strong>Turn 2:</strong> [dieselben 20k] + Antwort <i class="las la-long-arrow-alt-right ar"></i> <em>Prefill läuft erneut über alle 20k.</em></p>
+                        <p>Agentische Loops (Grep <i class="las la-long-arrow-alt-right ar"></i> Read <i class="las la-long-arrow-alt-right ar"></i> Edit) wären so zu langsam und zu teuer.</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-server"></i> Mit Caching (serverseitiger KV-Cache)</h4>
+                        <p>Anthropic legt den KV-Cache des Prefix ab (API-Standard ~5 Min, optional 1 Std; was Claude Code nutzt: Modul 3).</p>
+                        <p><strong>Turn 2:</strong> die API erkennt den Prefix-Block <i class="las la-long-arrow-alt-right ar"></i> <strong>Cache Hit</strong>.</p>
+                        <p>Die Lese-Phase für die 20k Tokens entfällt &mdash; nur die wenigen <em>neuen</em> Tokens werden gelesen. Cache-Treffer sind rund <strong>90 % günstiger</strong> als frischer Input.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten xs"><i class="las la-layer-group"></i> Darum ist der Agent stark: <strong>statisches Wissen strikt an den Prompt-Anfang</strong>.<br>Hoher Cache-Hit-Anteil heißt: der Kontext wird recycelt &mdash; weniger Zeit und Kosten.</div>
+                <div class="stamp">checked am 2026-07-22 gegen platform.claude.com</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-comment-dots icon-large"></i> Prompt, Antwort, Halluzination</h2>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-keyboard"></i>Prompt</h4><p>Eure Eingabe an das Modell &mdash; Frage, Auftrag, Kontext. Das, was ihr tippt.</p></div>
+                    <div class="card"><h4><i class="las la-reply"></i>Antwort</h4><p>Die vom Modell erzeugte Fortsetzung &mdash; Text, Code, ein Plan.</p></div>
+                    <div class="card"><h4><i class="las la-ghost"></i>Halluzination</h4><p>Eine Antwort, die <strong>überzeugend klingt, aber falsch ist</strong> &mdash; eine erfundene Methode, eine erfundene Quelle.</p></div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-mask"></i> Das Tückische: Eine Halluzination klingt <strong>genauso souverän</strong> wie eine richtige Antwort.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-graduation-cap icon-large"></i> Wie ein Modell entsteht: Pre-Training <i class="las la-long-arrow-alt-right ar"></i> Fine-Tuning</h2>
+<div class="dg-wrap">
+<div class="dg compact">
+<div class="dg-col">
+<span class="dg-cap">Daten · öffentlich</span>
+<div class="dg-data"><span>Code · Text<br/>GitHub · OpenJDK</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Prozess · Phase 1</span>
+<div class="dg-proc"><i class="las la-book-open"></i>Pre-Training<span class="sub">liest riesige Mengen <i class="las la-long-arrow-alt-right ar"></i> Muster, Rohwissen</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Daten</span>
+<div class="dg-data"><span>Basis-<br/>Modell</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Prozess · Phase 2</span>
+<div class="dg-proc"><i class="las la-sliders-h"></i>Fine-Tuning<span class="sub">SFT + RL <i class="las la-long-arrow-alt-right ar"></i> hilfreich &amp; richtig</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Daten · fix</span>
+<div class="dg-data out"><span><span class="lbl">Modell =</span> Gewichte</span></div>
+</div>
+</div>
+<div class="dg-legend-in">
+<span><span class="sw" style="width:16px;height:8px;background:#0f3460;border-radius:2px;"></span>Prozess</span>
+<span><span class="sw" style="width:16px;height:8px;background:#eef3f8;border:1.5px solid #9db4d6;transform:skewX(-14deg);"></span>Daten</span>
+</div>
+</div>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-thumbs-up"></i>Stark</h4><p>Standard-Patterns sitzen perfekt &mdash; Singleton, REST-Controller, Stream-API. Millionenfach gesehen.</p></div>
+                    <div class="card"><h4><i class="las la-eye-slash"></i>Blind</h4><p>Dein <strong>projektspezifischer</strong> Code, interne Konventionen, private Repos &mdash; <strong>nie gesehen</strong>.</p></div>
+                    <div class="card"><h4><i class="las la-calendar-times"></i>Veraltet</h4><p>Alles <strong>nach dem Cut-off</strong> (neue Framework-Versionen, geänderte APIs) &mdash; unbekannt, wird geraten.</p></div>
+                </div>
+                <div class="merksatz bodenkasten xs"><i class="las la-key"></i> <strong>Pre-Training</strong> gibt das breite Rohwissen (daher stark bei Standard-Code), <strong>Fine-Tuning</strong> richtet aus: <strong>SFT</strong> (Supervised Fine-Tuning, aus guten Beispielen) + <strong>RL</strong> (Reinforcement Learning, per Feedback).<br>RL &amp; Cut-off im Detail <i class="las la-long-arrow-alt-right ar"></i> <strong>Modul 1</strong>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-vial icon-large"></i> Code ist verifizierbar &mdash; Compiler-Feedback im Training</h2>
+<div class="left-80 small" style="margin-bottom:2px;font-size:0.88em;">
+<p>Ein Essay muss ein Mensch bewerten. <strong>Code hat eine objektive Wahrheit</strong>:
+                    er kompiliert — oder nicht. Tests sind grün — oder rot. Das nutzt das Fine-Tuning.</p>
+</div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li>Im Fine-Tuning erzeugt das Modell Code, eine automatische <strong>Sandbox</strong> führt <code>javac</code> + Unit-Tests aus.</li>
+                    <li>Nur Kompilierendes und Grünes wird behalten bzw. belohnt (<strong>Rejection Sampling</strong> + <strong>RL mit Compiler-Reward</strong>).</li>
+                    <li>Millionenfach wiederholt: korrekte Syntax, Typen und APIs werden massiv bevorzugt.</li>
+                </ol>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-dumbbell"></i>Im Training</h4><p><strong>Milliarden</strong> Compiler-Feedback-Schleifen &mdash; das Netz verinnerlicht Java-Syntax &amp; -Muster.</p></div>
+                    <div class="card"><h4><i class="las la-comment-slash"></i>Zur Laufzeit (Chat/Web)</h4><p><strong>Kein Compiler.</strong> Code entsteht rein statistisch, Token für Token &mdash; ungeprüft, ob er kompiliert.</p></div>
+                    <div class="card"><h4><i class="las la-robot"></i>Der Agent (Claude Code)</h4><p>Bringt die Schleife <strong>zurück an den Arbeitsplatz</strong>: <code>mvn test</code> <i class="las la-long-arrow-alt-right ar"></i> echter <code>javac</code>-Fehler <i class="las la-long-arrow-alt-right ar"></i> korrigiert bis grün.</p></div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-sync-alt"></i> <strong>Dieselbe Feedback-Schleife &mdash; zweimal:</strong> erst im Training, dann durch den Agenten an deinem Arbeitsplatz.<br>Genau das macht einen Agenten aus mehr als „Chat mit Code".</div>
+                <div class="stamp">checked am 2026-07-21 gegen Doku</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-ban icon-large"></i> Was ein LLM <em>nicht</em> ist</h2>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-search"></i>Kein Google</h4><p>Es sucht nicht live im Netz. Es antwortet aus dem, was es beim Training gelesen hat (Stichtag!) &mdash; sofern ihm keine Werkzeuge etwas anderes geben.</p></div>
+                    <div class="card"><h4><i class="las la-database"></i>Keine Datenbank</h4><p>Es ruft nichts exakt ab. Es <em>rekonstruiert</em> plausibel &mdash; deshalb kann dieselbe Frage unterschiedlich beantwortet werden.</p></div>
+                    <div class="card"><h4><i class="las la-dice"></i>Kein normales Programm</h4><p>Gleiche Eingabe heißt nicht gleiche Ausgabe. Es ist nicht deterministisch &mdash; anders als jeder Code, den ihr kennt.</p></div>
+                    <div class="card"><h4><i class="las la-laptop-code"></i>Kein Compiler / keine IDE</h4><p>Es versteht Code nicht strukturell (kein AST &mdash; Abstract Syntax Tree) und führt ihn nicht aus. Ob etwas <strong>kompiliert</strong>, weiß es nicht &mdash; dafür braucht es echte Werkzeuge (gleich mehr).</p></div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Die meisten Enttäuschungen entstehen, weil man eines dieser <strong>vier Dinge</strong> erwartet &mdash; und das Modell etwas anderes ist.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-code icon-large"></i> LLM vs. IDE &mdash; Text statt AST</h2>
+<div class="split">
+<div>
+<h4><i class="las la-sitemap"></i> IDE / Compiler</h4>
+<p>Versteht den <strong>AST</strong>: Typen, Symbole, Struktur. Kompiliert — und
+                        <em>weiß</em>, ob der Code korrekt ist.</p>
+</div>
+<div>
+<h4><i class="las la-stream"></i> LLM</h4>
+<p>Sieht nur einen <strong>Strom aus Text-Tokens</strong>. Kein AST, keine Typprüfung.
+                        Es sagt <em>plausiblen Text</em> voraus — ob er kompiliert, weiß es nicht.</p>
+</div>
+</div>
+                <div class="merksatz sm"><i class="las la-sync-alt"></i> Konsequenz &mdash; der rote Faden des ganzen Kurses: Ein Agent braucht den <strong>Compiler und die Tests als Rückkopplung</strong>.<br>Sie geben ihm das Realitäts-Feedback, das dem reinen Text-Modell fehlt.</div>
+<div class="dg-wrap">
+<div class="dg compact">
+<div class="dg-col">
+<span class="dg-cap">Daten</span>
+<div class="dg-data"><span>generierter<br/>Code</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Prozess · Realität</span>
+<div class="dg-proc"><i class="las la-hammer"></i>Compiler / Tests<span class="sub">Maven · Gradle · JUnit</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Daten · Feedback</span>
+<div class="dg-data out"><span>grün / rot</span></div>
+</div>
+<i class="las la-undo dg-arr" style="color:var(--cc-agent);"></i>
+<div class="dg-col">
+<span class="dg-cap">zurück an</span>
+<div class="dg-proc" style="background:#6c5ce7;"><i class="las la-robot"></i>Agent<span class="sub">korrigiert</span></div>
+</div>
+</div>
+<div class="dg-legend-in">
+<span><span class="sw" style="width:16px;height:8px;background:#0f3460;border-radius:2px;"></span>Prozess</span>
+<span><span class="sw" style="width:16px;height:8px;background:#eef3f8;border:1.5px solid #9db4d6;transform:skewX(-14deg);"></span>Daten</span>
+</div>
+</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-th-large icon-large"></i> Welches Problem welches Werkzeug braucht</h2>
+<div class="left-80 small" style="margin-bottom:2px;font-size:0.86em;">
+<p>Beide Problem-Achsen kombiniert — <strong>Wissen</strong> (Y) und <strong>Größe</strong> (X) —
+                    ergeben vier Felder — jedes mit einem <strong>anderen Werkzeug</strong>.</p>
+</div>
+<div class="dg-wrap">
+<div class="kmx">
+<div class="kmx-yax"><i class="las la-long-arrow-alt-up"></i><span>Wissen &amp; Aktualität</span></div>
+<div class="kh a-chL">klein<small>Modul / Prompt</small></div>
+<div class="kh a-chR">groß<small>Repo / Multi-Service</small></div>
+<div class="kv a-rTop">spezifisch<small>Firmenwissen / nach Cut-off</small></div>
+<div class="kv a-rBot">allgemein<small>öffentlich / vor Cut-off</small></div>
+<div class="kcell mid a-q3"><span class="qtag">Q3</span>
+<span class="qh"><i class="las la-key"></i> Micro-Domain</span>
+<span class="qex">Handler mit interner CompanyAuth-Bibliothek</span>
+<span class="qsol">RAG · MCP · Web-Suche</span></div>
+<div class="kcell hot a-q4"><span class="qtag">Q4 · der schwerste Fall</span>
+<span class="qh"><i class="las la-crown"></i> Firmenwissen quer durch viele Dienste</span>
+<span class="qex">Compliance quer durch Monolith + 12 Services</span>
+<span class="qsol">MCP-Ökosystem · RAG über Code-Graph · Multi-Agent</span></div>
+<div class="kcell ok a-q1"><span class="qtag">Q1</span>
+<span class="qh"><i class="las la-check-circle"></i> Baseline &amp; Snippets</span>
+<span class="qex">Standard-Algorithmus, kurzer Refactor</span>
+<span class="qsol">Direktes Prompting reicht</span></div>
+<div class="kcell mid a-q2"><span class="qtag">Q2</span>
+<span class="qh"><i class="las la-project-diagram"></i> Repo-weites Refactoring</span>
+<span class="qex">Library-Umstellung übers ganze Repo</span>
+<span class="qsol">großes Kontextfenster · Code-Graph/AST · agentische Loops</span></div>
+<div class="kmx-xax"><span>Kontextgröße &amp; Codebase-Umfang</span><i class="las la-long-arrow-alt-right"></i></div>
+</div>
+<div class="dg-legend-in">
+<span><span class="sw" style="width:14px;height:8px;background:#eaf7ef;border:1.5px solid #27ae60;border-radius:2px;"></span>Modell allein</span>
+<span><span class="sw" style="width:14px;height:8px;background:#fef6ea;border:1.5px solid #e08a1e;border-radius:2px;"></span>Werkzeuge nötig</span>
+<span><span class="sw" style="width:14px;height:8px;background:#fdeef1;border:1.5px solid #e94560;border-radius:2px;"></span>volle Orchestrierung</span>
+</div>
+</div>
+                <div class="merksatz bodenkasten tool xs"><i class="las la-tools"></i> Unten links kann das Modell allein; je weiter <strong>rechts</strong> (größer) und <strong>oben</strong> (spezifischer, neuer), desto mehr braucht es <strong>Werkzeuge</strong>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-lightbulb icon-large"></i> Problemfelder &amp; Erkenntnisse</h2>
+                <div class="merksatz xs"><i class="las la-brain"></i> <strong>Zwei Wurzeln:</strong> das Modell unterscheidet <strong>Belegtes nicht von Erfundenem</strong> (Verlässlichkeit) &mdash; und sieht nur, <strong>was ins Kontextfenster passt</strong> (Größe).</div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-exclamation-triangle"></i> Problemfelder</h4>
+                        <p><i class="las la-comment-dots bad"></i> Souveräner Ton ist <strong>kein Genauigkeits-Signal</strong>.</p>
+                        <p><i class="las la-crosshairs bad"></i> Erfindung sitzt <strong>im Konkreten</strong> (Zahlen, APIs, Zitate).</p>
+                        <p><i class="las la-tachometer-alt bad"></i> Kann die <strong>eigene Sicherheit nicht kalibrieren</strong>.</p>
+                        <p><i class="las la-puzzle-piece bad"></i> <strong>Software &gt; Kontextfenster</strong> &mdash; nie alles sichtbar.</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-lightbulb"></i> Was folgt daraus</h4>
+                        <p><i class="las la-clipboard-check ok"></i> Ausgaben sind <strong>Entwürfe</strong> &mdash; verifizieren.</p>
+                        <p><i class="las la-sliders-h ok"></i> Nicht jede Aufgabe ist <strong>gleich riskant</strong>.</p>
+                        <p><i class="las la-anchor ok"></i> Ohne <strong>erdende Werkzeuge</strong> bleibt es Raten.</p>
+                        <p><i class="las la-cut ok"></i> <strong>Teile &amp; herrsche</strong> &mdash; fokussierte Scheiben.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-life-ring icon-large"></i> Lösungen: Was dagegen hilft</h2>
+<div class="left-80 small" style="margin-bottom:2px;font-size:0.9em;">
+<p>Die Wurzelprobleme lassen sich nicht wegtrainieren — aber <strong>Produkt-Features
+                    und Standards</strong> erden das Modell an der Realität.</p>
+</div>
+<div class="solgrid">
+<div class="solbox">
+<div class="sb-head"><span class="sb-ic"><i class="las la-globe"></i></span><h4>Web-Suche</h4></div>
+<p>Holt <strong>aktuelle</strong> Informationen zur Laufzeit, statt aus dem Trainings-Gedächtnis zu antworten.</p>
+<span class="kontert"><i class="las la-arrow-right"></i>kontert: Cut-off &amp; veraltetes Wissen</span>
+</div>
+<div class="solbox">
+<div class="sb-head"><span class="sb-ic"><i class="las la-database"></i></span><h4>RAG &amp; MCP</h4></div>
+<p><strong>RAG</strong> (Retrieval-Augmented Generation) legt passende Dokumente <strong>in den Kontext</strong>. <strong>MCP</strong> (Model Context Protocol) ist der offene Standard zu echten Datenquellen.</p>
+<span class="kontert"><i class="las la-arrow-right"></i>kontert: Erfinden statt Belegen</span>
+</div>
+<div class="solbox">
+<div class="sb-head"><span class="sb-ic"><i class="las la-terminal"></i></span><h4>Tool-Use</h4></div>
+<p>Das Modell ruft <strong>echte Werkzeuge</strong> auf (Compiler, Tests, Dateien) und liest deren Ergebnis — Feedback statt Statistik.</p>
+<span class="kontert"><i class="las la-arrow-right"></i>kontert: kann Sicherheit nicht kalibrieren</span>
+</div>
+<div class="solbox">
+<div class="sb-head"><span class="sb-ic"><i class="las la-calendar-check"></i></span><h4>Cut-off offenlegen</h4></div>
+<p>Das Produkt sagt, <strong>bis wann</strong> das Wissen reicht — man weiß, wann Skepsis und Nachschlagen nötig sind.</p>
+<span class="kontert"><i class="las la-arrow-right"></i>kontert: falsche Sicherheit</span>
+</div>
+</div>
+                <div class="merksatz bodenkasten xs"><i class="las la-robot"></i> Ein Agent wie <strong>Claude Code</strong> macht genau das nutzbar.<br><strong>RAG &amp; MCP</strong>: Modul 2 und 8 · Web-Suche &amp; Tool-Use: ab Modul 1/4.</div>
+            </section>
+
+            <section id="s-uebung">
+                <h2><i class="las la-dumbbell icon-large"></i> Mini-Übung &mdash; die Matrix anwenden</h2>
+<div class="uebung">
+<h3><i class="las la-tasks"></i> Aufgabe</h3>
+<p>Ordnet jede Aufgabe in die <strong>Wissens-Matrix</strong> ein (Quadrant Q1–Q4)
+                    und nennt das <strong>passende Werkzeug</strong> plus einen Satz Begründung:</p>
+<p class="muted" style="margin-top:6px;">
+                    (a) Standard-RegEx für E-Mail-Validierung schreiben ·
+                    (b) einen Handler mit unserer internen Billing-Bibliothek bauen ·
+                    (c) Library X ist letzte Woche in Version 5 erschienen — Breaking Changes prüfen ·
+                    (d) Logging-Bibliothek im gesamten Repo austauschen ·
+                    (e) DSGVO-Löschkonzept quer durch alle unsere Services umsetzen
+                    </p>
+<div class="ziel">
+<strong>Verifizierbares Ergebnis:</strong> eine ausgefüllte Matrix — je Aufgabe
+                        Quadrant + Werkzeug + Ein-Satz-Begründung über die <strong>beiden Achsen</strong>.
+                    </div>
+</div>
+<p class="small muted">Dauer ca. 10 Minuten · Partnerarbeit · <strong>hier ist Pause</strong> — die Auflösung folgt auf der nächsten Folie, nicht vorblättern</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-check-double icon-large"></i> Auflösung Mini-Übung</h2>
+                <div class="lead"><p>Die beiden Achsen genügen, um fast jede KI-Aufgabe einzuordnen &mdash; und das Werkzeug folgt aus dem Quadranten.</p></div>
+                <table class="compact" style="font-size:0.54em;">
+                <thead><tr>
+                <th>Aufgabe</th>
+                <th>Quadrant</th>
+                <th>Werkzeug</th>
+                <th>Achsen-Begründung</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>(a) Standard-RegEx</td><td><strong>Q1</strong></td><td>direktes Prompting</td><td>allgemein, vor Cut-off, klein</td></tr>
+                <tr><td>(b) interne Billing-Bibliothek</td><td><strong>Q3</strong></td><td>Kontext / RAG · MCP</td><td>Firmenwissen &mdash; steht in keinem Training</td></tr>
+                <tr><td>(c) Library X v5, letzte Woche</td><td><strong>Q3</strong></td><td>Web-Suche</td><td>öffentlich, aber <em>nach</em> Cut-off</td></tr>
+                <tr><td>(d) Logging-Lib im ganzen Repo</td><td><strong>Q2</strong></td><td>großes Kontextfenster · agentische Loops</td><td>allgemeines Wissen, aber <em>groß</em></td></tr>
+                <tr><td>(e) DSGVO quer durch alle Services</td><td><strong>Q4</strong></td><td>MCP-Ökosystem · RAG · Multi-Agent</td><td>spezifisch <em>und</em> groß &mdash; der schwerste Fall</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> (c) ist der Lieblings-Streitfall: die Library ist <strong>öffentlich</strong> &mdash; aber <strong>neuer als der Cut-off</strong>.<br>Beide Achsen prüfen, nicht nur eine.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-arrow-right icon-large"></i> Von hier geht es los</h2>
+                <div class="merksatz lg"><i class="las la-map-signs"></i> Jetzt kennen wir die Wörter.<br>Ab <strong>Modul 1</strong> fragen wir: <strong>Was folgt daraus für die Praxis?</strong></div>
+<div class="steps bridge">
+<div class="step"><span class="num"><i class="las la-angle-right"></i></span><span class="what">Warum <strong>stateless</strong> im Alltag wehtut — und was man dagegen tut</span></div>
+<div class="step"><span class="num"><i class="las la-angle-right"></i></span><span class="what">Warum <strong>Nicht-Determinismus</strong> heißt: auf Abnahmekriterien setzen, nicht auf Wiederholbarkeit</span></div>
+<div class="step"><span class="num"><i class="las la-angle-right"></i></span><span class="what">Wie aus dem Textmodell ein <strong>Agent</strong> wird, der in eurem Projekt arbeitet</span></div>
+</div>
+            </section>
+
+            <section id="glossar">
+                <h2><i class="las la-book icon-large"></i> Glossar 1 · Grundbegriffe <i class="las la-book"></i> <span class="gl-badge"><i class="las la-book"></i> Glossar</span></h2>
+                <div class="glossar cols2">
+                    <div class="gl-item" data-term="KI" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">KI &mdash; Künstliche Intelligenz</span>
+                        <span class="gl-def">Sammelbegriff für Systeme mit „intelligentem" Verhalten. Sehr weit gefasst &mdash; oft ein Marketingwort.</span>
+                    </div>
+                    <div class="gl-item" data-term="ML" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">ML &mdash; Machine Learning</span>
+                        <span class="gl-def">Der Teil der KI, der Muster aus <strong>Daten lernt</strong>, statt fest programmiert zu sein. LLMs sind eine Form davon.</span>
+                    </div>
+                    <div class="gl-item" data-term="LLM" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">LLM &mdash; Large Language Model</span>
+                        <span class="gl-def">Ein großes, auf Text trainiertes ML-Modell, das das nächste Token vorhersagt. Claude, GPT &amp; Co. Claude Code baut darauf auf.</span>
+                    </div>
+                    <div class="gl-item" data-term="System-Prompt" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">System-Prompt</span>
+                        <span class="gl-def">Der von Claude Code unsichtbar vorangestellte Rahmen (Rolle, Tools, Regeln, CLAUDE.md). Belegt Slot 0 &mdash; bei jedem Aufruf.</span>
+                    </div>
+                    <div class="gl-item" data-term="Kontextfenster" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">Kontextfenster</span>
+                        <span class="gl-def">Die feste Zahl an Token-Slots, die das Modell bei einem Aufruf gleichzeitig sieht &mdash; der gesamte Input. Was nicht hineinpasst, existiert nicht.</span>
+                    </div>
+                    <div class="gl-item" data-term="Stateless (kein Gedächtnis)" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">Stateless (kein Gedächtnis)</span>
+                        <span class="gl-def">Zwischen zwei Aufrufen behält das Modell nichts. Was es „wissen" soll, muss jedes Mal im Kontextfenster stehen &mdash; der bisherige Verlauf wird stets neu mitgeschickt.</span>
+                    </div>
+                    <div class="gl-item" data-term="Embedding" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">Embedding</span>
+                        <span class="gl-def">Die Vektor-Darstellung eines Tokens (Zahlenliste plus Positionsinfo), mit der das Modell rechnet &mdash; der Schritt vom Text in die Mathematik.</span>
+                    </div>
+                    <div class="gl-item" data-term="AST" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">AST &mdash; Abstract Syntax Tree</span>
+                        <span class="gl-def">Die Baum-Darstellung von Code, mit der Compiler/IDEs arbeiten (Typen, Symbole, Gültigkeit). Ein LLM hat sie nicht &mdash; es sieht nur Text-Tokens.</span>
+                    </div>
+                    <div class="gl-item" data-term="RAG" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">RAG &mdash; Retrieval-Augmented Generation</span>
+                        <span class="gl-def">Passende Dokumente/Daten werden zur Laufzeit gesucht und <strong>in den Kontext</strong> gelegt, bevor das Modell antwortet. Schließt die Wissens- und Cut-off-Lücke.</span>
+                    </div>
+                    <div class="gl-item" data-term="MCP" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">MCP &mdash; Model Context Protocol</span>
+                        <span class="gl-def">Offener Standard, der einen Agenten mit echten Datenquellen und Werkzeugen (Wikis, Datenbanken, APIs) verbindet. Vertieft in Modul 2 und 8.</span>
+                    </div>
+                    <div class="gl-item" data-term="KV-Cache" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">KV-Cache &mdash; Key-Value-Cache</span>
+                        <span class="gl-def">Die beim Prefill berechnete „Verständnis-Matrix" des Kontexts im Speicher. Erlaubt es, für weitere Tokens nicht den ganzen Prompt neu zu lesen.</span>
+                    </div>
+                    <div class="gl-item" data-term="Prompt Caching" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">Prompt Caching</span>
+                        <span class="gl-def">Serverseitiges Wiederverwenden des KV-Cache für einen unveränderten Prompt-<strong>Prefix</strong> (z.B. System-Prompt, CLAUDE.md). Standard-TTL ~5 Min; ein Treffer heißt <strong>Cache Hit</strong>.</span>
+                    </div>
+                </div>
+<p class="small muted" style="font-size:0.46em;text-align:center;margin-top:6px;">
+<i class="las la-arrow-right"></i> Modell- &amp; Trainings-Begriffe: nächste Folie.
+                </p>
+            </section>
+
+            <section>
+                <h2><i class="las la-book icon-large"></i> Glossar 2 · Modell &amp; Training <i class="las la-book"></i> <span class="gl-badge"><i class="las la-book"></i> Glossar</span></h2>
+                <div class="glossar cols2">
+                    <div class="gl-item" data-term="Transformer" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">Transformer</span>
+                        <span class="gl-def">Das Kernstück eines LLM: das neuronale Netz aus einem Stapel gleichartiger Schichten (Self-Attention + Feed-Forward, mit Residual).</span>
+                    </div>
+                    <div class="gl-item" data-term="Self-Attention" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">Self-Attention</span>
+                        <span class="gl-def">In jeder Schicht darf jede Token-Position auf alle anderen schauen und sie gewichten. So fließt Kontext zwischen den Tokens.</span>
+                    </div>
+                    <div class="gl-item" data-term="Feed-Forward (FFN)" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">Feed-Forward (FFN)</span>
+                        <span class="gl-def">Der zweite Teil jeder Schicht: verarbeitet jede Position <em>einzeln</em>. Attention mischt <em>zwischen</em> Positionen, Feed-Forward rechnet <em>pro</em> Position.</span>
+                    </div>
+                    <div class="gl-item" data-term="Residual-Verbindung" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">Residual-Verbindung</span>
+                        <span class="gl-def">Eine Umgehung, die den Eingang einer Schicht zum Ausgang addiert. Frühere Information bleibt erhalten, tiefe Netze bleiben trainierbar.</span>
+                    </div>
+                    <div class="gl-item" data-term="Gewichte / Parameter" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">Gewichte / Parameter</span>
+                        <span class="gl-def">Die Milliarden Zahlen in den Schichten &mdash; hier steckt das <strong>trainierte Wissen</strong>. Nach dem Training fix (daher Cut-off).</span>
+                    </div>
+                    <div class="gl-item" data-term="Modell (z.B. Opus 4.8)" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">Modell (z.B. Opus 4.8)</span>
+                        <span class="gl-def">Ein konkreter trainierter Gewichts-Satz samt Architektur. Opus/Sonnet/Haiku = verschiedene Modelle; neue Version = neu trainierte Gewichte.</span>
+                    </div>
+                    <div class="gl-item" data-term="SFT" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">SFT &mdash; Supervised Fine-Tuning</span>
+                        <span class="gl-def">Fine-Tuning-Phase, in der das Modell aus kuratierten <strong>guten Beispielen</strong> (Eingabe <i class="las la-long-arrow-alt-right ar"></i> gewünschte Antwort) lernt. Prägt Stil, Format, Verhalten.</span>
+                    </div>
+                    <div class="gl-item" data-term="RL" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">RL &mdash; Reinforcement Learning</span>
+                        <span class="gl-def">Fine-Tuning per <strong>Belohnungssignal</strong> statt fester Beispiele: das Modell erzeugt Antworten, ein Bewerter belohnt gute. Bei Code ist der Bewerter der Compiler/Tests.</span>
+                    </div>
+                    <div class="gl-item" data-term="RLHF" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">RLHF &mdash; RL from Human Feedback</span>
+                        <span class="gl-def">RL-Variante, bei der <strong>Menschen</strong> bewerten, welche Antwort besser ist &mdash; nötig, wo es keine objektive Wahrheit gibt (z.B. Essays). Gegenstück: verifizierbare Domänen wie Code.</span>
+                    </div>
+                    <div class="gl-item" data-term="Cut-off-Datum" data-quelle="&lt;i class=&quot;las la-seedling&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.2">
+                        <span class="gl-term">Cut-off-Datum</span>
+                        <span class="gl-def">Der Trainings-Stichtag. Alles danach (neue API-Versionen, dein letztes halbes Jahr Projekt) ist unbekannt &mdash; das Modell rät dann plausibel.</span>
+                    </div>
+                </div>
+<p class="small muted" style="font-size:0.46em;text-align:center;margin-top:6px;">
+<i class="las la-info-circle"></i> Alle Begriffe fließen ins Gesamt-Glossar am Kursende ein (alle Module).
+                </p>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Kapitel 0.2 · LLM-Grundlagen &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

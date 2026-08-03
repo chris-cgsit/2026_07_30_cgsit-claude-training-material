@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-network-wired" style="color:rgba(255,255,255,0.6);"></i> Modul 8 — MCP im Detail</title>
+    <!-- GENERIERT aus slides-src/modul-08b-mcp/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-network-wired" style="color:rgba(255,255,255,0.6);"></i> Modul 8 &middot; MCP im Detail &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-network-wired" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-network-wired" style="color:rgba(255,255,255,0.6);"></i> Modul 8</h1>
+                <h2>MCP im Detail</h2>
+                <p>Vertiefung · Model Context Protocol</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-konzepte"><span class="num">1</span><span class="what"><strong>Konzepte &amp; Vokabular</strong> — was MCP ist, Client/Server/Tools, Transport</span></a>
+                    <a class="step toc-link" href="#/s-verwenden"><span class="num">2</span><span class="what"><strong>Server verwenden</strong> — <code>.mcp.json</code>, Scopes, Freigabe, echtes Beispiel</span></a>
+                    <a class="step toc-link" href="#/s-temporaer"><span class="num">3</span><span class="what"><strong>Temporäre Server</strong> — phasen-gebunden, nur in Debug-/Test-Phasen (Quarkus Dev MCP)</span></a>
+                    <a class="step toc-link" href="#/s-bauen"><span class="num">4</span><span class="what"><strong>Eigenen Server bauen</strong> — einen Service als MCP-Server exponieren (Quarkus)</span></a>
+                    <a class="step toc-link" href="#/s-cli"><span class="num">5</span><span class="what"><strong>CLI, Skill oder MCP?</strong> — Entscheidung nach Lücke, was MCP mehr kann, Token Overhead, Lock-in</span></a>
+                    <a class="step toc-link gate" href="#/s-uebung"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Übung</strong> — einen eigenen Tool-Endpoint exponieren</span></a>
+                    <a class="step toc-link gate" href="#/glossar"><span class="num"><i class="las la-book"></i></span><span class="what"><strong>Glossar</strong> — Begriffe zum Nachschlagen</span></a>
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-konzepte">
+                <h2><i class="las la-project-diagram"></i> Konzepte &amp; Vokabular</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-network-wired icon-large"></i> Was MCP ist</h2>
+                <div class="lead"><p>MCP (Model Context Protocol) ist ein <strong>offenes Protokoll</strong>, über das ein Client wie Claude Code strukturiert an fremde Werkzeuge und Daten andockt &mdash; einmal gebaut, an jedem Client nutzbar.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Client</strong> und <strong>Server</strong> sprechen dieselbe Sprache &mdash; unabhängig davon, wer sie gebaut hat.</li>
+                            <li><strong>Nicht proprietär:</strong> ein Server, den ihr einmal schreibt, funktioniert an jedem MCP-fähigen Client, nicht nur an Claude Code.</li>
+                            <li><strong>Strukturiert statt Text:</strong> der Agent bekommt aufrufbare Funktionen mit Parametern, kein Freitext zum Parsen.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:9px;margin:2px auto;">
+<div class="dg-col" style="gap:4px;">
+<span class="dg-cap">Clients</span>
+<div class="dg-proc" style="min-width:104px;padding:6px 10px;font-size:0.42em;">Claude Code</div>
+<div class="dg-proc" style="min-width:104px;padding:6px 10px;font-size:0.42em;">andere IDE</div>
+<div class="dg-proc" style="min-width:104px;padding:6px 10px;font-size:0.42em;">anderer Client</div>
+</div>
+<div class="dg-col" style="gap:2px;"><span class="dg-cap">MCP</span><i class="las la-arrows-alt-h dg-arr"></i><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;">ein Protokoll</span></div>
+<div class="dg-proc" style="min-width:104px;"><i class="las la-server"></i>euer Server<span class="sub">einmal gebaut</span></div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-data" style="font-size:0.42em;"><span>Ticketsystem<br/>Datenbank &middot; API</span></div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:2px;"></span>spricht MCP</span><span><span class="sw" style="width:11px;height:11px;background:#eef3f8;border:1.5px solid #9db4d6;border-radius:2px;"></span>was dahinter liegt</span></div>
+</div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> MCP ist der <strong>Anti-Lock-in-Teil</strong> des Stacks: ein Protokoll, kein Produkt.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-sitemap icon-large"></i> Das Vokabular <i class="las la-book"></i> <span class="gl-badge"><i class="las la-book"></i> Glossar</span></h2>
+                <div class="lead"><p>Sechs Begriffe genügen, um jede MCP-Config zu lesen &mdash; in der Praxis begegnen euch fast nur die ersten drei.</p></div>
+                <div class="cards">
+                    <div class="card"><h4>Client</h4><p>Die Anwendung, in der das Modell läuft &mdash; hier Claude Code. Verbindet sich zu Servern.</p></div>
+                    <div class="card"><h4>Server</h4><p>Ein Prozess, der Fähigkeiten anbietet. Lokal gestartet oder remote erreichbar.</p></div>
+                    <div class="card"><h4>Tools</h4><p>Aufrufbare Funktionen mit Parametern &mdash; das, was der Agent tatsächlich ausführt.</p></div>
+                    <div class="card"><h4>Resources</h4><p>Lesbare Inhalte, die der Server bereitstellt &mdash; Dokumente, Datensätze, Zustände.</p></div>
+                    <div class="card"><h4>Prompts</h4><p>Vom Server mitgelieferte Vorlagen, die der Nutzer auswählen kann.</p></div>
+                    <div class="card"><h4>Connectors</h4><p>Fertige, gehostete Anbindungen an Dienste &mdash; MCP als Produkt statt Selbstbau.</p></div>
+                </div>
+                <div class="stamp">checked am 2026-07-24 gegen code.claude.com</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-comment-alt icon-large"></i> Die Sprache: selbstbeschreibende Tools</h2>
+                <div class="lead"><p>Die „Sprache" ist <strong>JSON-RPC</strong> &mdash; und der Server liefert die API gleich mit: jedes Tool beschreibt sich selbst über <strong>Name, Beschreibung und ein JSON-Schema</strong> der Parameter.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Kein separates API-Dokument:</strong> die <code>description</code> ist das, was das Modell liest, um zu entscheiden, wann es das Tool nutzt.</li>
+                            <li><strong><code>inputSchema</code> ist JSON-Schema:</strong> Typen, Pflichtfelder, Beschreibungen &mdash; daraus baut der Client den Aufruf.</li>
+                            <li><strong>Selbstbeschreibend:</strong> der Server sagt dem Client, was er kann &mdash; der Client muss nichts fest verdrahten.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c">// Der Server deklariert jedes Tool selbst</span><br>
+                    {<br>
+                    &nbsp;&nbsp;<span class="k">"name"</span>: <span class="s">"freeSeats"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"description"</span>: <span class="s">"Freie Plätze eines Seminars abfragen"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"inputSchema"</span>: {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"type"</span>: <span class="s">"object"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"properties"</span>: {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"seminarId"</span>: { <span class="k">"type"</span>: <span class="s">"integer"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"description"</span>: <span class="s">"Seminar-ID"</span> }<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"required"</span>: [<span class="s">"seminarId"</span>]<br>
+                    &nbsp;&nbsp;}<br>
+                    }
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Genau diese Definition erzeugt später eure <code>@Tool</code>-Annotation automatisch &mdash; ihr schreibt die Methode, MCP macht daraus die Beschreibung.</div>
+                <div class="stamp">checked am 2026-07-24 gegen modelcontextprotocol.io</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-search icon-large"></i> Wie der Client die Tools kennt: Discovery</h2>
+                <div class="lead"><p>Der Client kennt die Tools <strong>nicht vorab</strong> &mdash; er fragt sie beim Verbinden ab (<code>tools/list</code>) und legt Beschreibung und Schema dem Modell vor.</p></div>
+                <div class="duo">
+<div class="dg-wrap">
+<div class="dg vert compact" style="gap:5px;margin:2px auto;align-items:stretch;">
+<div class="dg" style="gap:7px;margin:0;justify-content:flex-start;"><div class="dg-gate" style="color:#5b6b85;max-width:16px;"><b>1</b></div><div class="dg-proc" style="min-width:78px;padding:5px 9px;font-size:0.4em;">Client</div><i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.9em;"></i><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;">verbinden: welche Fähigkeiten?</span></div>
+<div class="dg" style="gap:7px;margin:0;justify-content:flex-start;"><div class="dg-gate" style="color:#5b6b85;max-width:16px;"><b>2</b></div><div class="dg-proc" style="min-width:78px;padding:5px 9px;font-size:0.4em;">tools/list</div><i class="las la-long-arrow-alt-left dg-arr" style="font-size:0.9em;"></i><div class="dg-data" style="font-size:0.38em;padding:4px 10px;"><span>alle Tool-Definitionen</span></div></div>
+<div class="dg" style="gap:7px;margin:0;justify-content:flex-start;"><div class="dg-gate" style="color:#5b6b85;max-width:16px;"><b>3</b></div><div class="dg-proc" style="min-width:78px;padding:5px 9px;font-size:0.4em;"><i class="las la-robot"></i>Modell</div><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;">sieht Name, Beschreibung, Schema</span></div>
+<div class="dg" style="gap:7px;margin:0;justify-content:flex-start;"><div class="dg-gate" style="color:#5b6b85;max-width:16px;"><b>4</b></div><div class="dg-proc" style="min-width:78px;padding:5px 9px;font-size:0.4em;">tools/call</div><i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.9em;"></i><div class="dg-data out" style="font-size:0.38em;padding:4px 10px;"><span>Ergebnis</span></div></div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:2px;"></span>wer handelt</span><span><span class="sw" style="width:11px;height:11px;background:#eef3f8;border:1.5px solid #9db4d6;border-radius:2px;"></span>was fließt</span></div>
+</div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c">// 1. Client entdeckt die Tools</span><br>
+                    --&gt; <span class="k">"method"</span>: <span class="s">"tools/list"</span><br>
+                    &lt;-- <span class="k">"tools"</span>: [ { <span class="s">"freeSeats"</span>, … } ]<br>
+                    <br>
+                    <span class="c">// 2. Modell wählt, Client ruft auf</span><br>
+                    --&gt; <span class="k">"method"</span>: <span class="s">"tools/call"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"params"</span>: { <span class="k">"name"</span>: <span class="s">"freeSeats"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"arguments"</span>: { <span class="k">"seminarId"</span>: <span class="s">7</span> } }<br>
+                    &lt;-- <span class="k">"result"</span>: { <span class="k">"content"</span>: [ … ] }
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> <code>/mcp</code> zeigt euch genau das Ergebnis von <code>tools/list</code> &mdash; die Tools, die der Server zur Laufzeit angemeldet hat.</div>
+                <div class="stamp">checked am 2026-07-24 gegen modelcontextprotocol.io</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-exchange-alt icon-large"></i> Transport: lokaler Prozess oder Remote-Dienst</h2>
+                <div class="lead"><p>Ein MCP-Server läuft entweder als <strong>lokaler Prozess</strong> (stdio) oder als <strong>Remote-Dienst</strong> (HTTP) &mdash; die Config verrät sofort, welcher.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>stdio (lokal):</strong> <code>command</code> + <code>args</code> starten einen Child-Process; Claude Code redet über <strong>stdin/stdout</strong> &mdash; kein Netzwerk.</li>
+                            <li><strong>HTTP (remote):</strong> <code>type: "http"</code> + <code>url</code> &mdash; Verbindung zu einem laufenden Dienst über das Netz.</li>
+                            <li><strong>Faustregel:</strong> steht <code>command</code> drin, ist es lokal; steht <code>url</code> drin, ist es remote.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.46em;">
+                    <span class="c">// stdio — lokaler Prozess</span><br>
+                    <span class="k">"angular"</span>: {<br>
+                    &nbsp;&nbsp;<span class="hl">"command"</span>: <span class="s">"npx"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"args"</span>: [<span class="s">"-p"</span>, <span class="s">"@angular/cli"</span>, <span class="s">"ng"</span>, <span class="s">"mcp"</span>]<br>
+                    }<br>
+                    <br>
+                    <span class="c">// http — Remote-Dienst</span><br>
+                    <span class="k">"stripe"</span>: {<br>
+                    &nbsp;&nbsp;<span class="k">"type"</span>: <span class="s">"http"</span>,<br>
+                    &nbsp;&nbsp;<span class="hl">"url"</span>: <span class="s">"https://mcp.stripe.com"</span><br>
+                    }
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Der Unterschied ist sicherheitsrelevant: ein <strong>Remote-Server</strong> sieht, was ihr ihm schickt; ein <strong>stdio-Server</strong> läuft in eurer eigenen Umgebung.</div>
+                <div class="stamp">checked am 2026-07-24 gegen code.claude.com</div>
+            </section>
+
+            <section class="section-slide" id="s-verwenden">
+                <h2><i class="las la-plug"></i> Server verwenden</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-layer-group icon-large"></i> <code>.mcp.json</code>: Scopes &amp; Freigabe</h2>
+                <div class="lead"><p>Wo ein Server konfiguriert ist, entscheidet, <strong>wer ihn bekommt</strong> &mdash; und jeder Server wird beim ersten Start <strong>einzeln freigegeben</strong>.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Project</strong> &mdash; <code>.mcp.json</code> im Repo-Root, per Versionskontrolle geteilt: das ganze Team bekommt dieselben Server.</li>
+                            <li><strong>Local</strong> &mdash; nur für dich in diesem Projekt (in <code>~/.claude.json</code>), z. B. für Server mit persönlichen Credentials.</li>
+                            <li><strong>User</strong> &mdash; für dich über alle Projekte hinweg.</li>
+                            <li><strong>Freigabe:</strong> ein Server aus dem Repo ist erst mal fremder Code &mdash; er läuft erst nach expliziter Zustimmung.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.48em;">
+                    <span class="c"># Scope-Ablage</span><br>
+                    <span class="k">Project</span>  <span class="s">.mcp.json</span> (Repo-Root, geteilt)<br>
+                    <span class="k">Local</span>    <span class="s">~/.claude.json</span> (privat)<br>
+                    <span class="k">User</span>     <span class="s">~/.claude.json</span> (alle Projekte)<br>
+                    <br>
+                    <span class="c"># Status prüfen</span><br>
+                    <span class="k">/mcp</span> <span class="c"># zeigt Server + Tools + Freigabe</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> <code>/mcp</code> zeigt jederzeit, welche Server verbunden sind und welche Werkzeuge sie anbieten.</div>
+                <div class="stamp">checked am 2026-07-24 gegen code.claude.com</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-code icon-large"></i> Echtes Beispiel: der Angular-Server</h2>
+                <div class="lead"><p>Aus <code>cgsit-finance</code> &mdash; <strong>genau ein Server</strong>, ein lokaler stdio-Prozess, und der aus gutem Grund.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Was er kann:</strong> u. a. <code>get_best_practices</code>, <code>list_projects</code>, <code>search_documentation</code>, <code>run_target</code> &mdash; Wissen <em>nach</em> dem Trainings-Cutoff, das keine CLI so ausliefert. Doku: <a href="https://angular.dev/ai/mcp">angular.dev/ai/mcp</a>.</li>
+                            <li><strong>Lokal, kein Netz:</strong> <code>command: npx</code> startet <code>ng mcp</code> als Child-Process; Internet berührt nur der einmalige Paket-Download.</li>
+                            <li><strong>Die Disziplin:</strong> ein Server, nicht fünf &mdash; jeder legt seine Tool-Beschreibungen in <strong>jeden</strong> Kontext.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.48em;">
+                    <span class="c">// .mcp.json — Repo-Wurzelverzeichnis</span><br>
+                    {<br>
+                    &nbsp;&nbsp;<span class="k">"mcpServers"</span>: {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"angular"</span>: {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"command"</span>: <span class="s">"npx"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"args"</span>: [<span class="s">"-p"</span>, <span class="s">"@angular/cli"</span>, <span class="s">"ng"</span>, <span class="s">"mcp"</span>],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"cwd"</span>: <span class="s">"…/cgsit-finance-web"</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                    &nbsp;&nbsp;}<br>
+                    }
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Tipp: Jeder Server muss sich gegen <strong>eine</strong> Frage rechtfertigen: <em>Was kann er, das ein vorhandenes CLI nicht kann?</em></div>
+                <div class="stamp">checked am 2026-07-24 gegen cgsit-finance + angular.dev</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-terminal icon-large"></i> Tool-Namen &amp; wie der Agent sie ruft</h2>
+                <div class="lead"><p>Jedes Tool eines Servers trägt einen <strong>eindeutigen Namen</strong> nach festem Schema &mdash; so weiß der Agent, welchen Server er anspricht.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Namensschema:</strong> <code>mcp__&lt;server&gt;__&lt;tool&gt;</code> &mdash; der Präfix macht sichtbar, woher ein Werkzeug kommt.</li>
+                            <li><strong>Freigabe pro Tool:</strong> in <code>settings.local.json</code> stehen die erlaubten Tools namentlich &mdash; nicht der ganze Server pauschal.</li>
+                            <li><strong>Kosten im Blick:</strong> jeder aktive Server lädt seine Tool-Definitionen in <em>jede</em> Runde (Modul 1: alles wird neu geschickt).</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.48em;">
+                    <span class="c">// .claude/settings.local.json</span><br>
+                    <span class="k">"enabledMcpjsonServers"</span>: [ <span class="s">"angular"</span> ],<br>
+                    <span class="k">"permissions"</span>: {<br>
+                    &nbsp;&nbsp;<span class="k">"allow"</span>: [<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"mcp__angular__list_projects"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"mcp__angular__get_best_practices"</span><br>
+                    &nbsp;&nbsp;]<br>
+                    }
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-24 gegen cgsit-finance</div>
+            </section>
+
+            <section class="section-slide" id="s-temporaer">
+                <h2><i class="las la-hourglass-half"></i> Temporäre &amp; phasen-gebundene Server</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-toggle-off icon-large"></i> Permanent oder nur in der Phase?</h2>
+                <div class="lead"><p>Nicht jeder Server soll dauerhaft verbunden sein &mdash; manche hängen an einer Ressource, die nur <strong>zeitweise läuft</strong> (z. B. eine lokale Dev-Instanz zum Debuggen).</p></div>
+<div class="split">
+<div>
+<h4><i class="las la-infinity"></i> Permanent</h4>
+<ul class="punkte">
+<li>Doku-/Best-Practice-Server (z. B. Angular)</li>
+<li>braucht <strong>keine</strong> laufende lokale Ressource</li>
+<li>eingecheckt im Projekt-Scope, dauerhaft verbunden</li>
+</ul>
+</div>
+<div>
+<h4><i class="las la-hourglass-half"></i> Temporär</h4>
+<ul class="punkte">
+<li>Introspektion einer laufenden Dev-Instanz (Quarkus Dev MCP)</li>
+<li>braucht die laufende Ressource — sonst existiert der Endpoint nicht</li>
+<li>Skript-getriggert im lokalen Scope, nur in der Phase</li>
+</ul>
+</div>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Entscheidungsregel: <strong>Hängt der Server an einer Ressource, die nur zeitweise läuft &mdash; temporär.</strong> Prozess einchecken, Zustand lokal halten.</div>
+                <div class="stamp">checked am 2026-07-24 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-exclamation-triangle icon-large"></i> Warum nicht dauerhaft anlassen</h2>
+                <div class="lead"><p>Ein eingecheckter Endpoint, der nur zeitweise erreichbar ist, kostet mehr, als er nützt &mdash; auf drei Arten.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Kontext-/Token-Kosten:</strong> die Tool-Definitionen eines verbundenen Servers fließen in <em>jede</em> Anfrage ein (Tool-Suche) &mdash; auch wenn er gerade nichts tut.</li>
+                    <li><strong>Toter Endpoint kostet Zeit:</strong> konfiguriert, aber nicht erreichbar &mdash; der Client wartet bei einem Tool-Call bis ~30 s auf Reconnect, bevor er „failed" meldet.</li>
+                    <li><strong>Team-Rauschen:</strong> ein eingecheckter Endpoint, den nur eine Person lokal laufen hat, ist für alle anderen tot.</li>
+                </ol>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Deshalb: einen phasen-gebundenen Server <strong>nicht</strong> in die eingecheckte <code>.mcp.json</code> schreiben.</div>
+                <div class="stamp">checked am 2026-07-24 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-code-branch icon-large"></i> Prozess einchecken, nicht den An/Aus-Zustand</h2>
+                <div class="lead"><p>„Bin ich gerade in einer Debug-Phase?" ist eine <strong>lokale, flüchtige</strong> Tatsache pro Entwickler &mdash; geteilt und versioniert wird das <strong>Werkzeug</strong>, nicht der Zustand.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Eingecheckt (teamweit):</strong> der Aktivierungs-<em>Prozess</em> (<code>dev-mcp.sh</code>) und die kanonische Server-Definition (URL, Transport).</li>
+                            <li><strong>Nicht eingecheckt &mdash; wohin genau:</strong> <code>--scope local</code> schreibt nach <code>~/.claude.json</code> im <strong>Home-Verzeichnis</strong>, an den Projektpfad gebunden &mdash; <em>nicht</em> in die eingecheckte <code>.mcp.json</code>.</li>
+                            <li><strong>Kein toter Endpoint:</strong> weil der Zustand nur im Home liegt, hat kein anderer im Team einen konfigurierten, aber unerreichbaren Server.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c"># eingechecktes Skript kapselt Start + Registrierung</span><br>
+                    <span class="k">dev-mcp.sh up</span><br>
+                    &nbsp;&nbsp;<span class="c"># Dev-Instanz starten, dann MCP LOKAL registrieren:</span><br>
+                    &nbsp;&nbsp;claude mcp add --transport http seminar-dev \<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;http://localhost:8080/mcp <span class="hl">--scope local</span><br>
+                    &nbsp;&nbsp;<span class="c"># schreibt nach ~/.claude.json (Home), an den</span><br>
+                    &nbsp;&nbsp;<span class="c"># Projektpfad gebunden — NICHT in .mcp.json</span><br>
+                    <br>
+                    <span class="k">dev-mcp.sh down</span><br>
+                    &nbsp;&nbsp;<span class="c"># MCP LOKAL deregistrieren, dann Instanz stoppen:</span><br>
+                    &nbsp;&nbsp;claude mcp remove seminar-dev
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Bewusst <strong>kein</strong> <code>enable</code>/<code>disable</code> &mdash; der Zustand ergibt sich aus <code>add</code> und <code>remove</code>.</div>
+                <div class="stamp">checked am 2026-07-24 gegen cgsit-finance + claude CLI</div>
+            </section>
+
+            <section class="section-slide" id="s-bauen">
+                <h2><i class="las la-hammer"></i> Eigenen Server bauen</h2>
+                <p>Zusatzthema &mdash; über das Kern-Curriculum hinaus</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-question-circle icon-large"></i> Wann ein eigener MCP-Server lohnt</h2>
+                <div class="lead"><p>Ein eigener MCP-Server lohnt sich erst, wenn ein <strong>vorhandenes CLI oder Skill</strong> die Aufgabe nicht sauber löst.</p></div>
+<div class="split">
+<div class="pos">
+<h4><i class="las la-check-circle"></i> Eigener Server lohnt sich</h4>
+<ul class="punkte">
+<li>strukturierter Zugriff auf einen <strong>eigenen Dienst</strong> (DB, interne API), den kein Standard-CLI kennt</li>
+<li>der Agent soll <strong>wiederholt und in jeder Session</strong> darauf zugreifen</li>
+<li>die Antwort ist strukturiert und lässt sich schlecht aus Text parsen</li>
+</ul>
+</div>
+<div class="neg">
+<h4><i class="las la-ban"></i> Lieber CLI oder Skill</h4>
+<ul class="punkte">
+<li>ein Shell-Kommando tut es einmalig genauso — kein Server-Betrieb nötig</li>
+<li>es geht um ein <strong>Verfahren</strong>, nicht um Datenzugriff (dann Skill)</li>
+<li>der Nutzen rechtfertigt die dauerhafte Kontext-Miete nicht (Block 4)</li>
+</ul>
+</div>
+</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-cubes icon-large"></i> Anatomie: ein Server ist eine Menge Tools</h2>
+                <div class="lead"><p>Einen MCP-Server bauen heißt: <strong>Methoden als Tools deklarieren</strong> &mdash; Name, Beschreibung, typisierte Parameter, Rückgabewert.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Ein Tool = eine Methode</strong> mit einer klaren Beschreibung, die dem Modell sagt, wann es sie nutzt.</li>
+                            <li><strong>Parameter sind typisiert</strong> und beschrieben &mdash; daraus baut der Client das Aufruf-Schema.</li>
+                            <li><strong>Transport ist Konfiguration,</strong> nicht Code: dieselbe Klasse läuft als stdio- oder als HTTP-Server.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:10px;margin:2px auto;">
+<div class="dg-zone" style="flex-direction:column;align-items:stretch;gap:5px;padding-top:22px;">
+<span class="zone-badge" style="white-space:nowrap;">ein Server</span>
+<div class="dg-proc" style="min-width:0;padding:6px 12px;font-size:0.4em;">freeSeats(seminarId)</div>
+<div class="dg-proc" style="min-width:0;padding:6px 12px;font-size:0.4em;">bookSeat(seminarId, user)</div>
+<div class="dg-proc" style="min-width:0;padding:6px 12px;font-size:0.4em;">cancelBooking(id)</div>
+</div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-data" style="font-size:0.4em;"><span>der Client sieht<br/>Name &middot; Beschreibung<br/>Parameter-Schema</span></div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:2px;"></span>ein Tool = eine Methode</span></div>
+</div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-coffee icon-large"></i> Code: ein eigener Server in Quarkus</h2>
+                <div class="lead"><p>Mit der Quarkus-MCP-Extension wird aus einer <strong>annotierten Methode</strong> ein Tool &mdash; die Fachlogik bleibt euer bestehender Service.</p></div>
+<div class="codeblock" style="font-size:0.46em;max-width:82%;">
+<span class="c">// pom.xml — stdio-Transport</span><br/>
+<span class="k">io.quarkiverse.mcp:quarkus-mcp-server-stdio:1.6.1</span><br/>
+<br/>
+<span class="c">// SeminarTools.java</span><br/>
+<span class="k">public class</span> SeminarTools {<br/>
+                      <span class="k">@Inject @RestClient</span> SeminarApiClient api;<br/>
+<br/>
+                      <span class="hl">@Tool</span>(description = <span class="s">"Freie Plätze eines Seminars"</span>)<br/>
+                      FreeSeats free_seats(<br/>
+                        <span class="hl">@ToolArg</span>(description = <span class="s">"Mandant"</span>) String mandant,<br/>
+                        <span class="hl">@ToolArg</span>(description = <span class="s">"Seminar-ID"</span>) <span class="k">long</span> id) { ... }<br/>
+<br/>
+                      <span class="k">record</span> FreeSeats(<span class="k">long</span> id, <span class="k">boolean</span> exists, <span class="k">int</span> freeSeats) {}<br/>
+                    }
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> <code>@Tool</code> macht die Methode aufrufbar, <code>@ToolArg</code> beschreibt die Parameter &mdash; das JSON-Schema für den Client entsteht daraus beim Bauen.</div>
+                <div class="stamp">checked am 2026-07-26 gegen docs.quarkiverse.io</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-play-circle icon-large"></i> Registrieren &amp; testen</h2>
+                <div class="lead"><p>Der fertige stdio-Server wird wie jeder andere in <code>.mcp.json</code> eingetragen &mdash; als <code>command</code>, der euren Prozess startet.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Bauen:</strong> das Quarkus-App-Artefakt erzeugen (<code>mvn package</code>).</li>
+                            <li><strong>Erst ohne Client testen:</strong> <code>probe.sh</code> spricht dasselbe JSON-RPC &mdash; läuft es dort nicht, liegt es nie am Client.</li>
+                            <li><strong>Registrieren:</strong> <code>claude mcp add</code> mit <code>--scope local</code>, oder als Team-Server in <code>.mcp.json</code>.</li>
+                            <li><strong>Prüfen:</strong> <code>/mcp</code> zeigt den Server und seine Tools.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.46em;">
+                    <span class="c"># nur für mich, nicht im Repository</span><br>
+                    <span class="k">claude mcp add</span> seminar <span class="hl">--scope local</span> \<br>
+                    &nbsp;&nbsp;-- java -jar target/quarkus-app/quarkus-run.jar<br>
+                    <br>
+                    <span class="c">// oder fürs Team: .mcp.json</span><br>
+                    <span class="k">"seminar"</span>: { <span class="k">"command"</span>: <span class="s">"java"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"args"</span>: [<span class="s">"-jar"</span>, <span class="s">"…/quarkus-run.jar"</span>] }<br>
+                    <br>
+                    <span class="k">/mcp</span> <span class="c"># seminar: 5 tools [ok</span>]
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Ab jetzt kann der Agent <code>mcp__seminar__free_seats</code> aufrufen &mdash; strukturiert, ohne euren Service als Text zu parsen.</div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com</div>
+            </section>
+
+            <section class="section-slide" id="s-cli">
+                <h2><i class="las la-balance-scale"></i> CLI, Skill oder MCP?</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-sitemap icon-large"></i> Was ihr um ein externes Tool herum baut</h2>
+                <div class="lead"><p>Der Ausgangspunkt ist immer: ein <strong>externes Tool</strong> wird gebraucht.<br>Zwei Achsen entscheiden, ob und was ihr drumherum baut.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Achse 1 &mdash; Erreichbarkeit:</strong> nur <em>remote</em> (z. B. eine REST-API) oder auch <em>lokal</em> als CLI (z. B. <code>git</code>)? Ein CLI bedient der Agent oft direkt.</li>
+                            <li><strong>Achse 2 &mdash; Modell-Wissen:</strong> kennt das Modell das Tool/die API schon gut? Dann fehlt kein Grundwissen.</li>
+                            <li><strong>Kennt es + erreichbar</strong> &mdash; oft reicht der direkte Aufruf, ganz ohne Ebene.</li>
+                            <li><strong>Ein Skill</strong> kommt dazu, um die Verwendung zu <strong>konfigurieren, limitieren, tunen</strong> &mdash; oder um ein unbekanntes Tool zu <strong>beschreiben</strong> („rufe so auf").</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg-matrix" style="grid-template-columns:88px repeat(2,minmax(0,1fr));width:100%;">
+<div class="mcorner">erreichbar <i class="las la-arrow-down"></i></div>
+<div class="mh">Modell kennt es</div><div class="mh">Modell kennt es nicht</div>
+<div class="mr">lokal als CLI</div>
+<div class="mx" style="background:#eaf7ef;border-color:#27ae60;color:#1e7a44;"><b>direkt aufrufen</b>Skill nur fürs Ritual</div>
+<div class="mx" style="background:#fff6e9;border-color:#e67e22;color:#a05512;"><b>Skill beschreibt</b>„rufe so auf"</div>
+<div class="mr">nur remote</div>
+<div class="mx" style="background:#fff6e9;border-color:#e67e22;color:#a05512;"><b>Skill tunt</b>Modell macht den Aufruf</div>
+<div class="mx"><b>MCP</b>nächste Folie</div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#eaf7ef;border:1.5px solid #27ae60;border-radius:2px;"></span>keine Ebene nötig</span><span><span class="sw" style="width:11px;height:11px;background:#fff6e9;border:1.5px solid #e67e22;border-radius:2px;"></span>Skill reicht</span><span><span class="sw" style="width:11px;height:11px;background:#fdeef1;border:1.5px solid #e94560;border-radius:2px;"></span>Protokoll nötig</span></div>
+</div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Ein <strong>Skill</strong> ist Text: er <strong>beschreibt und tunt</strong> die Verwendung &mdash; setzt aber voraus, dass am Ende das Modell den Aufruf selbst macht.</div>
+                <div class="stamp">checked am 2026-07-24 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-shield-alt icon-large"></i> Was MCP kann, das ein Skill nicht kann</h2>
+                <div class="lead"><p>Ein MCP-Server <strong>abstrahiert</strong> den technischen Aufruf zu einem selbstbeschreibenden JSON-Tool &mdash; und sitzt dabei <strong>im Aufrufpfad</strong>.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Abstraktion statt Beschreibung:</strong> der Server verpackt den rohen Call (z. B. ein <code>SQL execute</code>) in ein sauberes Tool &mdash; statt ihn zu erklären.</li>
+                            <li><strong>Runtime Discovery, ohne Vortraining:</strong> Claude Code liest die Tools beim Verbinden <strong>dynamisch</strong> ein (JSON-Schema) &mdash; kein Vorwissen nötig.</li>
+                            <li><strong>Zustand &amp; Reichweite:</strong> der Server hält Zustand und erreicht interne Netze, die dem Terminal nicht offenstehen (z. B. hinter einer Firewall).</li>
+                            <li><strong>Interceptor-Ebene:</strong> als Code im Aufrufpfad erzwingt der Server <strong>Zugriffskontrolle, Logging, Security, Billing</strong> &mdash; bei jedem Aufruf.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.46em;">
+                    <span class="c"># Skill: nur Text/Anleitung</span><br>
+                    <span class="s">"führe das SQL so aus …"</span><br>
+                    <span class="c"># das Modell muss es können und selbst tun</span><br>
+                    <br>
+                    <span class="c"># MCP-Server: Code im Aufrufpfad</span><br>
+                    Tool <span class="k">freeSeats</span>(seminarId) <span class="c">-&gt; JSON</span><br>
+                    &nbsp;&nbsp;+ Zugriffskontrolle  + Logging<br>
+                    &nbsp;&nbsp;+ Security  + <span class="hl">Billing</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Ein Skill ist <strong>Text</strong>, ein MCP-Server ist <strong>Code im Aufrufpfad</strong> &mdash; nur er kann Zugriffskontrolle, Audit und Billing <em>erzwingen</em>.</div>
+                <div class="stamp">checked am 2026-07-24 gegen modelcontextprotocol.io</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-weight-hanging icon-large"></i> MCP vs. CLI: Token Overhead</h2>
+                <div class="lead"><p>Diese Abstraktion hat einen Preis: jeder aktive MCP-Server lädt seine <strong>Tool-Definitionen in den Kontext</strong> &mdash; in <em>jeder</em> Runde, auch ungenutzt.</p></div>
+<div class="split">
+<div>
+<h4><i class="las la-network-wired"></i> MCP-Server</h4>
+<ul class="punkte">
+<li>dauerhafte Kontext-Miete für <strong>alle</strong> Tools, auch die nie benutzten</li>
+<li>lohnt, wenn Abstraktion, Vortraining-Freiheit oder Interceptor den Preis wert sind</li>
+</ul>
+</div>
+<div>
+<h4><i class="las la-terminal"></i> CLI</h4>
+<ul class="punkte">
+<li>nur im Kontext, <strong>wenn</strong> sie aufgerufen wird</li>
+<li>passt, wenn der Agent das Tool ohnehin kann und erreicht</li>
+</ul>
+</div>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> <strong>Context Hygiene:</strong> ein Server kostet in jeder Runde &mdash; <code>git</code> läuft dauernd über die CLI und braucht trotzdem kein MCP.</div>
+                <div class="stamp">checked am 2026-07-24 gegen code.claude.com</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-lock-open icon-large"></i> Open Source &amp; Vendor Lock-in</h2>
+                <div class="lead"><p>Weil MCP ein <strong>offenes Protokoll</strong> ist, bindet euch ein selbst gebauter Server an <strong>keinen Anbieter</strong> &mdash; er läuft an jedem MCP-fähigen Client.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Ein Server, viele Clients:</strong> dieselbe Anbindung funktioniert über Werkzeuggrenzen hinweg.</li>
+                            <li><strong>Eigener Code, eure Kontrolle:</strong> ein stdio-Server läuft in eurer Umgebung, nicht bei einem Dritten.</li>
+                            <li><strong>Abwägung Connectors:</strong> gehostete Fertig-Anbindungen sind bequem, aber genau der Lock-in, den das Protokoll vermeidet.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.5em;">
+                    <span class="k">Ein Server</span><br>
+                    &nbsp;&nbsp;läuft an Claude Code,<br>
+                    &nbsp;&nbsp;läuft an anderen MCP-Clients,<br>
+                    &nbsp;&nbsp;läuft morgen an dem,<br>
+                    &nbsp;&nbsp;den es noch nicht gibt.
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Das ist der strategische Wert von MCP: Investition in eine Anbindung, nicht in einen Anbieter.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-database icon-large"></i> Gut zu wissen: RAG <i class="las la-book"></i> <span class="gl-badge"><i class="las la-book"></i> Glossar</span></h2>
+                <div class="lead"><p>Für <strong>Code</strong> braucht Claude Code kein Vektor-RAG: es sucht <strong>agentisch</strong> (Grep, Glob, Read) &mdash; treffsicherer und aktueller als ein Index, der veralten kann.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Wann RAG doch passt:</strong> riesige <strong>externe</strong> Firmen-Dokus außerhalb des Repos (Confluence, Notion, PDF-Sammlungen) &mdash; angebunden als <strong>MCP-Server, der das Retrieval übernimmt</strong>.</li>
+                            <li><strong>Dann ganz normal MCP:</strong> der Server macht das Retrieval, Claude Code ruft es als Tool auf &mdash; dieselbe Mechanik wie jeder andere Server (Achse: extern + Modell kennt eure Docs nicht).</li>
+                            <li><strong>Abgrenzung:</strong> RAG ist meist das, was ihr für <em>eure</em> Kunden in <em>eure</em> Anwendungen baut &mdash; und Claude Code hilft beim Schreiben dieses Codes.</li>
+                        </ol>
+                    </div>
+<div class="prompt" style="font-size:0.5em;max-width:100%;">
+<span class="prompt-label"><i class="las la-comment"></i> Beispiel</span>Check our company wiki (via MCP-RAG) for the OAuth
+security compliance we must follow, and apply it
+to my code.</div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> <strong>Nicht</strong> euren lokalen Code in eine Vektor-DB kippen &mdash; dafür ist die agentische Suche da (präziser, aktuell, keine Index-Pflege).</div>
+            </section>
+
+            <section id="s-uebung">
+                <h2><i class="las la-dumbbell icon-large"></i> Übung &mdash; einen eigenen Tool-Endpoint exponieren</h2>
+<div class="uebung">
+<h3><i class="las la-tasks"></i> Aufgabe</h3>
+<p><strong>1.</strong> <code>seminar-api</code> starten, <code>examples/seminar-mcp</code> bauen
+                    und mit <code>claude mcp add --scope local</code> registrieren.<br/>
+<strong>2.</strong> Claude Code fragen: <em>„Hält die Mandanten-Trennung von seminar-api?"</em>
+                    — <em>ohne</em> ein Tool zu nennen. Die <code>description</code> muss die Wahl treffen.<br/>
+<strong>3.</strong> Ein eigenes Tool ergänzen (z. B. <code>kunde_lookup(mandant, email)</code>)
+                    und den offenen Befund aus <code>input_validation_audit</code> erklären.</p>
+<div class="ziel">
+<strong>Verifizierbares Ergebnis:</strong> <code>/mcp</code> listet den Server samt eurem neuen Tool,
+                        und im Verlauf steht ein echter Aufruf von <code>mcp__seminar__tenant_isolation_audit</code> —
+                        nicht eine Vermutung über den Code.
+                    </div>
+</div>
+<p class="small muted">Dauer ca. 30–40 Minuten · Zusatzthema, optional</p>
+            </section>
+
+            <section id="glossar">
+                <h2><i class="las la-book icon-large"></i> Glossar <i class="las la-book"></i> <span class="gl-badge"><i class="las la-book"></i> Glossar</span></h2>
+                <div class="glossar">
+                    <div class="gl-item" data-term="MCP (Model Context Protocol)" data-quelle="&lt;i class=&quot;las la-network-wired&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Modul 8">
+                        <span class="gl-term">MCP (Model Context Protocol)</span>
+                        <span class="gl-def">Offenes Protokoll, über das ein Client wie Claude Code strukturiert an externe Werkzeuge und Datenquellen andockt.</span>
+                    </div>
+                    <div class="gl-item" data-term="Tool (MCP)" data-quelle="&lt;i class=&quot;las la-network-wired&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Modul 8">
+                        <span class="gl-term">Tool (MCP)</span>
+                        <span class="gl-def">Aufrufbare Funktion mit benannten Parametern, die ein MCP-Server anbietet und der Agent ausführt.</span>
+                    </div>
+                    <div class="gl-item" data-term="stdio (MCP-Transport)" data-quelle="&lt;i class=&quot;las la-network-wired&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Modul 8">
+                        <span class="gl-term">stdio (MCP-Transport)</span>
+                        <span class="gl-def">Betrieb eines MCP-Servers als lokaler Child-Process; Kommunikation über <code>stdin</code>/<code>stdout</code> statt Netzwerk.</span>
+                    </div>
+                    <div class="gl-item" data-term="Scope (MCP)" data-quelle="&lt;i class=&quot;las la-network-wired&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Modul 8">
+                        <span class="gl-term">Scope (MCP)</span>
+                        <span class="gl-def">Ablageort einer Server-Config, der bestimmt, wer sie bekommt: <strong>Project</strong> (geteilt via <code>.mcp.json</code>), <strong>Local</strong> und <strong>User</strong> (privat).</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Modul 8 · MCP &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

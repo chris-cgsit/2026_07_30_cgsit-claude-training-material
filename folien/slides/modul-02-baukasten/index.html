@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-cubes" style="color:rgba(255,255,255,0.6);"></i> Modul 2 — Der Claude-Code-Baukasten</title>
+    <!-- GENERIERT aus slides-src/modul-02-baukasten/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+    <style>
+/* Deck-lokaler Sonderfall: Dateibaum des .claude/-Verzeichnisses.
+           Bewusst kein Prompt und kein Code-Listing — daher eigene Klasse. */
+        .tree {
+            border: 1px solid #dfe4ea;
+            background: #fbfcfd;
+            border-radius: 6px;
+            padding: 10px 18px;
+            margin: 12px auto;
+            max-width: 78%;
+            text-align: left;
+            font-family: 'Consolas', 'Menlo', monospace;
+            font-size: 0.52em;
+            line-height: 1.55;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        .tree b { color: #1a1a2e; }
+        .tree span.c { color: #7f8c8d; }
+    </style>
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-cubes" style="color:rgba(255,255,255,0.6);"></i> Modul 2 &middot; Der Claude-Code-Baukasten &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-cubes" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-cubes" style="color:rgba(255,255,255,0.6);"></i> Modul 2</h1>
+                <h2>Der Claude-Code-Baukasten</h2>
+                <p>Tag 1 · ca. 150 Minuten (zwei Blöcke)</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-landkarte"><span class="num">1</span><span class="what"><strong>Die Landkarte</strong> — Bausteine, Fragen, Ablageorte</span></a>
+                    <a class="step toc-link" href="#/s-wissen"><span class="num">2</span><span class="what"><strong>Was soll Claude Code wissen?</strong> — CLAUDE.md, Rules + echte Beispiele</span></a>
+                    <a class="step toc-link gate" href="#/s-uebung"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Übung 2a und 2b</strong> — zwei Rules mit verschiedenem Geltungsbereich</span></a>
+                    <a class="step toc-link" href="#/s-koennen"><span class="num">3</span><span class="what"><strong>Was soll Claude Code können?</strong> — Skills, Commands-Merge, Rule vs. Skill, Spec-Muster</span></a>
+                    <a class="step toc-link" href="#/s-arbeiten"><span class="num">4</span><span class="what"><strong>Wie soll Claude Code arbeiten?</strong> — Hooks + Übung, Output Styles</span></a>
+                    <a class="step toc-link" href="#/s-subagents"><span class="num">5</span><span class="what"><strong>Wer soll arbeiten?</strong> — Subagents, und was Hintergrund sonst noch heißt</span></a>
+                    <a class="step toc-link" href="#/s-andocken"><span class="num">6</span><span class="what"><strong>Woran soll Claude Code andocken?</strong> — MCP, Plugins</span></a>
+                    <a class="step toc-link" href="#/s-entscheiden"><span class="num">7</span><span class="what"><strong>Entscheiden</strong> — Ich-will-X-Tabelle, die klassischen Verwechslungen</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-bullseye icon-large"></i> Lernziel Modul 2</h2>
+                <div class="lead"><p>Der Teilnehmer kann <strong>jedes Claude-Code-Primitiv benennen</strong>, sein <strong>Einsatzgebiet erklären</strong> und weiß, <strong>welches Werkzeug für welchen Zweck</strong> gedacht ist.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Benennen</strong> &mdash; jedes Primitiv mit Namen kennen: <code>CLAUDE.md</code>, Rules, Skills, Subagents, Hooks, Output Styles, MCP, Plugins.</li>
+                    <li><strong>Einordnen</strong> &mdash; zu jedem sagen können, welche Frage es beantwortet und wann es in den Kontext lädt.</li>
+                    <li><strong>Abgrenzen</strong> &mdash; bei einem neuen Bedürfnis das passende Werkzeug wählen, nicht das zuletzt gelernte.</li>
+                </ol>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Benennen, einordnen, abgrenzen &mdash; gebaut wird an Tag 2 und 3.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Der Baukasten</h2>
+                <div class="lead"><p>Neun Primitive, ein Baukasten &mdash; heute wird <strong>benannt und eingeordnet</strong>; gebaut wird an Tag 2 und 3.</p></div>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-file-alt"></i>CLAUDE.md</h4><p>Dauerwissen, immer im Kontext</p></div>
+                    <div class="card"><h4><i class="las la-filter"></i>Rules</h4><p>Wissen, das nur bei Bedarf lädt</p></div>
+                    <div class="card"><h4><i class="las la-toolbox"></i>Skills</h4><p>Abrufbares Verfahren mit Anleitung</p></div>
+                    <div class="card"><h4><i class="las la-terminal"></i>Commands vs. Skills</h4><p>Heute zu einem Primitiv verschmolzen &mdash; die Auslöser-Frage bleibt</p></div>
+                    <div class="card"><h4><i class="las la-users-cog"></i>Subagents</h4><p>Arbeit in fremdem Kontext</p></div>
+                    <div class="card"><h4><i class="las la-plug"></i>Hooks</h4><p>Deterministische Automatik</p></div>
+                    <div class="card"><h4><i class="las la-palette"></i>Output Styles</h4><p>Wie geantwortet wird</p></div>
+                    <div class="card"><h4><i class="las la-network-wired"></i>MCP</h4><p>Anschluss an fremde Systeme</p></div>
+                    <div class="card"><h4><i class="las la-box-open"></i>Plugins</h4><p>Das teilbare Bündel</p></div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-sitemap icon-large"></i> Von der Frage zum Werkzeug</h2>
+                <div class="lead"><p>Alle Primitive beantworten genau eine von fünf Fragen &mdash; wer die Frage kennt, findet das Werkzeug, nicht umgekehrt.</p></div>
+<div class="dg-wrap">
+<div class="layers" style="width:96%;">
+<div class="tool"><i class="las la-brain"></i> Was soll Claude Code <strong>wissen</strong>?</div><div class="lay" style="min-width:252px;padding:6px 16px;"><b>CLAUDE.md &middot; Rules</b></div><div class="acc">überlebt die Session</div>
+<div class="tool"><i class="las la-tasks"></i> Was soll Claude Code <strong>können</strong>?</div><div class="lay" style="min-width:252px;padding:6px 16px;"><b>Skills &middot; Commands</b></div><div class="acc">Verfahren auf Abruf</div>
+<div class="tool"><i class="las la-cogs"></i> <strong>Wie</strong> soll Claude Code arbeiten?</div><div class="lay" style="min-width:252px;padding:6px 16px;"><b>Hooks &middot; Output Styles</b></div><div class="acc">Automatik und Form</div>
+<div class="tool"><i class="las la-users-cog"></i> <strong>Wer</strong> soll arbeiten?</div><div class="lay" style="min-width:252px;padding:6px 16px;"><b>Subagents</b></div><div class="acc">Arbeit in fremdem Kontext</div>
+<div class="tool"><i class="las la-globe"></i> <strong>Woran</strong> soll Claude Code andocken?</div><div class="lay" style="min-width:252px;padding:6px 16px;"><b>MCP &middot; Plugins</b></div><div class="acc">fremde Systeme, teilbare Bündel</div>
+</div>
+<div class="dg-legend-in"><span>je Zeile: die Frage &mdash; die Primitive, die sie beantworten &mdash; was sie leisten</span></div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Jedes Primitiv ist eine Antwort auf <strong>stateless</strong> aus Modul 1: Was der Agent nicht behält, muss im Repo liegen &mdash; und dort so liegen, dass es zur richtigen Zeit im Kontext landet.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-folder-open icon-large"></i> Wo das alles physisch liegt</h2>
+                <div class="lead"><p>Zwei Ebenen: das <strong>Repo</strong> (Team-Eigentum, versioniert) und dein <strong>Home</strong> (persönlich, gilt in allen Projekten).</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Repo = Team-Eigentum</strong> &mdash; reviewbar, teilbar (Modul 10).</li>
+                            <li><strong><code>*.local.*</code> bleibt privat</strong> &mdash; gehört in die <code>.gitignore</code>.</li>
+                            <li><strong>User-Ebene lädt zuerst</strong> &mdash; Projekt-Vorgaben gewinnen.</li>
+                            <li><strong>Neues gehört in <code>skills/</code></strong> &mdash; <code>commands/</code> ist Legacy.</li>
+                        </ol>
+                    </div>
+<div class="tree"><b>projekt/</b>
+  CLAUDE.md              <span class="c">Projektwissen — immer geladen</span>
+  CLAUDE.local.md        <span class="c">persönlich (.gitignore!)</span>
+  .mcp.json              <span class="c">MCP-Server des Projekts</span>
+<b>.claude/</b>
+    settings.json        <span class="c">Permissions + Hooks (im Repo)</span>
+    settings.local.json  <span class="c">persönliche Ergänzung</span>
+    rules/               <span class="c">*.md — laden je nach paths:</span>
+    skills/&lt;name&gt;/SKILL.md
+    commands/&lt;name&gt;.md   <span class="c">Legacy — Teil der Skills</span>
+    agents/&lt;name&gt;.md     <span class="c">Subagents</span>
+    output-styles/&lt;name&gt;.md
+<b>~/.claude/</b> <span class="c">User-Ebene: CLAUDE.md,
+                       rules/, skills/, output-styles/</span>
+</div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Tipp: Achte auf eine korrekte <code>.gitignore</code> für <strong>alle</strong> lokalen Artefakte &mdash; <code>CLAUDE.local.md</code>, <code>settings.local.json</code>, <code>.env</code> …</div>
+                <div class="stamp">checked am 2026-07-23 gegen code.claude.com</div>
+            </section>
+
+            <section class="section-slide" id="s-wissen">
+                <h2><i class="las la-brain"></i> Was soll Claude Code wissen?</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-alt icon-large"></i> CLAUDE.md</h2>
+                <div class="lead"><p>Eine Markdown-Datei im Repo, bei <strong>jedem</strong> Start automatisch im Kontext &mdash; das Onboarding-Dokument aus Modul 1, nur dass Claude Code es jeden Morgen neu liest.</p></div>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Dafür gedacht</h4>
+                        <p>Build- und Testbefehle, Architekturüberblick, verbindliche Konventionen, Workflow-Regeln, Verweise auf tiefere Doku.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Dafür nicht</h4>
+                        <p>Alles, was nur selten gebraucht wird. Jede Zeile kostet in <strong>jeder</strong> Session Tokens &mdash; auch in denen, in denen sie niemanden interessiert.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-arrow-right"></i> Vertiefung in <strong>Modul 7</strong>: Aufbau, Umfang, Pitfalls &mdash; und wie man misst, ob sie überhaupt wirkt.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-filter icon-large"></i> Rules</h2>
+                <div class="lead"><p>Regeldateien unter <code>.claude/rules/</code> &mdash; die <strong>Ladepolitik steht im Dateikopf</strong>: <code>paths:</code> entscheidet, <em>wann</em> die Regel in den Kontext kommt.</p></div>
+<div class="split" style="font-size:0.6em;">
+<div>
+<h4><i class="las la-folder-open"></i> Ablage</h4>
+<div class="codeblock" style="font-size:0.82em;max-width:100%;margin:4px 0;">
+                            projekt/<br/>
+                              .claude/<br/>
+                                CLAUDE.md<br/>
+                                rules/<br/>
+                                  java-conventions.md<br/>
+                                  migration-safety.md<br/>
+                                  money-fx.md<br/>
+<span class="c">~/.claude/rules/  # persönlich, alle Projekte</span>
+</div>
+<p style="margin-top:7px;">Unterordner und Symlinks erlaubt — eine Datei je Thema.</p>
+</div>
+<div>
+<h4><i class="las la-file-code"></i> Konfiguration im Dateikopf</h4>
+<div class="codeblock" style="font-size:0.82em;max-width:100%;margin:4px 0;">
+<span class="c">---</span><br/>
+<span class="k">paths:</span><br/>
+                              - <span class="s">"**/db/migration/**/V*.sql"</span><br/>
+                              - <span class="s">"**/src/main/resources/**/V*.sql"</span><br/>
+<span class="c">---</span><br/>
+                            # Flyway Migration Safety<br/>
+                            - Never modify an already-applied migration …
+                        </div>
+<p style="margin-top:7px;"><strong>Ohne</strong> <code>paths:</code> lädt die Regel
+                        <strong>immer</strong> (wie CLAUDE.md) — <strong>mit</strong> <code>paths:</code>
+                        erst, wenn der Agent eine <strong>passende Datei liest</strong>.</p>
+</div>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Faustregel: <strong>„gilt immer"</strong> gehört in die CLAUDE.md &mdash; <strong>„gilt nur, wenn ich X anfasse"</strong> gehört in eine Rule mit <code>paths:</code>.<br>Das spart Kontext und hält die CLAUDE.md kurz.</div>
+                <div class="stamp">checked am 2026-07-22 gegen code.claude.com</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-quote-right icon-large"></i> Eine echte Rule: <code>api-rules.md</code></h2>
+                <div class="lead"><p>Aus <code>cgsit-finance/.claude/rules/</code> &mdash; feuert genau dann, wenn eine REST-Resource oder ein DTO angefasst wird:</p></div>
+<div class="codeblock" style="font-size:0.44em;margin:4px auto;">
+<span class="c">---</span> <span class="k">paths:</span> [<span class="s">"**/api/*Resource.java"</span>, <span class="s">"**/api/dto/*.java"</span>] <span class="c">---</span><br/>
+                    # API / REST Resource Rules (Quarkus / JAX-RS)<br/>
+<span class="hl">**Stack: Quarkus + JAX-RS (`jakarta.ws.rs.*`), NOT Spring.**</span> If you're about to type<br/>
+                    `@RestController` / `@RequestMapping` / `ResponseEntity`, stop — wrong framework.<br/>
+<span class="k">## Request/Response</span> — validate input with <span class="s">`@Valid`</span> + Jakarta Bean Validation;<br/>
+                    never expose entities — always map to DTOs (records)<br/>
+<span class="k">## Error Responses — RFC 9457</span> — <span class="s">`application/problem+json`</span>, never stack traces;<br/>
+<span class="s">`400`</span> validation · <span class="s">`404`</span> missing · <span class="s">`409`</span> conflict · always <span class="s">`errorCode`</span> + <span class="s">`severity`</span><br/>
+<span class="k">## Documentation</span> — OpenAPI annotations only if the project uses them, else RFC / spec
+                </div>
+                <div class="cards">
+                    <div class="card"><h4>Präzise Muster</h4><p><code>*Resource.java</code>, <code>dto/*.java</code> &mdash; lädt nur bei API-Arbeit.</p></div>
+                    <div class="card"><h4>Häufigsten Fehler abfangen</h4><p>Millionen Spring-Beispiele im Training &mdash; die Regel kontert die wahrscheinlichste Verwechslung.</p></div>
+                    <div class="card"><h4>Pflicht-Kategorien</h4><p><strong>Validation</strong>, <strong>Error-Format</strong>, <strong>Doku-Politik</strong> &mdash; wie im offiziellen Doku-Beispiel, nur produktionsreif.</p></div>
+                </div>
+                <div class="merksatz bodenkasten tipp xs"><i class="las la-lightbulb"></i> Eine gute Rule kontert <strong>konkrete Fehler</strong> an einer <strong>präzisen Stelle</strong> und regelt die <strong>Pflicht-Kategorien</strong> &mdash; nicht „schreib guten Code" überall.</div>
+            </section>
+
+            <section id="s-uebung">
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 2a &mdash; Rule 1: für alle Java-Dateien</h2>
+                <div class="lead"><p>Die erste Regel, die euch gehört &mdash; aus einem <strong>echten Ärgernis</strong> der letzten zwei Stunden, nicht aus guten Vorsätzen.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong><code>/init</code> noch einmal.</strong> Jetzt gibt es Code <em>und</em> eure Datei &mdash; es schlägt <strong>Verbesserungen</strong> vor. Was davon hat es im Code gelesen?</li>
+                            <li><strong>Was hat euch geärgert?</strong> Genau <strong>eine</strong> Sache. Nicht fünf.</li>
+                            <li><strong>Als <code>.claude/rules/java-conventions.md</code> schreiben</strong> &mdash; prüfbar formuliert, nicht als Vorsatz. <code>paths:</code> im Kopf sagt, <em>wann</em> sie lädt.</li>
+                            <li><strong>Und eine zweite Zeile, die <em>verweist</em>:</strong> die Ablage aus eurer <code>CLAUDE.md</code> nach <code>docs/architecture.md</code> umziehen, die Regel zeigt nur noch dorthin.</li>
+                            <li><strong>Nachweis:</strong> frische Session, Auftrag bei dem sie greift &mdash; <em>ohne</em> sie zu erwähnen. Sie wird befolgt.</li>
+                            <li><strong>Gegenprobe:</strong> Regel raus, gleicher Auftrag. Altes Verhalten zurück.</li>
+                        </ol>
+                    </div>
+<div>
+<div class="codeblock" style="font-size:0.38em;">
+<span class="c"># .claude/rules/java-conventions.md</span><br/>
+<span class="k">---</span><br/>
+<span class="k">description</span>: Java-Konventionen in diesem Projekt<br/>
+<span class="k">paths</span>: <span class="s">"**/*.java"</span><br/>
+<span class="k">---</span><br/>
+<br/>
+<span class="c"># paths: entscheidet, WANN sie laedt</span><br/>
+<span class="c"># Kandidaten — nehmt EINEN</span><br/>
+                            - Tests immer mit `mvn -q test` starten,<br/>
+                              nie ein einzelnes Modul.<br/>
+                            - Keine Zusammenfassung am Ende der Antwort.<br/>
+<br/>
+<span class="c"># und die Zeile, die verweist statt zu wiederholen</span><br/>
+                            - Dateiablage und Benennung:<br/>
+                              siehe <span class="hl">`docs/architecture.md`</span>
+</div>
+<div class="merksatz xs nogo">
+<i class="las la-ban"></i>
+                            Der Schlüssel heißt <code>paths:</code> — <strong>nicht</strong> <code>globs:</code>.
+                            Den wertet Claude Code nicht aus, die Regel lädt dann <strong>immer</strong>.
+                        </div>
+</div>
+                </div>
+<p class="small muted" style="font-size:0.44em;margin-top:3px;">Dauer ca. 12 Minuten · Partnerarbeit</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 2b &mdash; Rule 2: nur für die Schnittstelle</h2>
+                <div class="lead"><p>Dieselbe Bauform, <strong>anderer Geltungsbereich</strong>.<br>Erst mit zwei Rules nebeneinander wird sichtbar, wozu <code>paths:</code> gut ist.</p></div>
+                <div class="duo">
+<div class="small">
+<ol class="punkte">
+<li><strong><code>.claude/rules/api-rules.md</code></strong> anlegen — <code>paths:</code> nur auf eure Resource-Klassen. <strong>Erst nachsehen, wie sie wirklich heißen</strong> — <code>paths:</code> trifft keine Klasse, die <code>Controller</code> heißt.</li>
+<li><strong>Zwei bis drei Regeln</strong>, die nur für die Schnittstelle gelten: Statuscodes, Fehlerform, Benennung der Pfade.</li>
+<li><strong>Nachweis:</strong> Änderung an einer Resource — sie greift. Änderung an der Fachlogik — sie greift <em>nicht</em>.</li>
+<li><strong>Notiert eine Frage</strong>, die offen bleibt: Warum eigentlich <em>Rules</em> und nicht etwas anderes? Die Antwort kommt am Deckende — erst müsst ihr die übrigen Bausteine kennen.</li>
+</ol>
+<div class="merksatz xs">
+<i class="las la-key"></i>
+                            Schritt 3 ist der Punkt der Übung: <strong>Geltungsbereich ist steuerbar</strong> —
+                            und kostet nur dort Kontext, wo er gebraucht wird.
+                        </div>
+</div>
+<div>
+<div class="codeblock" style="font-size:0.38em;">
+<span class="c"># .claude/rules/api-rules.md</span><br/>
+<span class="k">---</span><br/>
+<span class="k">description</span>: Regeln für die REST-Schnittstelle<br/>
+<span class="k">paths</span>: <span class="s">"**/api/*Resource.java"</span><br/>
+<span class="k">---</span><br/>
+<br/>
+                            - Die Resource <span class="hl">rechnet nicht</span> — sie ruft die<br/>
+                              Fachlogik auf und formt die Antwort.<br/>
+                            - Nicht gefunden antwortet <span class="hl">404</span>, nie 200 mit<br/>
+                              leerem Körper. Ungültige Eingabe: 400.<br/>
+                            - Pfade in der Mehrzahl und klein: `/seminare`.<br/>
+                            - Kein Stacktrace im Antwortkörper.
+                        </div>
+</div>
+                </div>
+<p class="small muted" style="font-size:0.44em;margin-top:3px;">Dauer ca. 8 Minuten · Partnerarbeit · <strong>hier ist Pause</strong> — Auflösung danach</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-gift icon-large"></i> Praxisbeispiel: ein Endpunkt mit Rules im Rücken</h2>
+                <div class="lead"><p>Der Auftrag ist kurz, weil die Konventionen <strong>schon geschrieben stehen</strong>.<br>Dasselbe Muster wie in Übung 1a2 &mdash; eine Stufe höher.</p></div>
+                <div class="duo">
+<div class="small">
+<ol class="punkte">
+<li><strong>Prompt absetzen.</strong> Er nennt <em>keine</em> Statuscodes, <em>keine</em> Pfadkonventionen, <em>keine</em> Testregel.</li>
+<li><strong>Nachprüfen:</strong> Hält sich der neue Endpunkt an beide Rules? Zeigt die Stelle.</li>
+<li><strong>Und der Gegencheck:</strong> Welche Regel hätte gegriffen, wenn ihr die Fachlogik geändert hättet — und welche nicht?</li>
+</ol>
+<div class="merksatz sm">
+<i class="las la-key"></i>
+<strong>Erst die Grundlage, dann der knappe Auftrag.</strong> Was einmal
+                            geschrieben steht, muss nie wieder gesagt werden.
+                        </div>
+</div>
+<div>
+<div class="prompt" style="font-size:0.4em;">
+<span class="prompt-label"><i class="las la-plus-circle"></i> Prompt · neuer Endpunkt</span>Ergänze einen Endpunkt, der ein Seminar anhand seiner Kennung
+liefert. Konventionen stehen in den Rules.</div>
+</div>
+                </div>
+<p class="small muted" style="font-size:0.46em;text-align:center;margin-top:4px;">
+<i class="las la-angle-right"></i> Weiter im Baukasten — die <strong>Auflösung</strong> zu diesen
+                beiden Übungen kommt am <strong>Deckende</strong>, wenn alle neun Bausteine auf dem Tisch liegen.</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-search icon-large"></i> Nachsehen statt raten: Was ist wirklich geladen?</h2>
+                <div class="lead"><p>Eine Rule, die nicht lädt, meldet sich <strong>nicht</strong>.<br>Drei Wege, das zu prüfen &mdash; von schnell bis genau.</p></div>
+                <div class="duo">
+<div class="small">
+<ol class="punkte">
+<li><strong><code>/context</code></strong> — Kategorie <em>Memory Files</em> zeigt, was im Fenster liegt. <strong>Fehlt eine Datei dort, sieht Claude Code sie nicht.</strong></li>
+<li><strong><code>/memory</code></strong> — listet die Speicherorte und öffnet die Datei; auch für Orte, an denen noch nichts liegt.</li>
+<li><strong>Der <code>InstructionsLoaded</code>-Hook</strong> — protokolliert <em>jede</em> geladene Instruktionsdatei mit <strong>Grund</strong>.</li>
+</ol>
+<div class="merksatz xs tipp">
+<i class="las la-lightbulb"></i>
+                            Für pfadabhängige Rules ist der Hook das genaue Werkzeug: Er sagt nicht nur
+                            <em>ob</em>, sondern <strong>warum</strong> geladen wurde — und welche Datei es ausgelöst hat.
+                        </div>
+</div>
+                    <div class="codeblock" style="font-size:0.4em;">
+                    <span class="c">// Nutzlast des InstructionsLoaded-Hooks</span><br>
+                    <span class="k">file_path</span>     <span class="c">welche Datei</span><br>
+                    <span class="k">memory_type</span>   User | Project | Local | Managed<br>
+                    <span class="k">load_reason</span>   session_start<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <span class="hl">path_glob_match</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| nested_traversal<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| include | compact<br>
+                    <span class="k">trigger_file_path</span> <span class="c">welche Datei löste aus</span><br>
+                    <span class="k">globs</span>, <span class="k">parent_file_path</span> <span class="c">optional</span>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-28 gegen CLI 2.1.220</div>
+            </section>
+
+            <section class="section-slide" id="s-koennen">
+                <h2><i class="las la-tasks"></i> Was soll Claude Code können?</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-toolbox icon-large"></i> Skills</h2>
+                <div class="lead"><p>Ein Skill ist ein <strong>dokumentiertes Verfahren</strong> in einem eigenen Ordner &mdash; liegt bereit und wird erst geladen, wenn es gebraucht wird.</p></div>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-tag"></i>Beschreibung</h4><p>Wofür ist der Skill da? Daran erkennt der Agent, ob er passt.</p></div>
+                    <div class="card"><h4><i class="las la-scroll"></i>Anleitung</h4><p>Die eigentlichen Schritte &mdash; so ausführlich wie nötig, ohne Kontextkosten im Normalfall.</p></div>
+                    <div class="card"><h4><i class="las la-lock"></i>Erlaubte Werkzeuge</h4><p>Ein Skill kann einschränken, womit er arbeiten darf.</p></div>
+                </div>
+                <div class="stamp">checked am 2026-07-21 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-code-branch icon-large"></i> Commands vs. Skills &mdash; heute <em>ein</em> Primitiv</h2>
+                <div class="lead"><p>Früher zwei getrennte Bausteine &mdash; inzwischen sind <strong>Custom Commands in Skills aufgegangen</strong>; beide Ablagen erzeugen denselben <code>/name</code>-Aufruf:</p></div>
+<div class="dg-wrap">
+<div class="dg compact">
+<div class="dg-col">
+<span class="dg-cap">Ablage &middot; zwei Orte</span>
+<div class="dg-data"><span><span class="lbl">Legacy, läuft weiter</span>.claude/commands/deploy.md</span></div>
+<div class="dg-data" style="margin-top:6px;"><span><span class="lbl">aktueller Weg</span>.claude/skills/deploy/SKILL.md</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Aufruf &middot; einer</span>
+<div class="dg-proc"><i class="las la-terminal"></i>/deploy<span class="sub">derselbe Befehl aus beiden Ablagen</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Auslöser &middot; Frontmatter im Skill</span>
+<div class="dg-data"><span><span class="lbl">ich, jedes Mal</span>nur per <code>/deploy</code></span></div>
+<div class="dg-data" style="margin-top:6px;"><span><span class="lbl">der Agent selbst</span>wenn die Beschreibung passt</span></div>
+</div>
+</div>
+<div class="dg-legend-in">
+<span><span class="sw" style="width:16px;height:8px;background:#0f3460;border-radius:2px;"></span>Prozess</span>
+<span><span class="sw" style="width:16px;height:8px;background:#eef3f8;border:1.5px solid #9db4d6;transform:skewX(-14deg);"></span>Daten</span>
+</div>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Die richtige Frage bleibt: <strong>Wer löst aus?</strong> Nur die Antwort ist heute keine Ordner-Wahl mehr, sondern ein <strong>Frontmatter-Feld im Skill</strong> &mdash; „nur ich per <code>/name</code>" bis „der Agent, wann immer die Beschreibung passt".</div>
+                <div class="stamp">checked am 2026-07-23 gegen code.claude.com</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-toolbox icon-large"></i> Ein echter Skill: <code>deploy/SKILL.md</code></h2>
+                <div class="lead"><p>Aus einem CGS-Produkt-Repository.<br>Der <strong>Kopf</strong> liegt immer im Kontext, der <strong>Rumpf</strong> erst beim Aufruf &mdash; hier rund 200 Zeilen Verfahren.</p></div>
+                <div class="duo">
+<div class="small">
+<ol class="punkte">
+<li><strong>Die Beschreibung ist der Suchindex.</strong> Nur sie ist immer präsent. Steht dort nicht, <em>wann</em> der Skill dran ist, findet ihn niemand — auch das System nicht.</li>
+<li><strong><code>allowed-tools</code> ist die Allowlist.</strong> Was nicht drinsteht, darf der Skill nicht anfassen.</li>
+<li><strong>Zwei Schalter für „wer löst aus?"</strong> <code>user-invocable</code> für mich per <code>/deploy</code>, <code>disable-model-invocation</code> gegen das System.</li>
+</ol>
+<div class="merksatz sm">
+<i class="las la-key"></i>
+                            Ein Skill ist die Antwort auf: <strong>„Das mache ich jedes Mal gleich —
+                            und vergesse jedes Mal den vierten Schritt."</strong>
+</div>
+</div>
+                    <div class="codeblock" style="font-size:0.4em;">
+                    <span class="c"># .claude/skills/deploy/SKILL.md</span><br>
+                    ---<br>
+                    <span class="k">name</span>: deploy<br>
+                    <span class="k">description</span>: <span class="s">Rollt die fertigen Images aus.</span><br>
+                    &nbsp;&nbsp;<span class="s">Use when the user asks to deploy.</span><br>
+                    <span class="k">user-invocable</span>: true<br>
+                    <span class="k">disable-model-invocation</span>: false<br>
+                    <span class="k">allowed-tools</span>: Bash(*), Read, AskUserQuestion<br>
+                    <span class="k">argument-hint</span>: [skip-e2e | local | &lt;version&gt;]<br>
+                    ---<br>
+                    <span class="hl"># Deploy to Production</span><br>
+                    <span class="c">## Mode selection   <span class="c">3 Wege, wann welcher</span></span><br>
+                    <span class="c">## Mode 1 …       <span class="c">Schritte, jeder mit Abnahme</span></span><br>
+                    <span class="c">… ~200 Zeilen, die erst /deploy lädt</span>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-28 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 2c &mdash; ein Deploy-Skill für euer Projekt</h2>
+                <div class="lead"><p>Die Miniatur davon, im eigenen Projekt: <strong>bauen, das Artefakt unter <code>release/</code> ablegen</strong> &mdash; und nachweisen, dass es dort läuft.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><code>.claude/skills/deploy/SKILL.md</code> anlegen: Beschreibung, <code>user-invocable</code>, dann die Schritte <strong>in Reihenfolge</strong>.</li>
+                            <li>Was er tun soll: bauen · Version aus <code>pom.xml</code> lesen · das Ergebnis nach <code>release/&lt;version&gt;/</code> legen · melden, was abgelegt wurde.</li>
+                            <li><strong>Bricht der Build, wird nichts kopiert.</strong> Das gehört in den Skill, nicht in euren Kopf.</li>
+                            <li><strong>Abnahme:</strong> frische Session, <code>/deploy</code>, dann das Abgelegte starten &mdash; <em>ohne</em> das Projekt.</li>
+                        </ol>
+                    </div>
+<div>
+<div class="codeblock" style="font-size:0.42em;">
+<span class="c"># frische Session, dann:</span><br/>
+<span class="k">/deploy</span><br/>
+<br/>
+<span class="c"># und die eigentliche Prüfung:</span><br/>
+                            cd release/1.0-SNAPSHOT<br/>
+                            java -jar quarkus-app/quarkus-run.jar<br/>
+                            curl <span class="s">"localhost:8080/seminare/</span><br/>
+                                 <span class="s">freie-plaetze?kapazitaet=10&amp;gebucht=3"</span>
+</div>
+<div class="merksatz xs nogo">
+<i class="las la-ban"></i>
+                            Ein Skill, dessen Ergebnis niemand startet, ist eine <strong>Notiz</strong>.
+                            Erst der Startversuch macht ihn zum Verfahren.
+                        </div>
+</div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-balance-scale icon-large"></i> Rule, Skill &mdash; oder beides?</h2>
+                <div class="lead"><p>Am REST-Service durchgespielt: dieselbe Domäne, zwei Werkzeuge &mdash; und eine klare <strong>Arbeitsteilung</strong>:</p></div>
+<div class="split">
+<div>
+<h4><i class="las la-filter"></i> Rule — die Invarianten</h4>
+<p>Was <strong>immer gilt</strong>, sobald API-Dateien angefasst werden:
+                        RFC 9457, <code>@Valid</code>, DTOs statt Entities, 404 statt 403.</p>
+<p><strong>Passiv:</strong> feuert auch beim Drei-Zeilen-Fix, an den niemand
+                        denkt — das <strong>Sicherheitsnetz</strong>.</p>
+</div>
+<div>
+<h4><i class="las la-toolbox"></i> Skill — das Verfahren</h4>
+<p><code>/new-endpoint</code>: Resource + DTOs + ExceptionMapper +
+                        Pflicht-Tests anlegen — <strong>in Reihenfolge, mit Verifikation</strong>.</p>
+<p><strong>On-demand:</strong> der Body kostet erst beim Aufruf Kontext
+                        — der <strong>Happy Path</strong> für die große Aufgabe.</p>
+</div>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Antwort: <strong>beides.</strong> <strong>Wissen</strong> (gilt immer bei X) <i class="las la-long-arrow-alt-right ar"></i> Rule · <strong>Können</strong> (Aufgabe mit Schritten) <i class="las la-long-arrow-alt-right ar"></i> Skill · <strong>Müssen</strong> (Garantie) <i class="las la-long-arrow-alt-right ar"></i> Hook.<br>Anti-Pattern: Invarianten in den Skill <em>kopieren</em> &mdash; referenzieren statt duplizieren (nächste Folie).</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-contract icon-large"></i> Eine Wahrheit, viele Eingänge</h2>
+                <div class="lead"><p>Die vierte Zutat: eine <strong>neutrale Spezifikation als Markdown im Repo</strong> &mdash; werkzeugunabhängig, lesbar für Menschen <em>und</em> Agenten:</p></div>
+<div class="dg-wrap">
+<div class="dg compact">
+<div class="dg-col">
+<span class="dg-cap">Prozesse · die drei Verweiser</span>
+<div class="dg-proc"><i class="las la-filter"></i>Rule<span class="sub">lädt die Invarianten zur richtigen Zeit</span></div>
+<div class="dg-proc" style="margin-top:6px;"><i class="las la-toolbox"></i>Skill<span class="sub">Verfahren verweist auf die Spec</span></div>
+<div class="dg-proc" style="margin-top:6px;"><i class="las la-plug"></i>Hook<span class="sub">erzwingt das maschinell Prüfbare</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Daten · die eine Quelle</span>
+<div class="dg-data"><span><span class="lbl">docs/api-conventions.md</span>neutrale Spezifikation<br/>„die Wahrheit“</span></div>
+</div>
+</div>
+<div class="dg-legend-in">
+<span><span class="sw" style="width:16px;height:8px;background:#0f3460;border-radius:2px;"></span>Prozess</span>
+<span><span class="sw" style="width:16px;height:8px;background:#eef3f8;border:1.5px solid #9db4d6;transform:skewX(-14deg);"></span>Daten</span>
+</div>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-anchor"></i> <strong>Referenzieren statt kopieren:</strong> ändert sich die Spec, ziehen Rule, Skill und Hook mit &mdash; kein Drift zwischen vier Kopien derselben Vorgabe.<br>Vertiefung: <strong>Modul 7</strong> (Doku als Fundament, RFCs, Markdown-Handoffs).</div>
+                <div class="stamp">checked am 2026-07-22 gegen cgsit-finance</div>
+            </section>
+
+            <section class="section-slide" id="s-arbeiten">
+                <h2><i class="las la-cogs"></i> Wie soll Claude Code arbeiten?</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-plug icon-large"></i> Hooks &mdash; das Einzige, was sicher passiert</h2>
+                <div class="lead"><p>Ein Hook ist ein <strong>Programm</strong>, das <strong>Claude Code selbst</strong> an festen Punkten ausführt &mdash; vor oder nach einem Tool-Call &mdash; unabhängig davon, was das Modell gerade für richtig hält.</p></div>
+<div class="split">
+<div class="pos">
+<h4><i class="las la-check-circle"></i> Dafür gedacht</h4>
+<ul class="punkte">
+<li>Formatieren &amp; Linten nach dem Schreiben</li>
+<li>verbotene Muster abfangen</li>
+<li>Nachweise erzwingen — Test grün, Review dokumentiert</li>
+<li>gefährliche Befehle stoppen</li>
+</ul>
+</div>
+<div class="neg">
+<h4><i class="las la-ban"></i> Dafür nicht</h4>
+<p>Alles, was ein <strong>Urteil</strong> erfordert: ein Hook prüft, <em>dass</em>
+                        etwas da ist — nicht, <em>ob</em> es gut ist. Und jeder Fehlalarm erzieht
+                        zum Ignorieren.</p>
+</div>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-balance-scale"></i> Regeln und Anweisungen sind <strong>Bitten</strong> an ein nicht-deterministisches Modell.<br>Ein Hook ist <strong>Code</strong>.<br>Was garantiert sein muss, gehört in einen Hook &mdash; nicht in einen weiteren Merksatz in der CLAUDE.md.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-shield-alt icon-large"></i> Ein echter Hook &mdash; der Auslöser</h2>
+                <div class="lead"><p>Ein Hook entsteht dort, wo eine <strong>Zusicherung</strong> gebraucht wird, die ein nicht-deterministischer Agent nicht von sich aus garantiert.</p></div>
+<div class="split">
+<div class="neg">
+<h4><i class="las la-ban"></i> Ausgangslage: eine Bitte</h4>
+<ul class="punkte">
+<li>Freigabe-Gate in <code>cgsit-finance</code>: Status „Accepted" nur mit <strong>dokumentiertem Review</strong>.</li>
+<li>Das hing allein an <strong>Disziplin</strong> — einer Bitte an den Agenten.</li>
+<li>Beim nicht-deterministischen Agenten ist Disziplin <strong>keine Zusicherung</strong>: mal gemacht, mal vergessen.</li>
+</ul>
+</div>
+<div class="pos">
+<h4><i class="las la-check-circle"></i> Auslöser wird Code</h4>
+<ul class="punkte">
+<li>Aus der Bitte wird ein <strong>Prüfprogramm</strong> (der Hook).</li>
+<li>Läuft <strong>nach jeder Änderung</strong> an einem RFC-Dokument.</li>
+<li>Meldet ein <strong>fehlendes Nachweis-Artefakt</strong> sofort zurück.</li>
+</ul>
+</div>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-balance-scale"></i> Regel = Bitte, skaliert breit, aber überschreibbar.<br>Hook = Code, nur der eine bekannte Fall, dafür <strong>garantiert</strong>.<br>Beides zusammen &mdash; nicht statt.</div>
+                <div class="stamp">checked am 2026-07-21 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-shield-alt icon-large"></i> Ein echter Hook &mdash; der Gate-Checker im Code</h2>
+                <div class="lead"><p>Aus der Bitte wurde ein Prüfprogramm: <strong>registriert</strong> in <code>settings.json</code>, die <strong>Logik</strong> in einem Python-Skript (149 Zeilen).</p></div>
+<div class="codeblock" style="font-size:0.44em;margin:4px auto;">
+<span class="c">// .claude/settings.json — Registrierung: Event + Matcher + Kommando</span><br/>
+<span class="k">"PostToolUse"</span>: [{ <span class="k">"matcher"</span>: <span class="s">"Edit|Write|MultiEdit"</span>,<br/>
+                      <span class="k">"hooks"</span>: [{ <span class="k">"type"</span>: <span class="s">"command"</span>,<br/>
+                        <span class="k">"command"</span>: <span class="s">"python3 \"$CLAUDE_PROJECT_DIR/scripts/claude-hooks/rfc-gate-guardrails.py\""</span> }] }]<br/>
+<br/>
+<span class="c"># rfc-gate-guardrails.py — die Essenz (aus dem Docstring)</span><br/>
+<span class="k">if</span> file_path nicht <span class="s">docs/rfcs/NNN-*.md</span> <i class="las la-long-arrow-alt-right ar"></i> <span class="hl">exit 0</span>  <span class="c"># feiner Eigenfilter, zuerst</span><br/>
+                    Status <span class="s">Accepted / In Review</span> <i class="las la-long-arrow-alt-right ar"></i> Analyse-Review-Notiz (+ Datum) vorhanden?<br/>
+                    Status <span class="s">Done</span> <i class="las la-long-arrow-alt-right ar"></i> Closeout-Notiz vorhanden?<br/>
+<span class="hl">Exit 0</span> = clean/irrelevant · <span class="hl">exit 2</span> = Feedback an das Modell · <span class="hl">fails OPEN</span> bei eigenen Fehlern
+                </div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Matcher (grob):</strong> matcht den <strong>Tool-Namen</strong> <code>Edit|Write|MultiEdit</code> &mdash; feuert nach jedem Edit/Write.</li>
+                    <li><strong>Skript (fein):</strong> filtert selbst auf <code>docs/rfcs/NNN-*.md</code> und steigt sonst sofort mit <code>exit 0</code> aus.</li>
+                    <li><strong>Prüft, <em>dass</em> der Review dokumentiert ist</strong> &mdash; nicht, ob er gut war. Das Urteil bleibt beim Reviewer.</li>
+                    <li><strong>Fail open:</strong> nur RFC-Dateien, bei Draft still, bei eigenen Fehlern durchlassen &mdash; jeder Fehlalarm erzieht zum Ignorieren.</li>
+                </ol>
+                <div class="merksatz bodenkasten tool xs"><i class="las la-tools"></i> <strong>Ausgelöst von Claude Code</strong>, nicht vom Modell: <strong>PreToolUse</strong> läuft <em>vor</em> dem Tool-Call und blockt ihn mit <code>exit 2</code> (so die <code>block-*</code>-Hooks auf <code>Bash</code>); <strong>PostToolUse</strong> wie hier läuft <em>danach</em> &mdash; <code>exit 2</code> ist nur Feedback, der Edit ist schon passiert.</div>
+                <div class="stamp">checked am 2026-07-24 gegen cgsit-finance + code.claude.com</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 2d &mdash; ein Hook, der <code>System.out</code> findet</h2>
+                <div class="lead"><p>Dieselbe Vorgabe wie eine Rule &mdash; nur diesmal als <strong>Programm</strong>.<br>Es fragt das Modell nicht, es läuft.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Registrieren</strong> in <code>settings.json</code>: Ereignis <code>PostToolUse</code>, Matcher <code>Edit|Write</code>. Der Matcher trifft den <strong>Werkzeugnamen</strong>, nicht den Dateinamen.</li>
+                            <li><strong>Filtern im Skript:</strong> alles, was nicht <code>.java</code> ist, sofort mit <code>exit 0</code> durchlassen. Grob der Matcher, fein das Skript &mdash; wie beim echten Hook von vorhin.</li>
+                            <li><strong>Nachweis:</strong> Claude Code eine Debug-Ausgabe in <code>Seminar.java</code> schreiben lassen. Die Meldung kommt zurück, ohne dass ihr den Hook erwähnt.</li>
+                            <li><strong>Gegenprobe:</strong> dasselbe in einer Nicht-Java-Datei &mdash; still.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.38em;">
+                    <span class="c">// .claude/settings.json</span><br>
+                    <span class="k">"PostToolUse"</span>: [{ <span class="k">"matcher"</span>: <span class="s">"Edit|Write"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"hooks"</span>: [{ <span class="k">"type"</span>: <span class="s">"command"</span>, <span class="k">"command"</span>:<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"python3 .claude/hooks/no-sysout.py"</span> }] }]<br>
+                    <br>
+                    <span class="c"># no-sysout.py — die Essenz</span><br>
+                    payload = json.load(sys.stdin)<br>
+                    fp = payload[<span class="s">"tool_input"</span>][<span class="s">"file_path"</span>]<br>
+                    <span class="k">if not</span> fp.endswith(<span class="s">".java"</span>): sys.exit(<span class="hl">0</span>)<br>
+                    <span class="k">if</span> <span class="s">"System.out."</span> <span class="k">in</span> open(fp).read():<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;sys.stderr.write(<span class="s">"System.out in "</span> + fp)<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;sys.exit(<span class="hl">2</span>)  <span class="c"># geht ans Modell</span><br>
+                    sys.exit(<span class="hl">0</span>)
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-28 gegen CLI 2.1.220</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-plug icon-large"></i> Was von den Hooks bleibt</h2>
+                <div class="lead"><p>Ein Hook ist die einzige Stelle im Baukasten, an der etwas <strong>garantiert</strong> passiert &mdash; Code, den Claude Code an einem Lifecycle-Event selbst ausführt.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Ausgelöst von Claude Code</strong> an einem Event &mdash; deterministisch, nicht vom Modell entschieden.</li>
+                            <li><strong>Der Matcher trifft den Tool-Namen:</strong> <code>PreToolUse</code> läuft davor und kann blocken, <code>PostToolUse</code> danach als Feedback.</li>
+                            <li><strong><code>exit 2</code> ist der Hebel</strong> &mdash; blockt (Pre) oder gibt Feedback (Post); <code>exit 0</code> = clean; fails open bei eigenen Fehlern.</li>
+                            <li><strong>Prüft <em>dass</em>, nicht <em>ob gut</strong></em> &mdash; Mechanik erzwingen; das Urteil bleibt bei Mensch und Subagent.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg vert compact" style="gap:2px;margin:0 auto;">
+<div class="dg-data" style="font-size:0.4em;padding:5px 12px;"><span>Das Modell will ein Tool benutzen</span></div>
+<i class="las la-arrow-down dg-arr"></i>
+<div class="dg-gate" style="max-width:190px;"><i class="las la-hand-paper"></i>PreToolUse<br/>blockt mit <code>exit 2</code></div>
+<i class="las la-arrow-down dg-arr"></i>
+<div class="dg-proc" style="min-width:150px;padding:7px 13px;">Tool-Call<span class="sub">Bash, Edit, Write …</span></div>
+<i class="las la-arrow-down dg-arr"></i>
+<div class="dg-gate" style="max-width:190px;"><i class="las la-comment-dots"></i>PostToolUse<br/>meldet mit <code>exit 2</code></div>
+</div>
+<div class="dg-legend-in"><span>rot: die zwei Stellen, an denen euer Code läuft</span></div>
+</div>
+                </div>
+                <div class="merksatz bodenkasten neutral sm"><i class="las la-graduation-cap"></i> <strong>Vertiefung in Modul 8:</strong> mehrere Hooks pro Event registrieren, echtes Blocken mit den <code>block-*</code>-PreToolUse-Hooks, die Denylist &mdash; und in Übung 8 baut ihr einen eigenen Hook.<br>Vollständige Referenz aller Events und Exit-Codes: <code>code.claude.com/docs/en/hooks</code></div>
+                <div class="stamp">checked am 2026-07-24 gegen code.claude.com</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-palette icon-large"></i> Output Styles</h2>
+                <div class="lead"><p>Steuert, <strong>wie</strong> geantwortet wird, nicht <em>was</em> getan wird &mdash; ein Markdown-File, das den <strong>System-Prompt modifiziert</strong>:</p></div>
+<div class="codeblock" style="font-size:0.46em;margin:4px auto;">
+<span class="c"># .claude/output-styles/diagrams-first.md  (oder ~/.claude/output-styles/)</span><br/>
+<span class="c">---</span><br/>
+<span class="k">name:</span> <span class="s">Diagrams first</span><br/>
+<span class="k">description:</span> <span class="s">Lead every explanation with a diagram</span><br/>
+<span class="k">keep-coding-instructions:</span> <span class="s">true</span>  <span class="hl"># ohne dies entfallen die Software-Engineering-Instruktionen!</span><br/>
+<span class="c">---</span><br/>
+                    When explaining code or architecture, start with a Mermaid diagram<br/>
+                    showing the structure, then explain in prose. Keep diagrams under 15 nodes.
+                </div>
+<ul class="punkte" style="max-width:94%;margin:6px auto 2px;">
+<li><strong>Aktivieren:</strong> <code>/config</code> <i class="las la-long-arrow-alt-right ar"></i> Output style — oder Settings-Key <code>"outputStyle": "Diagrams first"</code>.</li>
+<li><strong>Wirkt ab</strong> <code>/clear</code> bzw. der nächsten Session (System-Prompt wird einmal gelesen) — gilt nicht für Subagents.</li>
+</ul>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Dafür gedacht</h4>
+                        <p>Rolle, Tonfall, Antwortformat &mdash; konsistent über jede Antwort: knapp für Geübte, erklärend für Einarbeitung und Lehre.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Dafür nicht</h4>
+                        <p>Fachliche Regeln, Verfahren, Sicherheitsvorgaben &mdash; Stil ist nicht Inhalt.</p>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-23 gegen code.claude.com</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-palette icon-large"></i> Ein echter Output Style: <code>Terse</code></h2>
+                <div class="lead"><p>Gegen das häufigste Ärgernis überhaupt: Claude Code <strong>wiederholt in Prosa</strong>, was es gerade geschrieben hat &mdash; und ihr lest es zweimal.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.36em;">
+                    <span class="c"># .claude/output-styles/terse.md</span><br>
+                    <span class="c">---</span><br>
+                    <span class="k">name</span>: Terse<br>
+                    <span class="k">description</span>: Kein Prosa-Echo von generiertem Code<br>
+                    <span class="k">keep-coding-instructions</span>: <span class="hl">true</span><br>
+                    <span class="c">---</span><br>
+                    <br>
+                    <span class="c">## Antworten nach Dateiänderungen</span><br>
+                    <br>
+                    Wiederhole niemals Code, den du gerade geschrieben<br>
+                    oder geändert hast — weder vollständig, noch als<br>
+                    Auszug, noch Zeile für Zeile. <span class="hl">Die Datei ist die</span><br>
+                    <span class="hl">Quelle der Wahrheit</span>; der Nutzer liest sie im Editor.<br>
+                    <br>
+                    Höchstens drei Zeilen:<br>
+                    1. Was <span class="hl">fachlich</span> geändert wurde — nicht, welche<br>
+                    &nbsp;&nbsp;&nbsp;Syntax dafür verwendet wurde<br>
+                    2. Was als Nächstes zu wissen ist: Build-Befehl,<br>
+                    &nbsp;&nbsp;&nbsp;getroffene Annahme, bewusst offen Gelassenes<br>
+                    3. Sonst nichts<br>
+                    <br>
+                    Keine abschließenden Zusammenfassungen. Keine<br>
+                    Aufzählung geänderter Zeilen. Keine Wiederholung<br>
+                    von Signaturen, Annotationen oder Imports.
+                    </div>
+<div>
+<div class="split" style="font-size:0.5em;">
+<div class="pos">
+<h4><i class="las la-check-circle"></i> Gut</h4>
+<p><code>OrderResource.java</code> — POST-Endpunkt ergänzt,
+                                Validierung am Boundary. Annahme: Fehlerformat wie in
+                                <code>ProblemDetail</code>.</p>
+</div>
+<div class="neg">
+<h4><i class="las la-ban"></i> Schlecht</h4>
+<p>„Ich habe eine Methode <code>createOrder</code> hinzugefügt, die ein
+                                <code>OrderRequest</code> entgegennimmt, mit <code>@Valid</code> annotiert ist,
+                                und im Fehlerfall …“</p>
+</div>
+</div>
+<div class="merksatz xs nogo">
+<i class="las la-ban"></i>
+<code>keep-coding-instructions: true</code> ist hier <strong>nicht optional</strong>.
+                            Ohne das Feld fallen die eingebauten Software-Engineering-Instruktionen weg —
+                            ihr wollt weniger Prosa, nicht schlechteren Code.
+                        </div>
+</div>
+                </div>
+                <div class="stamp">checked am 2026-07-28 gegen CLI 2.1.220</div>
+            </section>
+
+            <section class="section-slide" id="s-subagents">
+                <h2><i class="las la-users-cog"></i> Wer soll arbeiten?</h2>
+                <p>Arbeit außer Haus &mdash; und wo sie hingeht</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-users-cog icon-large"></i> Subagents</h2>
+                <div class="lead"><p>Ein Subagent bearbeitet eine abgegrenzte Aufgabe im <strong>eigenen Kontextfenster</strong> &mdash; sein Input kommt aus <strong>zwei Quellen</strong>: dem Auftrag des Aufrufers und seiner eigenen Konfiguration.</p></div>
+                <div class="duo" style="grid-template-columns:1fr 1.25fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Auftrag vom Aufrufer</strong> &mdash; die Delegations-Nachricht der Hauptsession.</li>
+                            <li><strong>Eigener System-Prompt aus der Config</strong> &mdash; der Markdown-Body von <code>.claude/agents/&lt;name&gt;.md</code>; das Frontmatter regelt Tools, Modell, Skills.</li>
+                            <li><strong>Dazu geladen:</strong> CLAUDE.md-Hierarchie + Git-Status &mdash; aber <strong>nie der Gesprächsverlauf</strong>.</li>
+                            <li><strong>Zurück kommt nur das Ergebnis</strong> &mdash; typisch für Recherche, Testläufe, unabhängige Reviews.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg compact">
+<div class="dg-col">
+<span class="dg-cap">Daten · zwei Quellen</span>
+<div class="dg-data"><span><span class="lbl">Auftrag</span>Delegations-Prompt<br/>der Hauptsession</span></div>
+<div class="dg-data" style="margin-top:6px;"><span><span class="lbl">Config</span>agents/&lt;name&gt;.md<br/>System-Prompt · Tools · Modell</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Prozess</span>
+<div class="dg-proc"><i class="las la-user-cog"></i>Subagent<span class="sub">eigenes Kontextfenster · kennt den Verlauf nicht</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Daten</span>
+<div class="dg-data out"><span>nur das<br/>Ergebnis</span></div>
+</div>
+</div>
+<div class="dg-legend-in">
+<span><span class="sw" style="width:16px;height:8px;background:#0f3460;border-radius:2px;"></span>Prozess</span>
+<span><span class="sw" style="width:16px;height:8px;background:#eef3f8;border:1.5px solid #9db4d6;transform:skewX(-14deg);"></span>Daten</span>
+</div>
+</div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> NOGO: Aufgaben, bei denen man den <strong>Weg mitlesen</strong> will &mdash; und alles, was den <strong>Gesprächsverlauf</strong> braucht.<br>Der Subagent kennt ihn nicht und produziert dann plausiblen Unsinn.</div>
+                <div class="stamp">checked am 2026-07-23 gegen code.claude.com</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-secret icon-large"></i> Ein echter Subagent: <code>researcher.md</code></h2>
+                <div class="lead"><p>Aus <code>cgsit-finance/.claude/agents/</code> &mdash; der Anti-Halluzinations-Rechercheur, der Bibliotheken prüft, <em>bevor</em> sie verwendet werden:</p></div>
+<div class="codeblock" style="font-size:0.44em;margin:4px auto;">
+<span class="c">---</span><br/>
+<span class="k">name:</span> <span class="s">researcher</span><br/>
+<span class="k">description:</span> <span class="s">Investigates APIs and libraries before use — verify, never invent</span><br/>
+<span class="k">tools:</span> <span class="s">WebSearch, WebFetch, Read, Grep</span>  <span class="c"># bewusst OHNE Edit/Write</span><br/>
+<span class="k">model:</span> <span class="s">sonnet</span><br/>
+<span class="c">---</span><br/>
+                    # Researcher — You are a technical researcher. …<br/>
+<span class="hl">**NEVER recommend a library, API, or pattern without verifying it exists.**</span><br/>
+                    - Always provide the Maven/Gradle coordinates with exact version numbers<br/>
+                    - Never invent method signatures — look them up<br/>
+                    - If a library seems to match but you can't verify it, flag it as "unverified"
+                </div>
+                <div class="cards">
+                    <div class="card"><h4>description = Delegations-Trigger</h4><p>Daran erkennt Claude Code, <em>wann</em> es selbst an diesen Subagent übergibt.</p></div>
+                    <div class="card"><h4>Body = System-Prompt</h4><p>Der ganze Anti-Halluzinations-Katalog wird zur Arbeitsanweisung &mdash; kontert direkt den Cut-off aus Modul 1.</p></div>
+                    <div class="card"><h4>Frontmatter = Grenzen</h4><p>Recherche braucht Web und Lesen &mdash; kein Edit, kein teures Modell. Rechte und Kosten pro Rolle.</p></div>
+                </div>
+                <div class="merksatz bodenkasten tipp xs"><i class="las la-lightbulb"></i> Tipp: Der Subagent ist der Ort, an dem man Verhalten <strong>hart eingrenzen</strong> kann &mdash; weniger Tools, billigeres Modell, ein Fokus.<br>Genau das macht ihn teamtauglich.</div>
+                <div class="stamp">checked am 2026-07-23 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-random icon-large"></i> Subagent, Hintergrund, Kopie</h2>
+                <div class="lead"><p>Alle „laufen nebenher".<br>Sie unterscheiden sich in drei Dingen: <strong>wessen Kontext</strong>, <strong>ob ihr wartet</strong>, <strong>wo das Ergebnis landet</strong>.</p></div>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Was</th>
+                <th>Kontext</th>
+                <th>Ihr wartet?</th>
+                <th>Ergebnis</th>
+                <th>Wofür</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><strong>Subagent</strong><br><code>.claude/agents/*.md</code><br>Claude Code löst aus</td><td><strong>eigener</strong>, leer</td><td>je nach Aufruf<br><strong>mehrere parallel</strong></td><td>nur die Antwort kommt zurück</td><td>laute Arbeit aus dem Fenster halten</td></tr>
+                <tr><td><code>/subtask</code></td><td>euer <strong>ganzer</strong></td><td><strong>ja</strong> &mdash; daher <em>einer</em> zur Zeit</td><td>kommt hierher zurück</td><td>Teilaufgabe, die den Verlauf braucht</td></tr>
+                <tr><td><code>/fork</code></td><td>euer <strong>ganzer</strong>, kopiert</td><td>nein</td><td>läuft daneben weiter</td><td>zweite Spur, ohne diese anzuhalten</td></tr>
+                <tr><td><code>/bg</code></td><td><strong>diese</strong> Sitzung wandert</td><td>nein</td><td>Eingabe ist frei, Sitzung geparkt</td><td>lange Läufe wegschieben</td></tr>
+                <tr><td><code>claude --bg</code></td><td><strong>frisch</strong>, nichts geerbt</td><td>nein</td><td>eigene Sitzung</td><td>unabhängiger Auftrag</td></tr>
+                </tbody>
+                </table>
+<p class="small muted" style="font-size:0.4em;margin:2px 0 0;"><strong>„Ihr wartet"</strong> heißt:
+                die Eingabe ist belegt — blockiert wird <em>ihr</em>, nicht das Projekt. ·
+                <i class="las la-angle-right"></i> Subagenten im Detail: <strong>Modul 8</strong>
+                („ein Skill orchestriert Subagenten“), Team-Sicht in <strong>Modul 10</strong>.</p>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Nur der <strong>Subagent</strong> ist ein Baustein im Repo &mdash; eine Datei, die das Team teilt.<br>Die vier Kommandos sind <strong>Bedienung</strong>: Sie verschieben Arbeit, sie definieren keine.</div>
+                <div class="stamp">checked am 2026-07-28 gegen CLI 2.1.220</div>
+            </section>
+
+            <section class="section-slide" id="s-andocken">
+                <h2><i class="las la-globe"></i> Woran soll Claude Code andocken?</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-network-wired icon-large"></i> MCP &mdash; Anschluss an fremde Systeme</h2>
+                <div class="lead"><p>Ein offenes Protokoll für Werkzeuge und Daten <strong>außerhalb der Codebasis</strong> (Tickets, Datenbank, Doku) &mdash; ein Server stellt bereit, der Client nutzt.</p></div>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Dafür gedacht</h4>
+                        <p>Systeme, für die es keine brauchbare Kommandozeile gibt &mdash; oder wo eine strukturierte Schnittstelle deutlich verlässlicher ist als Textausgabe.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Dafür nicht</h4>
+                        <p>Alles, was ein vorhandenes CLI schon kann. Jeder angebundene Server legt seine Werkzeugbeschreibungen in <strong>jeden</strong> Kontext &mdash; Modul 1 lässt grüßen.</p>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-21 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-network-wired icon-large"></i> Ein echter MCP-Anschluss: <code>.mcp.json</code></h2>
+                <div class="lead"><p>Aus <code>cgsit-finance</code> &mdash; <strong>genau ein Server</strong>, und der aus gutem Grund:</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Ablage im Repo-Root</strong> &mdash; <code>.mcp.json</code> ist Team-Konfiguration; jeder Server wird beim ersten Start <strong>einzeln freigegeben</strong>.</li>
+                            <li><strong>Der eine Eintrag:</strong> der offizielle Angular-CLI-Server (<code>ng mcp</code> via npx) &mdash; strukturierte Projekt-Auskunft, die kein Text-Parsing ersetzt.</li>
+                            <li><strong>Die Disziplin:</strong> ein Server, nicht fünf &mdash; jeder legt seine Tool-Beschreibungen in <strong>jeden</strong> Kontext.</li>
+                            <li><strong>Prüfen:</strong> <code>/mcp</code> zeigt Status und Werkzeuge der verbundenen Server.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.5em;">
+                    <span class="c">// .mcp.json — Repo-Wurzelverzeichnis</span><br>
+                    {<br>
+                    &nbsp;&nbsp;<span class="k">"mcpServers"</span>: {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"angular"</span>: {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"command"</span>: <span class="s">"npx"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"args"</span>: [<span class="s">"-p"</span>, <span class="s">"@angular/cli"</span>, <span class="s">"ng"</span>, <span class="s">"mcp"</span>],<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"cwd"</span>: <span class="s">"…/cgsit-finance-web"</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                    &nbsp;&nbsp;}<br>
+                    }
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> <strong>Was der Server anbietet:</strong> u. a. <code>get_best_practices</code>, <code>list_projects</code>, <code>search_documentation</code>, <code>run_target</code> (Build/Test/Lint) &mdash; volle Liste &amp; Doku: <a href="https://angular.dev/ai/mcp">angular.dev/ai/mcp</a>.<br>In <code>cgsit-finance</code> sind nur die ersten beiden freigegeben.</div>
+                <div class="stamp">checked am 2026-07-24 gegen cgsit-finance + angular.dev</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-network-wired icon-large"></i> MCP-Transport: lokaler Prozess oder Remote-Dienst</h2>
+                <div class="lead"><p>Ein MCP-Server läuft entweder als <strong>lokaler Prozess</strong> (stdio) oder als <strong>Remote-Dienst</strong> (HTTP) &mdash; die Config verrät sofort, welcher.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>stdio (lokal):</strong> <code>command</code> + <code>args</code> starten einen Child-Process auf deiner Maschine; Claude Code redet über <strong>stdin/stdout</strong> &mdash; kein Netzwerk.</li>
+                            <li><strong>HTTP (remote):</strong> <code>type: "http"</code> + <code>url</code> &mdash; Verbindung zu einem laufenden Dienst über das Netz.</li>
+                            <li><strong>Faustregel:</strong> steht <code>command</code> drin, ist es lokal; steht <code>url</code> drin, ist es remote.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.46em;">
+                    <span class="c">// stdio — lokaler Prozess</span><br>
+                    <span class="k">"angular"</span>: {<br>
+                    &nbsp;&nbsp;<span class="hl">"command"</span>: <span class="s">"npx"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"args"</span>: [<span class="s">"-p"</span>, <span class="s">"@angular/cli"</span>, <span class="s">"ng"</span>, <span class="s">"mcp"</span>]<br>
+                    }<br>
+                    <br>
+                    <span class="c">// http — Remote-Dienst</span><br>
+                    <span class="k">"stripe"</span>: {<br>
+                    &nbsp;&nbsp;<span class="k">"type"</span>: <span class="s">"http"</span>,<br>
+                    &nbsp;&nbsp;<span class="hl">"url"</span>: <span class="s">"https://mcp.stripe.com"</span><br>
+                    }
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Der Angular-Server in <code>cgsit-finance</code> ist ein <code>command</code>-Server &mdash; also <strong>stdio, lokal</strong>.<br>Kein Remote-Endpoint, keine URL.</div>
+                <div class="stamp">checked am 2026-07-24 gegen code.claude.com</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-terminal icon-large"></i> Was <code>npx … ng mcp</code> wirklich tut</h2>
+                <div class="lead"><p>Der Angular-Server ist ein <strong>lokaler stdio-Prozess</strong> &mdash; Internet berührt nur der <strong>einmalige Paket-Download</strong>, kein Live-Dienst.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong><code>npx</code></strong> &mdash; führt ein npm-Paket-Binary aus.</li>
+                            <li><strong><code>-p @angular/cli</code></strong> &mdash; stellt das Paket bereit; einmaliger Download aus der npm-Registry, falls nicht schon im <code>node_modules</code>/Cache.</li>
+                            <li><strong><code>ng mcp</code></strong> &mdash; startet den Angular-MCP-Server als lokalen <strong>stdio-Prozess</strong> im <code>cwd</code>.</li>
+                            <li><strong>Internet nur hier:</strong> der Paket-Download &mdash; eine npm-Abhängigkeit, kein laufender Dienst. Bei <code>cgsit-finance</code> ohnehin schon installiert (<code>@angular/cli@21</code>).</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.48em;">
+                    <span class="k">npx</span> <span class="c"># npm-Paket-Runner</span><br>
+                    &nbsp;&nbsp;<span class="k">-p</span> <span class="s">@angular/cli</span> <span class="c"># Paket bereitstellen</span><br>
+                    &nbsp;&nbsp;<span class="s">ng mcp</span> <span class="c"># ng-Binary, Befehl 'mcp'</span><br>
+                    <br>
+                    <span class="c"># startet lokal, spricht stdio:</span><br>
+                    Claude Code &lt;--stdin/stdout--&gt; ng mcp<br>
+                    <span class="c"># kein Port, keine URL, kein Netz</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> „Läuft das übers Netz?" &mdash; Nein: stdio, lokaler Child-Process.<br>Der einzige Vertrauenspunkt ist das npm-Paket <code>@angular/cli</code> selbst, das ihr sowieso zum Bauen nutzt.</div>
+                <div class="stamp">checked am 2026-07-24 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-box-open icon-large"></i> Plugins</h2>
+                <div class="lead"><p>Ein Plugin verpackt mehrere Primitive &mdash; Skills, Agents, Hooks, MCP-Anbindung &mdash; zu <strong>einer installierbaren, verteilbaren Einheit</strong>.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Bündeln</strong> &mdash; was zusammengehört, wird gemeinsam installiert und gemeinsam versioniert.</li>
+                            <li><strong>Teilen</strong> &mdash; andere Teams bekommen den Arbeitsstand, ohne Dateien abzuschreiben.</li>
+                            <li><strong>Weiterentwickeln</strong> &mdash; gepflegt wie eine interne Bibliothek, mit Reviews und Releases.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:9px;margin:4px auto;">
+<div class="dg-zone" style="flex-direction:column;gap:4px;padding:19px 11px 9px;">
+<span class="zone-badge" style="white-space:nowrap;">ein Plugin</span>
+<div class="dg-proc" style="min-width:112px;padding:5px 9px;font-size:0.36em;">Skills</div>
+<div class="dg-proc" style="min-width:112px;padding:5px 9px;font-size:0.36em;">Agents</div>
+<div class="dg-proc" style="min-width:112px;padding:5px 9px;font-size:0.36em;">Hooks</div>
+<div class="dg-proc" style="min-width:112px;padding:5px 9px;font-size:0.36em;">MCP-Anbindung</div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col" style="gap:4px;">
+<span class="dg-cap">ein Install</span>
+<div class="dg-data" style="font-size:0.4em;padding:5px 11px;"><span>Team A</span></div>
+<div class="dg-data" style="font-size:0.4em;padding:5px 11px;"><span>Team B</span></div>
+<div class="dg-data" style="font-size:0.4em;padding:5px 11px;"><span>Team C</span></div>
+</div>
+</div>
+<div class="dg-legend-in"><span>eine Version im Bündel &mdash; drei Repos, die sie bekommen</span></div>
+</div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-arrow-right"></i> Plugins sind die <strong>Team-Antwort</strong> auf den Baukasten.<br>Für einen Einzelnen sind sie Overhead, für fünf Teams sind sie der einzige Weg &mdash; Vertiefung in <strong>Modul 10</strong>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-box-open icon-large"></i> So sieht ein Plugin aus</h2>
+                <div class="lead"><p>Ein Ordner bündelt alles &mdash; das Manifest ist sogar <strong>optional</strong> (Auto-Discovery, Name = Ordnername):</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Ein Ordner = ein Plugin</strong> &mdash; Skills, Agents, Hooks, MCP gemeinsam versioniert.</li>
+                            <li><strong>Zwei Verteilwege:</strong> Marketplace-Installation &mdash; oder direkt im Repo unter <code>.claude/skills/</code> (lädt nach Trust-Dialog als <code>name@skills-dir</code>).</li>
+                            <li><strong>Sicherheit im Projekt-Scope:</strong> gebündelte MCP-Server werden trotzdem <strong>einzeln freigegeben</strong>.</li>
+                            <li><strong>Reihenfolge:</strong> erst Inhalte, die funktionieren &mdash; dann bündeln.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.48em;">
+                    cgs-workflow/  <span class="c"># ein Ordner = ein Plugin</span><br>
+                    &nbsp;&nbsp;.claude-plugin/plugin.json  <span class="c"># Manifest, optional: name, version, description</span><br>
+                    &nbsp;&nbsp;skills/rfcs/SKILL.md  <span class="c"># wird zu /rfcs</span><br>
+                    &nbsp;&nbsp;agents/researcher.md<br>
+                    &nbsp;&nbsp;hooks/hooks.json<br>
+                    &nbsp;&nbsp;.mcp.json<br>
+                    <br>
+                    <span class="c"># Installation über einen Marketplace:</span><br>
+                    <span class="k">claude plugin install</span> <span class="s">cgs-workflow@cgs-marketplace</span> --scope project<br>
+                    <span class="c"># oder ohne Marketplace: Ordner unter .claude/skills/ ablegen</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Tipp: Der leichteste Einstieg ist das <strong>Skills-dir-Plugin im eigenen Repo</strong> &mdash; ein Marketplace lohnt erst, wenn ein zweites Team zieht.</div>
+                <div class="stamp">checked am 2026-07-23 gegen code.claude.com</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-map-signs icon-large"></i> Ich will X <i class="las la-long-arrow-alt-right ar"></i> ich benutze Y</h2>
+                <div class="lead"><p>Der ganze Baukasten als Entscheidungshilfe &mdash; vom Bedürfnis links zum Werkzeug rechts.</p></div>
+                <table class="compact" style="font-size:0.5em;">
+                <thead><tr>
+                <th>Ich will…</th>
+                <th>Werkzeug</th>
+                <th>weil…</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>…dass Claude Code unsere Build- und Testbefehle immer kennt</td><td><strong>CLAUDE.md</strong></td><td>gilt in jeder Session, ohne Auslöser</td></tr>
+                <tr><td>…Konventionen nur beim Anfassen bestimmter Dateien</td><td><strong>Rule</strong></td><td>lädt gezielt, spart Kontext</td></tr>
+                <tr><td>…ein mehrstufiges Verfahren, das das System selbst erkennt</td><td><strong>Skill</strong></td><td>Beschreibung macht ihn auffindbar</td></tr>
+                <tr><td>…einen Prompt, den ich täglich selbst auslöse</td><td><strong>Skill</strong> (per <code>/name</code>)</td><td>ich bin der Auslöser &mdash; per Frontmatter auf Nur-User gestellt</td></tr>
+                <tr><td>…Recherche oder Testlauf ohne Kontextmüll</td><td><strong>Subagent</strong></td><td>eigener Kontext, nur Ergebnis kommt zurück</td></tr>
+                <tr><td>…eine Garantie, dass etwas passiert</td><td><strong>Hook</strong></td><td>Code statt Bitte &mdash; deterministisch</td></tr>
+                <tr><td>…dass ein Befehl nie ausgeführt wird</td><td><strong>Permissions (deny)</strong></td><td>harte Grenze vor der Ausführung</td></tr>
+                <tr><td>…knappere oder erklärendere Antworten</td><td><strong>Output Style</strong></td><td>betrifft die Form, nicht die Sache</td></tr>
+                <tr><td>…Zugriff auf ein System außerhalb des Repos</td><td><strong>MCP</strong></td><td>strukturierte Schnittstelle statt Textparsen</td></tr>
+                <tr><td>…all das an andere Teams weitergeben</td><td><strong>Plugin</strong></td><td>ein Bündel, versioniert und installierbar</td></tr>
+                </tbody>
+                </table>
+            </section>
+
+            <section>
+                <h2><i class="las la-exchange-alt icon-large"></i> Die klassischen Verwechslungen</h2>
+                <div class="lead"><p>Wo die Zuordnung im Alltag kippt: vier Paare, die regelmäßig verwechselt werden.</p></div>
+                <div class="steps">
+                    <div class="step"><span class="num">1</span><span class="what"><strong>CLAUDE.md oder Rule?</strong> Gilt es immer &mdash; oder nur beim Anfassen bestimmter Dateien? Alles, was „immer" ist, ohne es zu sein, ist Dauerbelastung des Kontextfensters.</span></div>
+                    <div class="step"><span class="num">2</span><span class="what"><strong>Wer löst den Skill aus?</strong> Ich jedes Mal per <code>/name</code> &mdash; oder soll der Agent selbst merken, dass es dran ist? (Frontmatter-Entscheidung)</span></div>
+                    <div class="step"><span class="num">3</span><span class="what"><strong>Skill oder Subagent?</strong> Der Skill sagt <em>wie etwas geht</em>, der Subagent <em>wo es passiert</em>. Beides zusammen ist der Normalfall, nicht die Ausnahme.</span></div>
+                    <div class="step"><span class="num">4</span><span class="what"><strong>Rule oder Hook?</strong> Soll es befolgt werden &mdash; oder erzwungen? Wer eine Zusicherung braucht, bekommt sie nur vom Hook.</span></div>
+                </div>
+<div class="dg-wrap">
+<div class="dg vert compact" style="gap:6px;margin:6px auto;">
+<div class="dg" style="margin:0;gap:7px;justify-content:center;"><div class="dg-data" style="font-size:0.4em;padding:5px 10px;width:168px;box-sizing:border-box;"><span>CLAUDE.md<br/><span class="lbl">gilt immer</span></span></div><i class="las la-arrows-alt-h dg-arr" style="font-size:0.9em;"></i><div class="dg-proc" style="font-size:0.36em;padding:5px 11px;width:132px;box-sizing:border-box;">Ladezeitpunkt</div><i class="las la-arrows-alt-h dg-arr" style="font-size:0.9em;"></i><div class="dg-data" style="font-size:0.4em;padding:5px 10px;width:168px;box-sizing:border-box;"><span>Rule<br/><span class="lbl">gilt bei passenden Dateien</span></span></div></div>
+<div class="dg" style="margin:0;gap:7px;justify-content:center;"><div class="dg-data" style="font-size:0.4em;padding:5px 10px;width:168px;box-sizing:border-box;"><span>ich per <code>/name</code></span></div><i class="las la-arrows-alt-h dg-arr" style="font-size:0.9em;"></i><div class="dg-proc" style="font-size:0.36em;padding:5px 11px;width:132px;box-sizing:border-box;">Auslöser</div><i class="las la-arrows-alt-h dg-arr" style="font-size:0.9em;"></i><div class="dg-data" style="font-size:0.4em;padding:5px 10px;width:168px;box-sizing:border-box;"><span>der Agent<br/><span class="lbl">wenn die Beschreibung passt</span></span></div></div>
+<div class="dg" style="margin:0;gap:7px;justify-content:center;"><div class="dg-data" style="font-size:0.4em;padding:5px 10px;width:168px;box-sizing:border-box;"><span>Skill<br/><span class="lbl">wie es geht</span></span></div><i class="las la-arrows-alt-h dg-arr" style="font-size:0.9em;"></i><div class="dg-proc" style="font-size:0.36em;padding:5px 11px;width:132px;box-sizing:border-box;">Ort</div><i class="las la-arrows-alt-h dg-arr" style="font-size:0.9em;"></i><div class="dg-data" style="font-size:0.4em;padding:5px 10px;width:168px;box-sizing:border-box;"><span>Subagent<br/><span class="lbl">wo es passiert</span></span></div></div>
+<div class="dg" style="margin:0;gap:7px;justify-content:center;"><div class="dg-data" style="font-size:0.4em;padding:5px 10px;width:168px;box-sizing:border-box;"><span>Rule<br/><span class="lbl">wird befolgt</span></span></div><i class="las la-arrows-alt-h dg-arr" style="font-size:0.9em;"></i><div class="dg-proc" style="font-size:0.36em;padding:5px 11px;width:132px;box-sizing:border-box;">Verbindlichkeit</div><i class="las la-arrows-alt-h dg-arr" style="font-size:0.9em;"></i><div class="dg-data" style="font-size:0.4em;padding:5px 10px;width:168px;box-sizing:border-box;"><span>Hook<br/><span class="lbl">wird erzwungen</span></span></div></div>
+</div>
+<div class="dg-legend-in"><span>je Zeile: die Achse in der Mitte, ihre beiden Pole links und rechts</span></div>
+</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-route icon-large"></i> Wo es weitergeht</h2>
+                <div class="lead"><p>Jedes Primitiv wird an Tag 2 und 3 genau dort vertieft, wo der Arbeitsablauf es braucht.</p></div>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Primitiv</th>
+                <th>Vertiefung</th>
+                <th>Dort geht es um…</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>CLAUDE.md</td><td><strong>Modul 7</strong></td><td>Aufbau, Umfang, Pitfalls, agent-ready Codebase</td></tr>
+                <tr><td>Subagents</td><td><strong>Modul 5</strong></td><td>Parallel Agent Development, Review-Loops</td></tr>
+                <tr><td>Skills, Rules, Commands, Hooks</td><td><strong>Modul 8</strong></td><td>selbst bauen, pro Workflow-Phase</td></tr>
+                <tr><td>MCP</td><td><strong>Modul 8</strong></td><td>Server, Tools, Resources &mdash; und MCP vs. CLI</td></tr>
+                <tr><td>Permissions &amp; Grenzen</td><td><strong>Modul 9</strong></td><td>Blast Radius, Security-Gates in der CI</td></tr>
+                <tr><td>Plugins</td><td><strong>Modul 10</strong></td><td>Team-Asset, Versionierung, Konsolidierung</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten"><i class="las la-map"></i> Modul 2 ist die <strong>Landkarte</strong>.<br>Ab hier wird jedes Primitiv genau dort ausgepackt, wo der Arbeitsablauf es braucht &mdash; nicht früher.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-check-double icon-large"></i> Auflösung Übung 2a, 2b und 2c</h2>
+                <div class="lead"><p>Zwei <strong>Rules</strong> (gelten ohne Aufruf, die eine für alles, die andere für einen Ausschnitt) und ein <strong>Skill</strong> (kommt erst auf Zuruf).<br>Jede Zuordnung steht und fällt mit ihrer <strong>Achse</strong>.</p></div>
+                <table class="compact" style="font-size:0.52em;">
+                <thead><tr>
+                <th>Szenario</th>
+                <th>Primitiv</th>
+                <th>Achse / Begründung</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>(a) Build &amp; Test soll jeder Agent kennen</td><td><strong>CLAUDE.md</strong></td><td>Ladezeitpunkt: immer, ohne Auslöser</td></tr>
+                <tr><td>(b) Vor jedem Commit <em>garantiert</em> formatieren</td><td><strong>Hook</strong></td><td>Verbindlichkeit: Code statt Bitte</td></tr>
+                <tr><td>(c) Sonderregeln bei SQL-Migrationen</td><td><strong>Rule</strong></td><td>Ladezeitpunkt: nur bei passenden Dateien (<code>paths:</code>)</td></tr>
+                <tr><td>(d) Zwölf-Schritte-Release, den niemand auswendig kann</td><td><strong>Skill</strong></td><td>Auslöser: das System erkennt es per Beschreibung</td></tr>
+                <tr><td>(e) Jeden Morgen dieselbe Statusabfrage</td><td><strong>Skill</strong> (per <code>/name</code>)</td><td>Auslöser: ich, jedes Mal &mdash; früher „Command"</td></tr>
+                <tr><td>(f) Recherche ohne Kontextmüll</td><td><strong>Subagent</strong></td><td>Ort: eigener Kontext, nur Ergebnis zurück</td></tr>
+                <tr><td>(g) Ticketsystem lesen</td><td><strong>MCP</strong></td><td>Ort: außerhalb der Codebasis, strukturierte Schnittstelle</td></tr>
+                <tr><td>(h) Arbeitsstand ans zweite Team</td><td><strong>Plugin</strong></td><td>Ort/Verbindlichkeit: ein versioniertes, installierbares Bündel</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Bewertet wird die <strong>Achse in der Begründung</strong>, nicht das Wort: bei (d)/(e) sind seit dem Commands-Merge <strong>beide Antworten richtig</strong>, solange die Auslöser-Frage sauber beantwortet ist.</div>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Modul 2 &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

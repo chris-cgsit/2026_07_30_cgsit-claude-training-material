@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-terminal" style="color:rgba(255,255,255,0.6);"></i> Kapitel 0.1 — Claude Code — die Tour</title>
+    <!-- GENERIERT aus slides-src/00d-claude-code-tour/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+    <style>
+/* Deck-lokale Styles nur für genuinely one-off Visuals. */
+        .tui { background:#1a1a2e; color:#e6e9f0; border-radius:8px; font-family:'Consolas','Menlo',monospace;
+               font-size:0.46em; text-align:left; padding:12px 16px; max-width:88%; margin:10px auto; line-height:1.5; }
+        .tui .p { color:#7fd1b9; } .tui .u { color:#fff; } .tui .d { color:#8a94a4; } .tui .a { color:#e94560; }
+        .tui .bar { color:#6c5ce7; }
+    </style>
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-terminal" style="color:rgba(255,255,255,0.6);"></i> Kapitel 0.1 &middot; Claude Code — die Tour &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-terminal" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-terminal" style="color:rgba(255,255,255,0.6);"></i> Kapitel 0.1</h1>
+                <h2>Claude Code &mdash; die Tour</h2>
+                <p>Was es ist · wie man es bedient · wo alles liegt</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-grundlagen"><span class="num">1</span><span class="what"><strong>Grundlagen</strong> — was Claude Code kann, wo es läuft, die Konsole, die Statusleiste</span></a>
+                    <a class="step toc-link" href="#/s-bedienung"><span class="num">2</span><span class="what"><strong>Bedienung</strong> — Slash-Commands, Tastatur, anhalten &amp; zurück, CLI &amp; Flags, Agents</span></a>
+                    <a class="step toc-link" href="#/s-modell"><span class="num">3</span><span class="what"><strong>Modell, Kontext &amp; Kosten</strong> — Modell wechseln, Context &amp; Token, Prompt-Caching</span></a>
+                    <a class="step toc-link" href="#/s-sicherheit"><span class="num">4</span><span class="what"><strong>Sicherheit</strong> — Permission-Modi, allow/deny, Permission-Hook, Credentials</span></a>
+                    <a class="step toc-link" href="#/s-dateien"><span class="num">5</span><span class="what"><strong>Projekt &amp; Dateien</strong> — <code>.gitignore</code>, Dateistruktur, <code>.claude</code>-Unterordner</span></a>
+                    <a class="step toc-link gate" href="#/glossar"><span class="num"><i class="las la-book"></i></span><span class="what"><strong>Glossar</strong> — Begriffe zum Nachschlagen</span></a>
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-grundlagen">
+                <h2><i class="las la-terminal"></i> Grundlagen</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-terminal icon-large"></i> Was Claude Code ist</h2>
+                <div class="lead"><p>Ein <strong>Terminal-Programm</strong>, das dieselbe LLM einbindet wie ein Web-Chat &mdash; aber auf <strong>eurer Maschine</strong> läuft.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li>Ein- und Ausgabe im <strong>Terminal</strong>, nicht im Browser.</li>
+                            <li>Zugriff auf <strong>alle Dateien im aktuellen Projektverzeichnis</strong>.</li>
+                            <li>Führt <strong>Systembefehle</strong> aus &mdash; generisch alles, was auch eure Shell kann: <code>git</code>, <code>ls</code>, <code>grep</code>, <code>mvn</code> (wie das technisch abläuft: Modul 1).</li>
+                            <li>Liest eine eigene <strong>Projektstruktur</strong>: <code>CLAUDE.md</code>, <code>.claude/</code> (Kapitel 5, Modul 2).</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap" style="font-size:0.78em;">
+<div class="dg vert compact" style="gap:5px;margin:2px auto;">
+<div class="dg-zone" style="flex-direction:column;gap:5px;padding:15px 12px 9px;">
+<span class="zone-badge">eure Maschine</span>
+<div class="dg-actor"><i class="las la-user"></i><span>User</span></div>
+<i class="las la-arrow-down dg-arr"></i>
+<div class="dg-proc"><i class="las la-terminal"></i>Claude Code<span class="sub">Ein-/Ausgabe im Terminal</span></div>
+<i class="las la-arrow-down dg-arr"></i>
+<div class="dg-slots">
+<div class="sh">greift zu auf</div>
+<div class="dg-slot hist">Projektdateien</div>
+<div class="dg-slot hist">Systembefehle: git · ls · grep · mvn</div>
+<div class="dg-slot hist"><code>CLAUDE.md</code> · <code>.claude/</code></div>
+</div>
+</div>
+<i class="las la-arrows-alt-v dg-arr"></i>
+<div class="dg-zone" style="padding:15px 12px 9px;">
+<span class="zone-badge">Cloud</span>
+<div class="dg-proc"><i class="las la-cloud"></i>das Modell</div>
+</div>
+</div>
+<div class="dg-legend-in">
+<span><span class="sw" style="width:16px;height:8px;background:#0f3460;border-radius:2px;"></span>Prozess</span>
+<span><i class="las la-user" style="color:#6c5ce7;"></i> Mensch</span>
+<span><span class="sw" style="width:16px;height:8px;border:1.5px solid #c3cddb;border-radius:3px;"></span>Zone</span>
+</div>
+</div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Die Werkzeuge sind <strong>generisch</strong>: kein Git-Adapter &mdash; Claude Code ruft <code>git</code> auf, so wie ihr.<br><strong>Nicht integriert, sondern ausgeführt.</strong></div>
+            </section>
+
+            <section>
+                <h2><i class="las la-window-maximize icon-large"></i> Die Konsole</h2>
+                <div class="lead"><p><code>claude</code> startet eine <strong>interaktive Session</strong>; ihr tippt Prompts, Claude Code schlägt Aktionen vor und <strong>fragt vor Eingriffen nach</strong>.</p></div>
+<div class="tui">
+<span class="d">$</span> <span class="u">claude</span><br/>
+<span class="p">&gt;</span> add a failing test for cancelling an already-cancelled booking<br/>
+<span class="d">   I'll create BookingCancelTest and run it…</span><br/>
+<span class="a">   Allow Edit to BookingCancelTest.java?  [y] yes  [n] no  [a] always</span><br/>
+<span class="bar">   opus-4.8 · ~/seminar-api · main · 24% context</span>
+</div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Interaktiv ist der Default.<br>Für Skripte/CI: <code>claude -p "…"</code> (<code>--print</code>) &mdash; einmalige Ausgabe, keine Session.</div>
+                <div class="stamp">checked am 2026-07-25 gegen claude --help</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-desktop icon-large"></i> Wo Claude Code läuft</h2>
+                <div class="lead"><p>Dasselbe Werkzeug, vier Oberflächen &mdash; die Arbeitsweise bleibt gleich, nur die Bedienung sieht anders aus.</p></div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:14px;margin:8px auto;align-items:center;flex-wrap:nowrap;">
+<div class="dg-col" style="gap:3px;"><span class="dg-cap">ein Werkzeug</span><div class="dg-proc" style="min-width:126px;padding:10px 14px;font-size:0.44em;"><i class="las la-robot"></i>Claude Code<span class="sub">dieselbe Arbeitsweise</span></div></div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-col" style="gap:5px;align-items:flex-start;">
+<div class="dg" style="margin:0;gap:7px;justify-content:flex-start;flex-wrap:nowrap;align-items:center;"><div class="dg-proc" style="font-size:0.34em;padding:5px 10px;min-width:132px;background:#5489BF;">Terminal (CLI)</div><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;max-width:330px;text-align:left;">der Referenzfall: <code>claude</code> im Projektverzeichnis — hier arbeitet der Kurs</span></div>
+<div class="dg" style="margin:0;gap:7px;justify-content:flex-start;flex-wrap:nowrap;align-items:center;"><div class="dg-proc" style="font-size:0.34em;padding:5px 10px;min-width:132px;background:#5b6b85;">IDE-Erweiterung</div><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;max-width:330px;text-align:left;">VS Code und JetBrains: Diffs inline, Auswahl als Kontext (<code>/ide</code>)</span></div>
+<div class="dg" style="margin:0;gap:7px;justify-content:flex-start;flex-wrap:nowrap;align-items:center;"><div class="dg-proc" style="font-size:0.34em;padding:5px 10px;min-width:132px;background:#5b6b85;">Desktop-App</div><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;max-width:330px;text-align:left;">eigenes Fenster, mehrere Sitzungen nebeneinander</span></div>
+<div class="dg" style="margin:0;gap:7px;justify-content:flex-start;flex-wrap:nowrap;align-items:center;"><div class="dg-proc" style="font-size:0.34em;padding:5px 10px;min-width:132px;background:#5b6b85;">Browser</div><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;max-width:330px;text-align:left;">Sitzungen über <code>claude.ai</code>, ohne lokale Installation</span></div>
+</div>
+</div>
+<div class="dg-legend-in"><span>blau: die Oberfläche, in der dieser Kurs arbeitet</span></div>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Der Kurs arbeitet durchgehend im <strong>Terminal</strong>: dort ist am besten sichtbar, <em>was</em> passiert &mdash; welche Datei gelesen, welcher Befehl ausgeführt, welche Freigabe erteilt wird.</div>
+                <div class="stamp">checked am 2026-07-25 gegen code.claude.com/docs/platforms</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-terminal icon-large"></i> Praxisteil: die erste Session</h2>
+                <div class="lead"><p>Ab hier läuft eine <strong>eigene Session</strong> mit.<br>Der erste Auftrag prüft zugleich, ob die <strong>Werkzeugkette</strong> für die nächsten drei Tage steht.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Wegwerf-Verzeichnis</strong> anlegen und hineinwechseln.</li>
+                            <li><strong><code>claude</code> starten</strong> &mdash; beim ersten Aufruf folgt die Anmeldung, danach die <strong>Workspace-Trust-Abfrage</strong> zum Verzeichnis.</li>
+                            <li><strong>Die beiden Prompts rechts absetzen.</strong> Claude Code führt dafür Befehle aus und fragt vorher um Freigabe.</li>
+                            <li><strong>Antworten vergleichen:</strong> Was davon hat das Werkzeug <em>nachgesehen</em> &mdash; und was <em>angenommen</em>?</li>
+                            <li><strong>Session offen lassen</strong> &mdash; die folgenden Folien bauen darauf auf.</li>
+                        </ol>
+                    </div>
+<div>
+<div class="codeblock" style="font-size:0.46em;">
+<span class="c"># Wegwerf-Verzeichnis, nicht das Kursprojekt</span><br/>
+                            mkdir -p ~/kurs/spielwiese &amp;&amp; cd ~/kurs/spielwiese<br/>
+                            claude
+                        </div>
+<div class="prompt" style="font-size:0.46em;margin-top:8px;">
+<span class="prompt-label"><i class="las la-terminal"></i> 1 · Werkzeugkette</span>Prüfe, ob git, java und maven auf diesem Rechner verfügbar sind,
+und nenne mir jeweils die Version. Benötigt werden Java 21+
+und Maven 3.9+. Sag mir klar, was fehlt oder zu alt ist.</div>
+<div class="prompt" style="font-size:0.46em;margin-top:6px;">
+<span class="prompt-label"><i class="las la-question-circle"></i> 2 · und die Gegenprobe</span>Welche Claude-Code-Version ist hier installiert —
+und ist sie aktuell?</div>
+</div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Das <strong>Kursprojekt</strong> wird hier noch nicht angelegt &mdash; das geschieht in <strong>Übung 1</strong>, und das Verzeichnis muss dafür <strong>leer</strong> sein.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-heading icon-large"></i> Die Statusleiste konfigurieren</h2>
+                <div class="lead"><p>Die <strong>Statusleiste</strong> unten läuft ein eigenes Skript und zeigt, was ihr wollt &mdash; Modell, Verzeichnis, Git-Branch, Context-Auslastung, Kosten.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Am einfachsten:</strong> <code>/statusline</code> mit einer Beschreibung &mdash; Claude Code erzeugt das Skript und trägt es in die Settings ein.</li>
+                            <li><strong>Manuell:</strong> ein <code>statusLine</code>-Feld in den Settings, <code>type: "command"</code>, das ein Skript aufruft.</li>
+                            <li>Das Skript bekommt Session-Daten als JSON auf <code>stdin</code> und druckt die Zeile.</li>
+                            <li><strong>Pro Projekt übersteuerbar:</strong> dieselbe Angabe in <code>.claude/settings.json</code> im Projekt sticht die persönliche aus <code>~/.claude/</code>.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c">// ~/.claude/settings.json — persönlich, überall</span><br>
+                    <span class="k">"statusLine"</span>: {<br>
+                    &nbsp;&nbsp;<span class="k">"type"</span>: <span class="s">"command"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"command"</span>: <span class="s">"~/.claude/statusline.sh"</span><br>
+                    }<br>
+                    <br>
+                    <span class="c">// &lt;projekt&gt;/.claude/settings.json — sticht die persönliche</span><br>
+                    <span class="k">"statusLine"</span>: { <span class="k">"type"</span>: <span class="s">"command"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"command"</span>: <span class="s">"echo \\"KURS · $(git branch --show-current)\\""</span> }<br>
+                    <br>
+                    <span class="c"># oder per Assistent:</span><br>
+                    <span class="k">/statusline</span> show model and context %
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-25 gegen code.claude.com/docs/statusline</div>
+            </section>
+
+            <section class="section-slide" id="s-bedienung">
+                <h2><i class="las la-keyboard"></i> Bedienung</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-slash icon-large"></i> Slash-Commands</h2>
+                <div class="lead"><p>Mit <code>/</code> steuert ihr <strong>die Session selbst</strong> (nicht die Aufgabe): Kontext, Modell, Konfiguration, Status.</p></div>
+                <table class="compact" style="font-size:0.82em;">
+                <thead><tr>
+                <th><code>/help</code></th>
+                <th>Hilfe &amp; alle Befehle</th>
+                <th><code>/clear</code></th>
+                <th>neue Session, Kontext leeren</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><code>/compact</code></td><td>Kontext zusammenfassen</td><td><code>/model</code></td><td>Modell wechseln</td></tr>
+                <tr><td><code>/config</code></td><td>Einstellungen (alias <code>/settings</code>)</td><td><code>/permissions</code></td><td>Freigabe-Regeln setzen</td></tr>
+                <tr><td><code>/mcp</code></td><td>MCP-Server verwalten</td><td><code>/status</code></td><td>Session-Status</td></tr>
+                <tr><td><code>/memory</code></td><td><code>CLAUDE.md</code> bearbeiten</td><td><code>/usage</code></td><td>Kosten (alias <code>/cost</code>)</td></tr>
+                <tr><td><code>/init</code></td><td><code>CLAUDE.md</code> anlegen</td><td><code>/doctor</code></td><td>Installations-Check</td></tr>
+                <tr><td><code>/context</code></td><td>Kontext-Auslastung als Raster</td><td><code>/rewind</code></td><td>Code &amp; Verlauf zurücksetzen</td></tr>
+                </tbody>
+                </table>
+                <div class="stamp">checked am 2026-07-25 gegen code.claude.com/docs/commands</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-star icon-large"></i> Die Befehle für den Alltag</h2>
+                <div class="lead"><p>Wenige Befehle tragen den Alltag &mdash; vor allem die für die <strong>Kontext-Hygiene</strong>.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong><code>/clear</code></strong> &mdash; frische Session, wenn ihr die Aufgabe wechselt. Neu anfangen ist ein Werkzeug, kein Scheitern.</li>
+                    <li><strong><code>/compact</code></strong> &mdash; eine lange Session kürzen, ohne alles zu verlieren. Gegen „Context Rot" (Modul 3).</li>
+                    <li><strong><code>/model</code></strong> &mdash; Modell für die Aufgabe wählen (schnell vs. gründlich).</li>
+                    <li><strong><code>/permissions</code></strong> &mdash; Freigabe-Regeln setzen, statt jede Aktion einzeln zu bestätigen (Modul 4: Approval Fatigue).</li>
+                </ol>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Session fortsetzen ohne alles neu zu tippen: <code>claude -c</code> (<code>--continue</code>) oder <code>claude -r</code> (<code>--resume</code>).</div>
+                <div class="stamp">checked am 2026-07-25 gegen claude --help</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-keyboard icon-large"></i> Die Eingabezeile kann mehr als Text</h2>
+                <div class="lead"><p>Vier Zeichen am Zeilenanfang und drei Tasten decken die tägliche Bedienung ab &mdash; das spart mehr Zeit als jede Einstellung.</p></div>
+                <table class="compact" style="font-size:0.72em;">
+                <thead><tr>
+                <th><code>/</code></th>
+                <th>Befehle &amp; Skills (Auswahlliste)</th>
+                <th><code>Esc</code></th>
+                <th>unterbrechen (Arbeit bleibt erhalten)</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><code>@</code></td><td>Datei nennen, mit Pfad-Vervollständigung</td><td><code>Esc</code> <code>Esc</code></td><td>bei leerer Zeile: Rückspul-Menü</td></tr>
+                <tr><td><code>!</code></td><td>Shell-Modus: Befehl ausführen, Ausgabe fließt ein</td><td><code>Shift+Tab</code></td><td>Freigabe-Modus durchschalten</td></tr>
+                <tr><td><code>?</code></td><td>Kürzel-Hilfe ein-/ausblenden</td><td><code>Ctrl+O</code></td><td>Transkript: Werkzeug-Aufrufe im Detail</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Mehrzeilig tippen: <code>\</code> + <code>Enter</code> (überall) oder <code>Ctrl+J</code>.<br>Bild aus der Zwischenablage: <code>Ctrl+V</code> (unter WSL <code>Alt+V</code>).</div>
+                <div class="stamp">checked am 2026-07-25 gegen code.claude.com/docs/interactive-mode · vollständige Liste mit <code>?</code></div>
+            </section>
+
+            <section>
+                <h2><i class="las la-keyboard icon-large"></i> Tastenkürzel der zweiten Reihe</h2>
+                <div class="lead"><p>Vier Kürzel für die <strong>Eingabe</strong>, vier für die <strong>Session</strong>.<br>Keines davon ist Pflicht &mdash; aber jedes spart einen Umweg, den man sonst täglich geht.</p></div>
+                <table class="compact" style="font-size:0.62em;">
+                <thead><tr>
+                <th>Eingabe verwalten</th>
+                <th>Session steuern</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><code>Ctrl+G</code></td><td>Prompt im <code>$EDITOR</code> schreiben</td><td><code>Ctrl+T</code></td><td>Aufgabenliste ein-/ausblenden</td></tr>
+                <tr><td><code>Ctrl+S</code></td><td>Prompt beiseitelegen und später zurückholen</td><td><code>Alt+P</code></td><td>Modell wechseln</td></tr>
+                <tr><td><code>Ctrl+Shift+_</code></td><td>Eingabe rückgängig</td><td><code>Alt+O</code></td><td>Fast Mode umschalten</td></tr>
+                <tr><td><code>/btw</code></td><td>Zwischenfrage, ohne den laufenden Auftrag zu stören</td><td><code>Ctrl+Z</code></td><td>Session in den Hintergrund &mdash; <code>fg</code> holt sie zurück</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> <code>Ctrl+G</code> ist das wichtigste davon: Lange, strukturierte Prompts schreibt man im Editor, nicht in einer Terminalzeile &mdash; und genau solche Prompts baut Modul 3.<br>Eigene Belegung über <code>/keybindings</code>.</div>
+                <div class="stamp">checked am 2026-07-27 gegen CLI 2.1.220 (Kürzel-Hilfe <code>?</code>)</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-undo icon-large"></i> Wenn es in die falsche Richtung läuft</h2>
+                <div class="lead"><p>Ein Agent, der falsch abbiegt, ist normal &mdash; entscheidend ist, wie schnell ihr <strong>anhaltet</strong> und wie sauber ihr <strong>zurückkommt</strong>.</p></div>
+<div class="dg-wrap">
+<div class="layers pyra" style="width:96%;grid-template-columns:minmax(0,0.85fr) 52% minmax(0,1fr);gap:4px 10px;">
+<div class="tool"><code>Esc</code></div>
+<div class="lay" style="width:30%;padding:6px 10px;"><b>mitten im Zug</b></div>
+<div class="acc">die bisherige Arbeit bleibt — sofort nachsteuern</div>
+<div class="tool"><code>/rewind</code> &middot; <code>Esc</code> <code>Esc</code></div>
+<div class="lay" style="width:52%;padding:6px 10px;"><b>auf einen früheren Punkt</b></div>
+<div class="acc">wahlweise Verlauf, Dateien oder beides</div>
+<div class="tool"><code>/clear</code></div>
+<div class="lay" style="width:74%;padding:6px 10px;"><b>die ganze Sitzung</b></div>
+<div class="acc">billiger als Nachbessern, wenn die Richtung ganz falsch war</div>
+<div class="tool">häufig committen</div>
+<div class="lay" style="width:100%;padding:6px 10px;background:#5b6b85;"><b>über Tage hinweg — Git</b></div>
+<div class="acc">das eigentliche Netz — Rückspulen endet mit der Sitzung</div>
+</div>
+<div class="dg-legend-in"><span>die Breite ist die Reichweite: wie weit zurück ihr kommt</span></div>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Früh unterbrechen ist keine Ungeduld, sondern <strong>Kostenkontrolle</strong>: jeder falsche Schritt liegt danach im Kontext und beeinflusst alles Weitere.</div>
+                <div class="stamp">checked am 2026-07-25 gegen code.claude.com/docs/checkpointing</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-terminal icon-large"></i> Der Aufruf &mdash; CLI &amp; Flags</h2>
+                <div class="lead"><p>Vor der Session steht der Kommandozeilen-Aufruf: ein paar Flags decken fast alles ab.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><code>claude</code> &mdash; interaktive Session; <code>-p/--print</code> &mdash; einmalige Ausgabe (Skript/CI).</li>
+                            <li><code>-c/--continue</code>, <code>-r/--resume</code> &mdash; letzte bzw. gewählte Session fortsetzen.</li>
+                            <li><code>--model</code>, <code>--add-dir</code>, <code>--permission-mode</code>, <code>--agent</code>.</li>
+                            <li><strong>Unterbefehle:</strong> <code>claude mcp</code>, <code>plugin</code>, <code>agents</code>, <code>doctor</code>, <code>update</code>.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.48em;">
+                    <span class="c"># Session starten / fortsetzen</span><br>
+                    claude<br>
+                    claude <span class="k">-c</span>  <span class="c"># letzte fortsetzen</span><br>
+                    <br>
+                    <span class="c"># nicht-interaktiv (Skript)</span><br>
+                    claude <span class="k">-p</span> <span class="s">"summarize the diff"</span><br>
+                    <br>
+                    <span class="c"># Werkzeuge verwalten</span><br>
+                    claude <span class="k">mcp</span> list · claude <span class="k">doctor</span>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-25 gegen claude --help</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-users-cog icon-large"></i> Wo welcher Agent läuft</h2>
+                <div class="lead"><p>Zwei Familien, zwei Ansichten: was <strong>in eurer Sitzung</strong> läuft, und was eine <strong>eigene Sitzung</strong> ist.</p></div>
+                <table class="compact" style="font-size:0.48em;">
+                <thead><tr>
+                <th>In eurer Sitzung <code>/tasks</code></th>
+                <th>Was es tut</th>
+                <th>Kontext beim Start</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><strong>Subagent</strong></td><td>Claude delegiert eine Teilaufgabe</td><td>frisch, nur der Auftrag</td></tr>
+                <tr><td><code>/subtask</code></td><td>delegiert und <strong>wartet</strong> auf das Ergebnis</td><td>erbt die Unterhaltung</td></tr>
+                <tr><td><code>/loop</code></td><td>wiederholt einen Prompt im Takt</td><td>eure Sitzung</td></tr>
+                <tr><td><code>/goal</code></td><td>arbeitet weiter, bis eine Bedingung erfüllt ist</td><td>eure Sitzung</td></tr>
+                <tr><td>Eigene Sitzung <code>claude agents</code></td><td>Was es tut</td><td>Eure Sitzung</td></tr>
+                <tr><td><code>/bg</code> (<code>/background</code>)</td><td>schiebt die laufende Sitzung weg</td><td>gebt ihr ab</td></tr>
+                <tr><td><code>/fork</code></td><td>Kopie der Unterhaltung im Hintergrund</td><td>läuft weiter</td></tr>
+                <tr><td><code>/branch</code></td><td>verzweigt die Unterhaltung an dieser Stelle</td><td>ihr wechselt hinüber</td></tr>
+                <tr><td><code>/batch</code></td><td>zerlegt eine Großänderung, je Einheit ein Pull Request</td><td>läuft weiter</td></tr>
+                <tr><td><code>claude --bg</code></td><td>startet eine <strong>neue</strong> Sitzung, abgekoppelt</td><td>unberührt</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten xs"><i class="las la-key"></i> Nur die untere Gruppe <strong>überlebt das Terminal</strong>.<br>Zeitgesteuert statt ereignisgesteuert: <code>/schedule</code> &mdash; das läuft <strong>entfernt</strong>, Modul 4.</div>
+                <div class="stamp">checked am 2026-07-27 gegen CLI 2.1.220</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-hourglass-half icon-large"></i> Praxisbeispiel: ein Hintergrund-Agent</h2>
+                <div class="lead"><p>Ein Auftrag, der <strong>ohne offenes Fenster</strong> weiterläuft &mdash; abgesetzt aus der Sitzung, die gerade vor euch steht.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Task</strong> &mdash; eine Arbeitseinheit der laufenden Sitzung. <code>/tasks</code> oder <code>Ctrl+T</code> zeigt die Liste.</li>
+                            <li><strong>Subagent</strong> (<code>/subtask</code>) &mdash; Teilaufgabe in eigenem Kontext, <strong>erbt</strong> die Unterhaltung. Ihr <strong>wartet</strong>, zurück kommt nur das Ergebnis.</li>
+                            <li><strong><code>/fork</code> dupliziert</strong> &mdash; erbt die Unterhaltung, blockiert nicht: die Kopie läuft ab, ihr arbeitet hier weiter.</li>
+                            <li><strong><code>/bg</code> verschiebt</strong> &mdash; <em>diese</em> Sitzung geht in den Hintergrund und gibt das Terminal frei.</li>
+                            <li><strong><code>claude --bg</code> startet frisch</strong> &mdash; neue Sitzung, nur euer Auftrag, keine Vorgeschichte.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.42em;">
+                    <span class="c"># in der laufenden Sitzung — sie wandert in den Hintergrund</span><br>
+                    <span class="k">/bg</span> Prüfe den Docker-Zustand: läuft der Daemon, wie viel<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;Platz belegen Images und Volumes, sind unter 10 GB frei?<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;Liste ungenutzte Images auf und schlage vor, welche<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;entfernt werden können.<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="hl">Nichts löschen — nur berichten.</span><br>
+                    <br>
+                    <span class="c"># nachsehen, was läuft</span><br>
+                    <span class="k">/tasks</span>  <span class="c">oder von außen:</span> claude agents<br>
+                    <br>
+                    <span class="c"># Variante ohne offene Sitzung: startet eine NEUE,</span><br>
+                    <span class="c"># ohne Vorgeschichte</span><br>
+                    claude --bg <span class="s">"…derselbe Auftrag…"</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Der letzte Satz ist der wichtigste: <strong>berichten statt aufräumen</strong>.<br>Ein Agent, der unbeaufsichtigt löscht, ist genau der Fall, für den Modul 9 den <strong>Blast Radius</strong> einführt.</div>
+                <div class="stamp">checked am 2026-07-27 gegen CLI 2.1.220 (<code>/background</code> mit Alias <code>/bg</code>, <code>argumentHint [prompt]</code>)</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-hdd icon-large"></i> Praxisbeispiel: ein Überwachungslauf</h2>
+                <div class="lead"><p>Dasselbe Ziel, vier Wege &mdash; und drei davon kosten bei <strong>jedem</strong> Durchlauf Tokens.</p></div>
+                <div class="duo">
+<div class="small">
+<table class="compact" style="font-size:0.72em;">
+<thead><tr><th>Weg</th><th>läuft in</th><th>Tokens je Runde</th></tr></thead>
+<tbody>
+<tr><td><code>/loop</code></td><td>eurer Sitzung</td><td>ja — <strong>und der Kontext wächst mit</strong></td></tr>
+<tr><td><code>/bg</code></td><td>eigener Sitzung</td><td>ja, in deren Kontext</td></tr>
+<tr><td><code>claude --bg</code> je Lauf</td><td>neuer Sitzung</td><td>ja, aber ohne Altlast</td></tr>
+<tr><td><strong>Monitor</strong></td><td>eurer Sitzung</td><td><strong>nur wenn etwas gemeldet wird</strong> — sonst gar nichts</td></tr>
+<tr><td><code>cron</code> + Shell-Skript</td><td>gar keinem Modell</td><td><strong>keine</strong></td></tr>
+</tbody>
+</table>
+<p style="font-size:0.62em;margin-top:6px;"><i class="las la-angle-right"></i>
+                        Gefahren wird hier <strong>einer</strong>: <code>/loop</code> — weil man ihm beim
+                        Wachsen zusehen kann.</p>
+</div>
+                    <div class="codeblock" style="font-size:0.42em;">
+                    <span class="c"># alle 10 Minuten, in dieser Sitzung</span><br>
+                    <span class="k">/loop</span> 10m Prüfe mit df, ob unter 10 GB frei sind.<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;Wenn ja: nenne die drei größten Verzeichnisse<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;unterhalb von /var und melde eine Warnung.<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;Sonst antworte nur mit „ok".<br>
+                    <br>
+                    <span class="c"># mitlesen, wie der Kontext volläuft</span><br>
+                    <span class="k">/context</span>   <span class="c"># Füllstand als Raster</span><br>
+                    <span class="k">/usage</span>    <span class="c"># Kosten der Sitzung</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Wer nur eine <strong>Zahl vergleicht</strong>, braucht kein Modell &mdash; das kann <code>cron</code> für null Tokens.<br>Ein Modell lohnt sich erst, wenn jemand die Zahl <strong>deuten</strong> und entscheiden soll.</div>
+                <div class="stamp">checked am 2026-07-27 gegen CLI 2.1.220 (<code>/loop</code>, <code>/context</code>, <code>/usage</code>)</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-satellite-dish icon-large"></i> Praxisbeispiel: beobachten statt nachfragen</h2>
+                <div class="lead"><p>Ein <code>/loop</code> <strong>fragt im Takt nach</strong> und zahlt jedes Mal.<br>Ein <strong>Monitor</strong> wird <strong>gerufen</strong> &mdash; und kostet nur dann.</p></div>
+                <div class="duo">
+<div class="small">
+<ol class="punkte">
+<li><strong>Was</strong> beobachtet wird — Datei, Kommando oder Endpunkt.</li>
+<li><strong>Wann</strong> er stören soll. Der Filter ist der eigentliche Entwurf: <strong>jede gemeldete Zeile wird zu einer Nachricht</strong> in eurem Kontext.</li>
+<li><strong>Wie lange</strong> — „für die ganze Sitzung" hält ihn dauerhaft; sonst endet er mit dem Skript, spätestens an der Zeitgrenze.</li>
+</ol>
+<p style="font-size:0.62em;margin-top:4px;"><i class="las la-angle-right"></i>
+                        Nachsehen mit <code>/tasks</code>, beenden mit <em>„stopp den Monitor"</em>.</p>
+</div>
+<div class="prompt" style="font-size:0.44em;">
+<span class="prompt-label"><i class="las la-satellite-dish"></i> Gesagt, nicht getippt</span>Starte einen Monitor auf .claude/scripts/disk-watch.sh und
+sag mir sofort Bescheid, wenn eine Zeile kommt.
+Melde freien Platz unter 10 GB und jeden Fehler des Skripts.
+Halte ihn für die ganze Session.</div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Solange nichts gemeldet wird, kostet ein Monitor <strong>nichts</strong> &mdash; der Filter ist damit die <strong>Kostenbremse</strong>.<br>Aber Vorsicht: <strong>Stille ist kein Erfolg.</strong> Ein Filter nur auf den guten Fall schweigt auch beim Absturz.</div>
+                <div class="stamp">checked am 2026-07-27 gegen das Monitor-Werkzeug der CLI 2.1.220</div>
+            </section>
+
+            <section class="section-slide" id="s-modell">
+                <h2><i class="las la-microchip"></i> Modell, Kontext &amp; Kosten</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-microchip icon-large"></i> Das Modell wechseln</h2>
+                <div class="lead"><p>Pro Aufgabe das passende Modell &mdash; <strong>schnell &amp; günstig</strong> oder <strong>gründlich &amp; teurer</strong>.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>In der Session:</strong> <code>/model</code> öffnet den Picker. Beim Start: <code>claude --model &lt;name&gt;</code>.</li>
+                            <li><strong>Die Familien:</strong> <strong>Opus</strong> (gründlich), <strong>Sonnet</strong> (Balance), <strong>Haiku</strong> (schnell/günstig), <strong>Fable</strong>.</li>
+                            <li><strong>Faustregel:</strong> mechanische Kleinaufgabe &mdash; schnelles Modell; schwierige Analyse/Architektur &mdash; gründliches.</li>
+                            <li><strong>Zweite Stellschraube:</strong> <code>/effort</code> setzt, wie gründlich das Modell nachdenkt (<code>low</code> bis <code>max</code>) &mdash; unabhängig vom Modell.</li>
+                            <li><strong>Aktuelle Generationen &amp; Spezifikationen:</strong> Modul 1.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.48em;">
+                    <span class="c"># in der Session</span><br>
+                    <span class="k">/model</span> <span class="c"># Picker öffnen und wählen</span><br>
+                    <br>
+                    <span class="c"># beim Start</span><br>
+                    claude <span class="k">--model</span> <span class="s">sonnet</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Modellwahl ist eine <strong>Kosten-/Qualitäts-Abwägung</strong> &mdash; nicht immer das größte Modell.<br>Die Familien &amp; Zahlen im Detail: <strong>Modul 1</strong>.</div>
+                <div class="stamp">checked am 2026-07-25 gegen claude --help + platform.claude.com</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-tachometer-alt icon-large"></i> Kontext &amp; Token im Blick</h2>
+                <div class="lead"><p>Das Kontextfenster ist ein <strong>Budget</strong> &mdash; Auslastung und Kosten immer im Blick behalten.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><code>/context</code> &mdash; zeigt als farbiges Raster, <em>was</em> das Fenster gerade füllt. Welche Blöcke das im Einzelnen sind: Modul 3.</li>
+                            <li><code>/status</code> &mdash; Session-Status (Modell, Verzeichnis, Kontext) auf einen Blick.</li>
+                            <li><code>/usage</code> (alias <code>/cost</code>) &mdash; Verbrauch und Kosten der Session.</li>
+                            <li>Die <strong>Context-%</strong> in der Statusleiste &mdash; dauerhaft sichtbar (siehe Statusleisten-Folie).</li>
+                            <li>Läuft es voll: <code>/compact</code> (kürzen) oder <code>/clear</code> (neu) &mdash; gegen „Context Rot".</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.48em;">
+                    <span class="k">/context</span> <span class="c"># was füllt das Fenster?</span><br>
+                    <span class="k">/status</span>  <span class="c"># Modell, Verzeichnis</span><br>
+                    <span class="k">/usage</span>   <span class="c"># Kosten &amp; Verbrauch</span><br>
+                    <br>
+                    <span class="c"># Statusleiste, dauerhaft:</span><br>
+                    opus-4.8 · main · <span class="hl">24% context</span><br>
+                    <span class="c"># voll? -&gt; /compact oder /clear</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Ein volles Fenster ist ein <strong>Qualitätsproblem</strong>, nicht nur ein Kostenproblem (Modul 3) &mdash; deshalb früh <code>/compact</code>.</div>
+                <div class="stamp">checked am 2026-07-25 gegen code.claude.com/docs/commands</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-recycle icon-large"></i> Warum die Session trotzdem bezahlbar bleibt</h2>
+                <div class="lead"><p>Claude Code schickt bei <strong>jedem</strong> Turn die ganze Historie erneut &mdash; verarbeitet und verrechnet wird trotzdem nur, was sich seither geändert hat: <strong>Prompt-Caching</strong>.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li>Das Modell hat kein Gedächtnis zwischen Anfragen. Jede Anfrage enthält System-Prompt, Projektkontext und den ganzen Verlauf.</li>
+                            <li>Der unveränderte <strong>Anfang</strong> dieser Anfrage wird aus dem Cache gelesen &mdash; deutlich schneller und rund <strong>90 % günstiger</strong> als frischer Input.</li>
+                            <li>Deshalb ist ein Modellwechsel mitten in der Arbeit teuer: der ganze Verlauf wird einmal neu verarbeitet. <strong>Verloren geht dabei nichts</strong> &mdash; der Kontext bleibt vollständig, er wird nur nicht mehr aus dem Cache gelesen.</li>
+                            <li><strong>Faustregel:</strong> Modell am Anfang wählen, <code>/compact</code> an der Aufgabengrenze &mdash; nicht mittendrin.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c"># jede Anfrage, von oben nach unten</span><br>
+                    <span class="k">System-Prompt + Tools</span>  <span class="c">selten neu</span><br>
+                    <span class="k">CLAUDE.md + Regeln</span>    <span class="c">je Session</span><br>
+                    <span class="k">Verlauf bisher</span>        <span class="c">wächst</span><br>
+                    <span class="c">--------------------------------</span><br>
+                    <span class="hl">neuer Prompt</span>          <span class="c">nur das ist neu</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Warum das technisch funktioniert: <strong>Grundbegriffe</strong> (Prefill &amp; KV-Cache).<br>Was den Cache im Alltag zerreißt und wie lange er hält: <strong>Modul 3</strong>.</div>
+                <div class="stamp">checked am 2026-07-25 gegen code.claude.com/docs/prompt-caching</div>
+            </section>
+
+            <section class="section-slide" id="s-sicherheit">
+                <h2><i class="las la-shield-alt"></i> Sicherheit</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-shield icon-large"></i> Permission-Modi &amp; Plan Mode</h2>
+                <div class="lead"><p>Bevor Claude Code etwas Riskantes tut, fragt es &mdash; wie streng, steuert der <strong>Permission-Modus</strong>.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Modi</strong> (<code>--permission-mode</code>): <code>manual</code>, <code>acceptEdits</code>, <code>auto</code>, <code>plan</code>, <code>bypassPermissions</code>, <code>dontAsk</code>.</li>
+                            <li><strong>Plan Mode</strong> (<code>/plan</code>): erst <em>denken und planen</em>, kein Code &mdash; Freigabe, dann Umsetzung.</li>
+                            <li><strong>Regeln</strong> mit <code>/permissions</code> setzen, statt jede Aktion einzeln zu bestätigen.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg vert compact" style="gap:3px;margin:0 auto;">
+<span class="dg-cap">Plan Mode</span>
+<div class="dg-proc" style="min-width:168px;padding:7px 12px;font-size:0.4em;"><i class="las la-search"></i>lesen, denken, planen<span class="sub">keine Datei wird geschrieben</span></div>
+<i class="las la-arrow-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-data" style="font-size:0.38em;padding:5px 12px;"><span>der Plan, zum Lesen</span></div>
+<i class="las la-arrow-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-gate human" style="max-width:170px;"><i class="las la-user"></i>eure Freigabe</div>
+<i class="las la-arrow-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-proc" style="min-width:168px;padding:7px 12px;font-size:0.4em;"><i class="las la-pen"></i>Umsetzung<span class="sub">jetzt erst wird geschrieben</span></div>
+</div>
+<div class="dg-legend-in"><span>orange: die Stelle, an der ihr entscheidet</span></div>
+</div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> <code>bypassPermissions</code> / <code>--dangerously-skip-permissions</code> nur in isolierten Sandboxes &mdash; nie auf einem Rechner mit euren Credentials (Block 3, Modul 9).</div>
+                <div class="stamp">checked am 2026-07-25 gegen claude --help</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-lock icon-large"></i> Permissions in der Config</h2>
+                <div class="lead"><p>Die Modi sind das <em>Wie</em>; die konkreten Regeln stehen als <code>allow</code>/<code>deny</code> in der <code>settings.json</code> &mdash; pro Werkzeug, mit Mustern.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Regelform</strong> <code>Tool(Muster)</code> &mdash; z. B. <code>Read(**)</code>, <code>Bash(git *)</code>, <code>Bash(*DROP DATABASE*)</code>.</li>
+                            <li><strong>Sicher arbeiten:</strong> Lesen, Schreiben, Bauen/Testen erlauben &mdash; das ist reversibel.</li>
+                            <li><strong>Verbieten, was nicht rückholbar ist:</strong> Datei-Löschen, Force-Push, DB-Drop, Massen-Löschen, Exfiltration (curl zu Fremd-Diensten).</li>
+                            <li><strong><code>deny</code> sticht <code>allow</code></strong> &mdash; die Denylist schützt selbst im freien Modus.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="k">"permissions"</span>: {<br>
+                    &nbsp;&nbsp;<span class="k">"allow"</span>: [ <span class="s">"Read(**)"</span>, <span class="s">"Write(**)"</span>, <span class="s">"Bash(git *)"</span>, <span class="s">"Bash(mvn test*)"</span> ],<br>
+                    &nbsp;&nbsp;<span class="k">"deny"</span>: [<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="hl">"Bash(rm -rf /)"</span>, <span class="c"># Datei-Löschen</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="hl">"Bash(git push --force *)"</span>, <span class="c"># Historie</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="hl">"Bash(*DROP DATABASE*)"</span>, <span class="c"># DB</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="hl">"Bash(aws rds delete-db-instance*)"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="hl">"Bash(*pastebin*)"</span> <span class="c"># Exfiltration</span><br>
+                    &nbsp;&nbsp;]<br>
+                    }
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Regeln setzt ihr per <code>/permissions</code> oder direkt in der Datei.<br>Die vollen Permission-Regeln: <strong>Modul 8</strong>, der Blast Radius: <strong>Modul 9</strong>.</div>
+                <div class="stamp">checked am 2026-07-25 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-lock icon-large"></i> Permission-Hook: Regeln in Code</h2>
+                <div class="lead"><p>Wo ein Muster nicht reicht, entscheidet ein <strong>PreToolUse-Hook</strong> in Code &mdash; vor dem Tool-Call, mit Blick auf den ganzen Kontext.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Liste vs. Hook:</strong> <code>allow</code>/<code>deny</code> matcht Muster; ein <strong>PreToolUse-Hook</strong> sieht den vollen Tool-Input und entscheidet mit Logik.</li>
+                            <li><strong>Für Kontextabhängiges:</strong> „<code>docker compose down -v</code> nur gegen Prod blocken", „Edits außerhalb des Scopes verbieten".</li>
+                            <li><strong><code>exit 2</code> blockt</strong> den Call; die stderr-Meldung wird dem Modell als Begründung gezeigt.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c">// settings.json</span><br>
+                    <span class="k">"PreToolUse"</span>: [{ <span class="k">"matcher"</span>: <span class="s">"Bash"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"hooks"</span>: [{ <span class="k">"type"</span>: <span class="s">"command"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"command"</span>: <span class="s">"…/block-prod-compose-down.py"</span> }] }]<br>
+                    <br>
+                    <span class="c"># Hook: exit 2 blockt den Call,</span><br>
+                    <span class="c"># stderr = Begründung fürs Modell</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> <strong>Fail-closed denken:</strong> ein durchlassender (fail-open) Permission-Hook ist eine Lücke &mdash; harte Grenzen zusätzlich in die <code>deny</code>-Liste.<br>Voller Bau &amp; Beispiele: <strong>Modul 8</strong>.</div>
+                <div class="stamp">checked am 2026-07-25 gegen cgsit-finance + code.claude.com</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-key icon-large"></i> Sicherheit: Credentials bleiben beim User</h2>
+                <div class="lead"><p>Claude Code läuft <strong>als ihr</strong> auf eurer Maschine &mdash; mit euren Rechten und Zugängen.<br>Genau deshalb gilt eine klare Trennung.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Credentials liegen im User-Home:</strong> SSH-Keys (<code>~/.ssh</code>), Cloud-Tokens (<code>~/.aws</code>), Umgebungsvariablen &mdash; <strong>nie im Repo, nie eingecheckt</strong>.</li>
+                            <li><strong>Der Agent kann darauf zugreifen wie ihr</strong> &mdash; darum die Denylist gegen gefährliche/exfiltrierende Befehle (Modul 8).</li>
+                            <li><strong>Secrets gehören nicht in Prompts</strong> &mdash; alles im Kontext fährt bei jedem Schritt mit.</li>
+                        </ol>
+                    </div>
+<div class="small">
+<div class="merksatz nogo sm">
+<i class="las la-ban"></i>
+                            Keine Passwörter, Keys oder Tokens in Prompts, committete Dateien oder <code>CLAUDE.md</code>.
+                            Zugänge über Umgebungsvariablen / Secret-Store.
+                        </div>
+</div>
+                </div>
+                <div class="stamp">checked am 2026-07-25 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-medical-alt icon-large"></i> Nachsehen statt glauben: die Sitzungsmitschrift</h2>
+                <div class="lead"><p>Jede Session wird <strong>ohne Zutun</strong> lokal mitgeschrieben &mdash; als Textdatei mit einer JSON-Zeile je Ereignis.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Ein Ordner je Projekt, eine Datei je Session</strong> &mdash; benannt nach der Session-Kennung.</li>
+                            <li><strong>Je Zeile ein Ereignis:</strong> Frage, Antwort, Werkzeug-Aufruf, Werkzeug-Ergebnis.</li>
+                            <li><strong>Je Antwort die Abrechnung:</strong> Modell, verbrauchte Tokens, Cache-Anteil, Zeitstempel.</li>
+                            <li><strong>Dieselbe Datei</strong> liest <code>--resume</code> wieder ein &mdash; sie <em>ist</em> die Session.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c"># eine Datei je Session, JSON-Zeilen</span><br>
+                    ls ~/.claude/projects/&lt;projekt&gt;/<br>
+                    &nbsp;&nbsp;6f8a3936-05ed-41f3-9e2b-f49308f29a91.jsonl<br>
+                    <br>
+                    <span class="c"># was hat diese Session gekostet?</span><br>
+                    jq -r <span class="s">'select(.type=="assistant")</span><br>
+                    &nbsp;&nbsp;<span class="s">| .message.usage.output_tokens'</span> &lt;datei&gt;
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Das ist die Mitschrift <strong>des Clients</strong>, nicht der Netzwerkverkehr: System-Prompt und Werkzeug-Definitionen stehen dort <strong>nicht</strong> drin.<br>Wer die wörtliche Anfrage sehen will, braucht einen Proxy.</div>
+                <div class="stamp">checked am 2026-07-27 gegen CLI 2.1.220</div>
+            </section>
+
+            <section class="section-slide" id="s-dateien">
+                <h2><i class="las la-folder-tree"></i> Projekt &amp; Dateien</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-code-branch icon-large"></i> Was in die .gitignore gehört</h2>
+                <div class="lead"><p>Was <strong>persönlich, lokal oder geheim</strong> ist, gehört in <code>.gitignore</code> &mdash; nicht ins Repo.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Persönliche Claude-Config:</strong> <code>.claude/settings.local.json</code> (die <em>Team</em>-<code>settings.json</code> wird dagegen eingecheckt).</li>
+                            <li><strong>Secrets &amp; Credentials:</strong> <code>.env</code>, <code>*.pem</code>, Token-Dateien.</li>
+                            <li><strong>Lokale/Build-Artefakte:</strong> <code>target/</code>, <code>node_modules/</code>, Logs.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.48em;">
+                    <span class="c"># .gitignore</span><br>
+                    .claude/settings.local.json<br>
+                    .env<br>
+                    *.pem<br>
+                    target/<br>
+                    node_modules/
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Faustregel: <strong>Prozess einchecken, Zustand/Geheimnis nicht.</strong> Team-Config ja, persönliche Config und Secrets nein.<br>Vertiefung: Modul 7/10.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-folder-tree icon-large"></i> Die Claude-Dateistruktur im Projekt</h2>
+                <div class="lead"><p>Zwei Orte, an denen Claude Code im Projekt nachschaut &mdash; hier gelistet, vertieft in Modul 2 und 7.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><code>CLAUDE.md</code> &mdash; Dauerwissen, fährt bei <strong>jedem</strong> Aufruf mit (Modul 7).</li>
+                            <li><code>.mcp.json</code> &mdash; MCP-Server des Projekts (Modul 8b).</li>
+                            <li><code>.claude/</code> &mdash; die Konfiguration: Team- und persönliche Settings + die Primitive.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.48em;">
+                    projekt/<br>
+                    &nbsp;&nbsp;<span class="k">CLAUDE.md</span> <span class="c"># Dauerwissen</span><br>
+                    &nbsp;&nbsp;<span class="k">.mcp.json</span> <span class="c"># MCP-Server</span><br>
+                    &nbsp;&nbsp;<span class="k">.claude/</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;settings.json <span class="c"># Team (eingecheckt)</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;settings.local.json <span class="c"># persönlich</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;rules/  skills/  commands/  agents/
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-25 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-folder-open icon-large"></i> Die <code>.claude</code>-Unterordner sind Konvention</h2>
+                <div class="lead"><p>Die Unterordner sind <strong>Konvention, kein Zwang</strong>: Claude Code lädt, was da ist &mdash; nicht alles muss existieren.</p></div>
+                <div class="cards">
+                    <div class="card"><h4>rules/</h4><p>Wissen, das per Datei-Muster nur bei Bedarf lädt</p></div>
+                    <div class="card"><h4>skills/</h4><p>abrufbare Verfahren (je <code>SKILL.md</code>)</p></div>
+                    <div class="card"><h4>commands/</h4><p>mit Skills verschmolzen &mdash; erzeugen <code>/name</code></p></div>
+                    <div class="card"><h4>agents/</h4><p>Subagenten-Definitionen</p></div>
+                    <div class="card"><h4>hooks / scripts</h4><p>deterministische Automatik, referenziert aus <code>settings.json</code></p></div>
+                    <div class="card"><h4>settings(.local).json</h4><p>Team- bzw. persönliche Konfiguration</p></div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Was jeder Ordner <em>tut</em>, ist Modul 2 (Baukasten) und Modul 8.<br>Hier zählt: die Struktur ist offen &mdash; ihr legt an, was ihr braucht.</div>
+                <div class="stamp">checked am 2026-07-25 gegen cgsit-finance + docs</div>
+            </section>
+
+            <section id="glossar">
+                <h2><i class="las la-book icon-large"></i> Glossar <i class="las la-book"></i> <span class="gl-badge"><i class="las la-book"></i> Glossar</span></h2>
+                <div class="glossar">
+                    <div class="gl-item" data-term="Claude Code" data-quelle="&lt;i class=&quot;las la-terminal&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.1">
+                        <span class="gl-term">Claude Code</span>
+                        <span class="gl-def">Agentischer Coding-Assistent im Terminal, der ein Projekt liest, Dateien schreibt, Befehle ausführt und Werkzeuge/Subagenten aufruft.</span>
+                    </div>
+                    <div class="gl-item" data-term="Slash-Command" data-quelle="&lt;i class=&quot;las la-terminal&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.1">
+                        <span class="gl-term">Slash-Command</span>
+                        <span class="gl-def">In der Session mit <code>/</code> eingegebener Meta-Befehl, der die Session steuert (z. B. <code>/clear</code>, <code>/compact</code>, <code>/model</code>).</span>
+                    </div>
+                    <div class="gl-item" data-term="Permission-Modus" data-quelle="&lt;i class=&quot;las la-terminal&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.1">
+                        <span class="gl-term">Permission-Modus</span>
+                        <span class="gl-def">Legt fest, wie streng Claude Code vor Aktionen nachfragt (u. a. <code>manual</code>, <code>acceptEdits</code>, <code>plan</code>, <code>bypassPermissions</code>).</span>
+                    </div>
+                    <div class="gl-item" data-term="Plan Mode" data-quelle="&lt;i class=&quot;las la-terminal&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.1">
+                        <span class="gl-term">Plan Mode</span>
+                        <span class="gl-def">Modus, in dem Claude Code erst plant statt Code zu schreiben (<code>/plan</code>); erst nach Freigabe folgt die Umsetzung.</span>
+                    </div>
+                    <div class="gl-item" data-term="Statusleiste (Status Line)" data-quelle="&lt;i class=&quot;las la-terminal&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.1">
+                        <span class="gl-term">Statusleiste (Status Line)</span>
+                        <span class="gl-def">Konfigurierbare Zeile unten (<code>statusLine</code> in den Settings), die per Skript Modell, Verzeichnis, Git-Branch, Context-Auslastung u. a. zeigt.</span>
+                    </div>
+                    <div class="gl-item" data-term="Prompt-Caching" data-quelle="&lt;i class=&quot;las la-terminal&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.1">
+                        <span class="gl-term">Prompt-Caching</span>
+                        <span class="gl-def">Wiederverwendung des bereits verarbeiteten <strong>Anfangs</strong> einer Anfrage: der unveränderte Teil wird aus dem Cache gelesen statt neu berechnet &mdash; schneller und rund 90 % günstiger als frischer Input.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Kapitel 0.1 · Claude Code &mdash; die Tour &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

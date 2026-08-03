@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGS IT — Claude Code Training</title>
+    <link rel="icon" href="slides/assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="slides/assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="slides/assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <style>
+        :root { --cgs-dark:#1a1a2e; --cgs-accent:#0f3460; --cgs-highlight:#e94560;
+                /* CGS-Markenfarben (siehe STYLEGUIDE.md) */
+                --cgs-blue:#5489BF; --cgs-blue-dark:#3F678F; --cgs-grey:#666666; }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0; color: #2c3e50; background: #f5f5f5;
+        }
+        header {
+            background: linear-gradient(135deg, var(--cgs-blue-dark) 0%, var(--cgs-blue) 100%);
+            color: #fff; padding: 48px 32px 40px; text-align: center;
+        }
+        header h1 { margin: 0 0 8px; font-size: 2em; letter-spacing: -0.02em; }
+        header p { margin: 0; opacity: 0.85; }
+        header .kurs-meta { margin-top: 14px; font-size: 0.82em; opacity: 0.7; }
+        main { max-width: 880px; margin: -24px auto 48px; padding: 0 24px; }
+        .section-label {
+            font-size: 0.78em; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.08em; color: #999; margin: 30px 6px 8px;
+            display: flex; align-items: baseline; gap: 10px;
+        }
+        .section-label .tag {
+            font-size: 0.9em; color: var(--cgs-highlight); letter-spacing: 0.04em;
+        }
+        .deck-card {
+            display: flex; align-items: center; gap: 18px;
+            background: #fff; border-radius: 12px; padding: 16px 22px; margin: 10px 0;
+            box-shadow: 0 4px 16px rgba(15,52,96,0.10);
+            border-left: 5px solid var(--cgs-blue);
+            text-decoration: none; color: inherit; transition: transform .12s, box-shadow .12s;
+        }
+        .deck-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(15,52,96,0.16); }
+        .deck-card i.lead { font-size: 2em; color: var(--cgs-blue); width: 1.3em; text-align: center; }
+        .deck-card .t { font-weight: 700; font-size: 1.02em; }
+        .deck-card .s { font-size: 0.84em; color: #777; margin-top: 3px; }
+        .deck-card .knum { color: var(--cgs-blue); font-weight: 700; margin-right: 7px; }
+        .deck-card .badge {
+            margin-left: auto; font-size: 0.7em; color: #fff; background: #27ae60;
+            padding: 4px 12px; border-radius: 12px; white-space: nowrap;
+        }
+        .deck-card .badge.entwurf { background: #e67e22; }
+        .deck-card.uebersicht { border-left-color: var(--cgs-highlight); }
+        .deck-card.uebersicht i.lead { color: var(--cgs-highlight); }
+        .num {
+            display:inline-flex; align-items:center; justify-content:center;
+            width:1.9em; height:1.9em; border-radius:50%;
+            background:var(--cgs-blue); color:#fff; font-weight:700; font-size:0.95em;
+            flex-shrink: 0;
+        }
+        .hinweis {
+            background:#fff8ef; border:1px solid #f0d9bd; border-radius:10px;
+            padding:14px 20px; margin:26px 0 0; font-size:0.86em; color:#7d5a2b;
+        }
+        .hinweis i { color:#e67e22; margin-right:8px; }
+        footer { text-align: center; font-size: 0.8em; color: #888; padding: 24px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="las la-terminal"></i> Claude Code Training</h1>
+        <p>Agentic Coding in der Praxis &mdash; CGS IT Solutions GmbH</p>
+        <div class="kurs-meta">3 Tage &middot; 10 Module &middot; v0.11.5</div>
+    </header>
+    <main>
+
+        <div class="section-label">Einstieg</div>
+        <a class="deck-card uebersicht" href="slides/00-kurs-uebersicht/">
+            <i class="las la-map lead"></i>
+            <div>
+                <div class="t">Kurs&uuml;bersicht</div>
+                <div class="s">Ablauf, Spielregeln, Beispielprojekte &mdash; und hinten das vollst&auml;ndige Programm: zehn Module mit Lernziel und allen Unterpunkten</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+
+        <div class="section-label">Kapitel 0 <span class="tag">Grundlagen</span></div>
+        <a class="deck-card uebersicht" href="slides/00d-claude-code-tour/">
+            <i class="las la-terminal lead"></i>
+            <div>
+                <div class="t"><span class="knum">0.1</span>Claude Code &mdash; die Tour</div>
+                <div class="s">Hier beginnt Tag 1: was das Werkzeug kann, die Konsole, Slash-Commands, CLI &amp; Flags, Permission-Modi, Sicherheit, Dateistruktur</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card uebersicht" href="slides/00a-grundbegriffe/">
+            <i class="las la-seedling lead"></i>
+            <div>
+                <div class="t"><span class="knum">0.2</span>LLM-Grundlagen &amp; Grundkonzepte</div>
+                <div class="s">Vorkapitel nach der Tour: LLM, Token, Kontextfenster, Transformer, Training &mdash; die gemeinsamen W&ouml;rter</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card uebersicht" href="slides/00c-reasoning/">
+            <i class="las la-lightbulb lead"></i>
+            <div>
+                <div class="t"><span class="knum">0.3</span>Exkurs: Thinking Models &amp; Reasoning</div>
+                <div class="s">Optional, nach Modul 1 oder als Selbststudium &mdash; nicht im Pflichtablauf. Vertiefung: Test-Time Compute, Chain-of-Thought, Selbstkorrektur &mdash; was &bdquo;Denken&ldquo; technisch ist</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+
+        <div class="section-label">Tag 1 <span class="tag">Verstehen</span></div>
+        <a class="deck-card" href="slides/modul-01-grundlagen/">
+            <span class="num lead">1</span>
+            <div>
+                <div class="t">Grundlagen von LLMs &amp; AI Agents</div>
+                <div class="s">Tokens, Reasoning, Stateless, Nicht-Determinismus, Agent-Schleife, Modellwahl, Cut-off</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card" href="slides/modul-01b-quarkus/">
+            <span class="num lead">1b</span>
+            <div>
+                <div class="t">Vom Ger&uuml;st zum Dienst</div>
+                <div class="s">Zwischenst&uuml;ck vor Modul 2: das eigene Projekt wird ein Quarkus-Dienst &mdash; und die Grundlage in CLAUDE.md muss nachziehen</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card" href="slides/modul-02-baukasten/">
+            <span class="num lead">2</span>
+            <div>
+                <div class="t">Der Claude-Code-Baukasten</div>
+                <div class="s">CLAUDE.md, Rules, Skills, Commands, Subagents, Hooks, Output Styles, MCP, Plugins</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card" href="slides/modul-03-prompting-context/">
+            <span class="num lead">3</span>
+            <div>
+                <div class="t">Prompting &amp; Context Engineering</div>
+                <div class="s">Prompt-Strukturierung, Context Rot, Hallucinations, Overshooting Prompts, QRSPI</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+
+        <div class="section-label">Tag 2 <span class="tag">Arbeiten</span></div>
+        <a class="deck-card" href="slides/modul-04-praktische-arbeit/">
+            <span class="num lead">4</span>
+            <div>
+                <div class="t">Praktische Arbeit mit Claude Code</div>
+                <div class="s">Iterative Workflows, Review-Loops, Approvals, Session-Lebenszyklus, Verifiable Outputs</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card" href="slides/modul-05-phasen-workflow/">
+            <span class="num lead">5</span>
+            <div>
+                <div class="t">Agentic Software Development &mdash; der Phasen-Workflow</div>
+                <div class="s">Analyse &rarr; Review &rarr; Planung &rarr; Umsetzung &rarr; Test &rarr; Deploy, Gates &amp; Artefakte, Vertical Slicing</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card" href="slides/modul-06-frameworks/">
+            <span class="num lead">6</span>
+            <div>
+                <div class="t">Workflow-Frameworks im Vergleich</div>
+                <div class="s">QRSPI, BMAD, OpenSpec, Spec Kit, Vergleichsmatrix, der eigene Workflow, Zeremonie-Falle</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+
+        <div class="section-label">Tag 3 <span class="tag">Skalieren</span></div>
+        <a class="deck-card" href="slides/modul-07-codebase/">
+            <span class="num lead">7</span>
+            <div>
+                <div class="t">Codebase &amp; Projektorganisation</div>
+                <div class="s">Agent-ready Codebases, CLAUDE.md &amp; Pitfalls, RFCs, Markdown-Handoffs, Verifiable Codebase</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card" href="slides/modul-08-skills-tools/">
+            <span class="num lead">8</span>
+            <div>
+                <div class="t">Skills, Tools &amp; Infrastruktur</div>
+                <div class="s">Skills pro Phase, Rules &amp; Hooks, autonomes Git-Handling, MCP vs. CLI, Vendor Lock-in</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card" href="slides/modul-08b-mcp/">
+            <span class="num lead">8b</span>
+            <div>
+                <div class="t">MCP im Detail <span class="s">(Vertiefung zu Modul 8)</span></div>
+                <div class="s">Konzepte &amp; Vokabular, Server verwenden, eigenen MCP-Server bauen (Quarkus), Abgrenzung zur CLI</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card" href="slides/modul-09-testing-security/">
+            <span class="num lead">9</span>
+            <div>
+                <div class="t">Testing &amp; AI Security im Workflow</div>
+                <div class="s">Closing the Loop, Abuse Cases, Red-Team Prompts, Multi-Agent Reviews, Blast Radius</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card" href="slides/modul-10-team-workflows/">
+            <span class="num lead">10</span>
+            <div>
+                <div class="t">Team-Workflows &amp; Konsolidierung</div>
+                <div class="s">Konfiguration im Repo, Plugins, Konsolidierung, Slop Creep, Cognitive Debt, Respectful PRs</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+
+        <div class="section-label">Erweiterungen <span class="tag">Vertiefung</span></div>
+        <a class="deck-card" href="slides/ext-01-skills/">
+            <span class="num lead">E1</span>
+            <div>
+                <div class="t">Skills im Detail <span class="s">(Vertiefung zu Modul 8)</span></div>
+                <div class="s">Die vier Frontmatter-Achsen, Lebenszyklus im Kontext, Muster und Anti-Patterns, ausf&uuml;hrbarer Code</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card" href="slides/ext-02-subagenten/">
+            <span class="num lead">E2</span>
+            <div>
+                <div class="t">Subagenten konfigurieren <span class="s">(Vertiefung zu Modul 8)</span></div>
+                <div class="s">Startkontext, Skills vorladen, Ged&auml;chtnis, Hooks im Frontmatter, drei Z&auml;hler</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card" href="slides/ext-03-permissions/">
+            <span class="num lead">E3</span>
+            <div>
+                <div class="t">Permissions im Detail <span class="s">(Vertiefung zu Modul 9)</span></div>
+                <div class="s">Regel-Syntax und Matching, Pfad-Anker, Auto-Mode, wo Regeln enden und Hooks anfangen</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card" href="slides/ext-04-konfiguration/">
+            <span class="num lead">E4</span>
+            <div>
+                <div class="t">Konfiguration im Detail <span class="s">(Vertiefung zu Modul 2)</span></div>
+                <div class="s">Vier Ebenen und ihre Reihenfolge, wann eine &Auml;nderung wirkt, der Bestand nach Zweck</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card" href="slides/ext-05-plugins/">
+            <span class="num lead">E5</span>
+            <div>
+                <div class="t">Plugin-Entwicklung <span class="s">(Vertiefung zu Modul 10)</span></div>
+                <div class="s">Anatomie und Manifest, Marketplace, Namensr&auml;ume, Plugin oder Repo-Konfiguration</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+
+        <a class="deck-card" href="slides/ext-06-ki-absichern/">
+            <span class="num lead">E6</span>
+            <div>
+                <div class="t">KI-Entwicklung absichern <span class="s">(Vertiefung zu Modul 9)</span></div>
+                <div class="s">Schutz <em>vor</em> dem Agenten: externer Text als Prompt, Code der hinausgeht, Sandbox, fremdes Material</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+
+        <div class="section-label">Anhang <span class="tag">Nachschlagen</span></div>
+        <a class="deck-card" href="slides/99a-vorlagen/">
+            <i class="las la-copy lead"></i>
+            <div>
+                <div class="t">Vorlagen</div>
+                <div class="s">Kopierfertige Templates &mdash; Prompt-Templates (fünf Bausteine) &middot; wächst mit</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+
+        <div class="section-label">Quiz <span class="tag">Wissenssicherung</span></div>
+        <a class="deck-card uebersicht" href="quiz/index.html">
+            <i class="las la-question-circle lead"></i>
+            <div>
+                <div class="t">Quiz&uuml;bersicht</div>
+                <div class="s">Startseite aller interaktiven Quizze</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+        <a class="deck-card" href="quiz/basis.html">
+            <i class="las la-cubes lead"></i>
+            <div>
+                <div class="t">Basisquiz &mdash; die zehn Elemente</div>
+                <div class="s">CLAUDE.md &middot; Rules &middot; Skills &middot; Commands &middot; Hooks &middot;
+                    Subagenten &middot; MCP &middot; Plugins &middot; Permissions &middot; Output Styles
+                    &mdash; 25 Fragen mit Belegverweis</div>
+            </div>
+            <span class="badge">verf&uuml;gbar</span>
+        </a>
+
+        <div class="hinweis">
+            <i class="las la-info-circle"></i>
+            <strong>Hinweis f&uuml;r Teilnehmer:innen:</strong> Die Folien geben den roten Faden vor &mdash;
+            gearbeitet wird an den Beispielprojekten. Setup-Anleitung siehe
+            <code>TEILNEHMER-SETUP.md</code>. Konkrete Bedienungsdetails von Claude Code
+            &auml;ndern sich schnell; im Zweifel gilt die offizielle Dokumentation, nicht die Folie.
+        </div>
+
+    </main>
+    <footer>
+        <i class="las la-copyright"></i> 2026 CGS IT Solutions GmbH &mdash; Claude Code Training &middot; v0.11.5
+    </footer>
+</body>
+</html>

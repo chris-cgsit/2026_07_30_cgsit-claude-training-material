@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  CGS-Favicon — reduzierte Bildmarke.
+  Das volle Logo (cgs-logo.svg) ist bei 16 px unlesbar: zwei feine, ineinander
+  laufende Schwünge plus Wortmarke. Deshalb hier nur das Monogramm "C" auf
+  CGS-Blau. Die Öffnung ist um 18 Grad gekippt und greift damit den Schwung
+  des Logos auf; die Fläche nutzt denselben Verlauf wie die Vollflächen-Folien
+  (cgs-blue-dark #3F678F nach cgs-blue #5489BF).
+  viewBox 512x512 wie cgs-logo.svg.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>CGS IT Solutions GmbH</title>
+  <defs>
+    <linearGradient id="cgsFav" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3F678F"/>
+      <stop offset="1" stop-color="#5489BF"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#cgsFav)"/>
+  <g transform="rotate(-18 256 256)">
+    <path d="M337.3 152 A132 132 0 1 0 337.3 360"
+          fill="none" stroke="#ffffff" stroke-width="64" stroke-linecap="round"/>
+  </g>
+</svg>

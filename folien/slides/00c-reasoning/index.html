@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-lightbulb" style="color:rgba(255,255,255,0.6);"></i> Kapitel 0.3 — Thinking Models & Reasoning</title>
+    <!-- GENERIERT aus slides-src/00c-reasoning/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+    <style>
+/* Kontextfenster-Aufbau mit Denk-Block */
+        .ctxrow { display:flex; gap:8px; justify-content:center; align-items:stretch; max-width:88%; margin:10px auto 4px; }
+        .ctxseg { border-radius:8px; padding:10px 14px; font-size:0.5em; text-align:center; line-height:1.35; }
+        .ctxseg small { display:block; font-weight:400; opacity:0.75; margin-top:3px; }
+        .ctxseg.prompt { background:#eef3f8; border:1.5px solid #9db4d6; color:#2c3e50; flex:1; }
+        .ctxseg.think  { background:#f5f4ff; border:1.5px dashed #6c5ce7; color:#4b3f9e; flex:2.2; }
+        .ctxseg.answer { background:#eaf7ef; border:1.5px solid #27ae60; color:#1e7a44; flex:1; }
+        .ctxseg .seg-h { font-weight:700; }
+        .ctxseg.think .seg-h i { margin-right:5px; }
+        /* Denk-Protokoll (Beispiel) */
+        .thoughtlog { background:#eceff4; color:#2c3e50; border:1px solid #d3dae4; border-radius:8px; padding:12px 18px;
+                      font-family:Consolas,monospace; font-size:0.46em; line-height:1.65; text-align:left;
+                      max-width:86%; margin:8px auto; }
+        .thoughtlog .tl-h { color:#8a94a4; }
+        .thoughtlog .bad-idea { color:#c0392b; }
+        .thoughtlog .aha { color:#1e7a44; }
+    </style>
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-lightbulb" style="color:rgba(255,255,255,0.6);"></i> Kapitel 0.3 &middot; Thinking Models & Reasoning &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-lightbulb" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-lightbulb" style="color:rgba(255,255,255,0.6);"></i> Kapitel 0.3</h1>
+                <h2>Thinking Models &amp; Reasoning</h2>
+                <p>Mehr Rechenzeit statt größerer Modelle</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-mythos"><span class="num">1</span><span class="what"><strong>Zwei Mythen</strong> — was Reasoning <em>nicht</em> ist</span></a>
+                    <a class="step toc-link" href="#/s-scratchpad"><span class="num">2</span><span class="what"><strong>Der Notizblock</strong> — Chain-of-Thought im Kontextfenster</span></a>
+                    <a class="step toc-link" href="#/s-selbstkorrektur"><span class="num">3</span><span class="what"><strong>Selbstkorrektur</strong> — was im Denk-Block passiert und woher es kommt</span></a>
+                    <a class="step toc-link" href="#/s-bedingt"><span class="num">4</span><span class="what"><strong>Warum die Antwort besser wird</strong> — der Plan wird Kontext</span></a>
+                    <a class="step toc-link" href="#/s-einsatz"><span class="num">5</span><span class="what"><strong>Einsatz in der Praxis</strong> — wann es sich lohnt, was es kostet</span></a>
+                    <a class="step toc-link gate" href="#/s-uebung"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Mini-Übung</strong> — Reasoning an oder aus?, mit Auflösung</span></a>
+                    <a class="step toc-link gate" href="#/glossar"><span class="num"><i class="las la-book"></i></span><span class="what"><strong>Glossar</strong> — die Exkurs-Begriffe</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-ban icon-large"></i> Zwei Mythen zuerst</h2>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-dice"></i> „Das ist doch nur mehr Zufall"</h4>
+                        <p><strong>Nein.</strong> Sampling-Zufall (die Ziehung aus der Verteilung, Modul 1) steuert Variation &mdash; Zufall allein löst kein Logikproblem. Reasoning ist etwas anderes als „mehrmals würfeln".</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-microchip"></i> „Da rechnet eine neue Architektur"</h4>
+                        <p><strong>Nein.</strong> Es ist derselbe Transformer, dieselbe Decode-Phase, stur Token für Token. Es gibt keinen „Rückwärtsgang" im Netz und keine verborgene Logik-Engine.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Was wirklich passiert: <strong>Test-Time Compute</strong> &mdash; das Modell bekommt <strong>mehr Rechenzeit beim Antworten</strong> (statt mehr Parameter beim Training) und nutzt sie für einen sichtbar gewordenen Arbeitsschritt: <strong>erst denken, dann antworten</strong>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-sticky-note icon-large"></i> Der Notizblock im Kontextfenster</h2>
+<div class="left-80 small" style="margin-bottom:2px;font-size:0.88em;">
+<p>Ein Reasoning-Modell tippt nicht sofort die Antwort. Es generiert zuerst —
+                    ganz normal, Token für Token — Text in einen <strong>abgetrennten Denk-Block</strong>
+                    (Chain-of-Thought, „Gedankenkette"). Der Kontext baut sich dreiteilig auf:</p>
+</div>
+<div class="ctxrow">
+<div class="ctxseg prompt"><span class="seg-h">Prompt</span><small>deine Aufgabe<br/>+ System-Prompt</small></div>
+<div class="ctxseg think"><span class="seg-h"><i class="las la-brain"></i>Denk-Block</span><small>das Modell „redet mit sich selbst" — zerlegt, plant, verwirft · oft tausende Tokens</small></div>
+<div class="ctxseg answer"><span class="seg-h">Finale Antwort</span><small>was du als<br/>Ergebnis siehst</small></div>
+</div>
+<p class="small muted" style="text-align:center;font-size:0.5em;margin-top:2px;">
+                    Start- und Ende-Marker trennen den Denk-Block von der Antwort — erzeugt wird alles vom selben Decode-Loop.
+                </p>
+                <div class="merksatz bodenkasten sm"><i class="las la-eye"></i> In Claude Code ist das Denken <strong>sichtbar</strong> (einklappbar in der Console) &mdash; andere Produkte verbergen es.<br>Sichtbar oder nicht: es sind <strong>ganz normale Decode-Tokens</strong>, erzeugt vor dem ersten Zeichen deiner Antwort.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-undo-alt icon-large"></i> Im Denk-Block: zerlegen, verwerfen, korrigieren</h2>
+<div class="thoughtlog">
+<span class="tl-h"># Denk-Block (sinngemäß gekürzt) — Aufgabe: Duplikate in einer Buchungsliste finden</span><br/>
+                    Ich zerlege: (1) Datenstruktur wählen, (2) Vergleichskriterium klären, (3) Kompl.<br/>
+<span class="bad-idea">Ansatz: eine Map&lt;String, Booking&gt; über die Buchungsnummer …</span><br/>
+<span class="aha">Moment — nein: Duplikate haben per Definition dieselbe Nummer nicht zwingend;</span><br/>
+<span class="aha">das Kriterium ist Kunde+Seminar+Datum. Ein Set mit einem Composite-Key ist passender.</span><br/>
+                    Prüfe Randfall: zwei Buchungen, gleicher Kunde, verschiedene Termine — kein Duplikat. Passt.<br/>
+<span class="tl-h"># erst jetzt beginnt die finale Antwort</span>
+</div>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-sitemap"></i>Zerlegen</h4><p>Das Problem wird in Einzelschritte und Hypothesen aufgeteilt &mdash; wie auf einem Whiteboard.</p></div>
+                    <div class="card"><h4><i class="las la-undo-alt"></i>Selbst korrigieren</h4><p>Ein Fehler im Denk-Block wird von den <em>nächsten</em> Tokens erkannt und revidiert &mdash; „warte, nein …".</p></div>
+                    <div class="card"><h4><i class="las la-dumbbell"></i>Antrainiert per RL</h4><p>Reinforcement Learning auf <strong>verifizierbaren Aufgaben</strong> belohnt Denkwege, die zu richtigen Ergebnissen führen (siehe LLM-Grundlagen).</p></div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-link icon-large"></i> Warum die Antwort besser wird</h2>
+<div class="left-80 small" style="margin-bottom:2px;font-size:0.88em;">
+<p>Erinnerung aus den LLM-Grundlagen: jede Vorhersage ist <strong>bedingt durch den
+                    Kontext</strong>. Genau das nutzt Reasoning aus:</p>
+</div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-fast-forward"></i> Reaktiv (ohne Denk-Block)</h4>
+                        <p>P(Antwort | Prompt)</p>
+                        <p>Das Modell muss beim <strong>allerersten Token</strong> „richtig abbiegen" &mdash; bei komplexer Logik geht das oft schief, und der Fehler pflanzt sich autoregressiv fort.</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-route"></i> Mit Denk-Block</h4>
+                        <p>P(Antwort | Prompt + eigener Plan)</p>
+                        <p>Der komplette Denkprozess steht im Kontext (KV-Cache), wenn die Antwort beginnt. Jedes Antwort-Token ist durch den <strong>geprüften Bauplan</strong> konditioniert.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-exchange-alt"></i> Der Deal in einem Satz: <strong>Wir tauschen Wartezeit und Output-Tokens gegen Logik-Leistung.</strong> Tausende normale Decode-Zyklen bauen hochwertigen Kontext auf, bevor das erste Zeichen der Antwort erscheint.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-balance-scale icon-large"></i> Einsatz in der Praxis</h2>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-brain"></i> Reasoning lohnt sich</h4>
+                        <p>Fehlersuche mit mehreren Verdächtigen, Architektur-Entscheidungen, verzwickte Migrationen, Mathe-/Logik-Anteile &mdash; alles, was man <strong>nicht auf einen Blick</strong> löst.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-bolt"></i> Reasoning ist Verschwendung</h4>
+                        <p>Umbenennen, Formatieren, Boilerplate, klare lokale Fixes &mdash; hier zahlt ihr Wartezeit und Tokens für einen Plan, den die Aufgabe nicht braucht.</p>
+                    </div>
+                </div>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-coins"></i>Kostenmodell</h4><p>Denk-Tokens sind <strong>Output-Tokens</strong> &mdash; der langsame, teure Teil der Decode-Phase (LLM-Grundlagen). Tausende davon, bevor die Antwort beginnt.</p></div>
+                    <div class="card"><h4><i class="las la-sync-alt"></i>In der Agent-Schleife</h4><p>Der Agent denkt auch <strong>zwischen Tool-Calls</strong>: Ergebnis lesen, neu planen, nächstes Werkzeug &mdash; jeder Denk-Block gehört zum Verlauf.</p></div>
+                    <div class="card"><h4><i class="las la-sliders-h"></i>Steuerbar</h4><p>Der Denk-Aufwand ist in Claude Code ein <strong>Regler</strong> (mehr Budget für schwere Aufgaben, wenig für Mechanik). Bedienung: Modul 4.</p></div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-compass"></i> Faustregel wie bei der Modellwahl: <strong>hochschalten bei Ratlosigkeit, runterschalten bei Fleißarbeit</strong> &mdash; und die Wirkung am Ergebnis messen, nicht am Bauchgefühl.</div>
+            </section>
+
+            <section id="s-uebung">
+                <h2><i class="las la-dumbbell icon-large"></i> Mini-Übung &mdash; Reasoning an oder aus?</h2>
+<div class="uebung">
+<h3><i class="las la-tasks"></i> Aufgabe</h3>
+<p>Entscheidet für jede Aufgabe: <strong>Denk-Budget hoch</strong> oder
+                    <strong>runter</strong> — mit einem Satz Begründung:</p>
+<p class="muted" style="margin-top:6px;">
+                    (a) 30 Methoden nach neuem Schema umbenennen ·
+                    (b) Heisenbug mit drei möglichen Ursachen eingrenzen ·
+                    (c) REST-Boilerplate für zwei neue Endpoints generieren ·
+                    (d) Architektur-Entscheidung: Event-getrieben oder Batch? ·
+                    (e) Changelog aus Commit-Messages formatieren ·
+                    (f) Rundungslogik der Währungsumrechnung prüfen
+                    </p>
+<div class="ziel">
+<strong>Verifizierbares Ergebnis:</strong> sechs Zuordnungen, jede begründet über
+                        die Frage <em>„löst man das auf einen Blick — oder braucht es Hypothesen?"</em>
+</div>
+</div>
+<p class="small muted">Dauer ca. 5 Minuten · Zuruf im Plenum oder Partnerarbeit · <strong>kurze Pause</strong> — Auflösung auf der nächsten Folie</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-check-double icon-large"></i> Auflösung Mini-Übung</h2>
+                <div class="lead"><p>Die Trennlinie ist immer dieselbe: <strong>Mechanik</strong> löst man auf einen Blick &mdash; <strong>Mehrhypothesen-Probleme</strong> brauchen den Denk-Block.</p></div>
+                <table class="compact" style="font-size:0.54em;">
+                <thead><tr>
+                <th>Aufgabe</th>
+                <th>Reasoning</th>
+                <th>Begründung</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>(a) 30 Methoden umbenennen</td><td><strong>runter</strong></td><td>Mechanik &mdash; Muster anwenden, kein Plan nötig</td></tr>
+                <tr><td>(b) Heisenbug, drei Verdächtige</td><td><strong>hoch</strong></td><td>Hypothesen bilden, prüfen, verwerfen</td></tr>
+                <tr><td>(c) REST-Boilerplate</td><td><strong>runter</strong></td><td>millionenfach gesehenes Standard-Muster</td></tr>
+                <tr><td>(d) Event vs. Batch</td><td><strong>hoch</strong></td><td>Abwägung mit Konsequenzen &mdash; der Plan ist das Produkt</td></tr>
+                <tr><td>(e) Changelog formatieren</td><td><strong>runter</strong></td><td>reine Transformation</td></tr>
+                <tr><td>(f) Währungs-Rundungslogik</td><td><strong>hoch</strong></td><td>Mathe-/Invarianten-Prüfung &mdash; Fehler sind subtil</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Der Denk-Block lohnt, wo der Agent <strong>Alternativen verwerfen</strong> muss &mdash; 30 Umbenennungen sind viel Arbeit und trotzdem Mechanik.</div>
+            </section>
+
+            <section id="glossar">
+                <h2><i class="las la-book icon-large"></i> Glossar Exkurs <i class="las la-book"></i> <span class="gl-badge"><i class="las la-book"></i> Glossar</span></h2>
+                <div class="glossar">
+                    <div class="gl-item" data-term="Reasoning / Extended Thinking" data-quelle="&lt;i class=&quot;las la-lightbulb&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.3">
+                        <span class="gl-term">Reasoning / Extended Thinking</span>
+                        <span class="gl-def">Das Modell erzeugt vor der Antwort einen <strong>Denk-Block</strong> aus normalen Decode-Tokens &mdash; zerlegen, planen, selbst korrigieren &mdash; und antwortet dann bedingt durch diesen Plan.</span>
+                    </div>
+                    <div class="gl-item" data-term="Chain-of-Thought (CoT)" data-quelle="&lt;i class=&quot;las la-lightbulb&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.3">
+                        <span class="gl-term">Chain-of-Thought (CoT)</span>
+                        <span class="gl-def">„Gedankenkette": das schrittweise Ausformulieren von Zwischenschritten als Text. Ursprünglich eine Prompt-Technik, heute per RL fest antrainiert.</span>
+                    </div>
+                    <div class="gl-item" data-term="Test-Time Compute" data-quelle="&lt;i class=&quot;las la-lightbulb&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.3">
+                        <span class="gl-term">Test-Time Compute</span>
+                        <span class="gl-def">Qualität durch <strong>mehr Rechenzeit beim Antworten</strong> statt durch größere Modelle beim Training. Reasoning ist die bekannteste Form davon.</span>
+                    </div>
+                    <div class="gl-item" data-term="Scratchpad (Notizblock)" data-quelle="&lt;i class=&quot;las la-lightbulb&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Kapitel 0.3">
+                        <span class="gl-term">Scratchpad (Notizblock)</span>
+                        <span class="gl-def">Der abgetrennte Bereich im Kontextfenster, in den der Denk-Block geschrieben wird &mdash; durch Marker von der finalen Antwort getrennt, Teil des KV-Cache.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Kapitel 0.3 · Exkurs Reasoning &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

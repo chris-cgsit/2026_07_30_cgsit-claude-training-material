@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-puzzle-piece" style="color:rgba(255,255,255,0.6);"></i> Erweiterung 5 — Plugin-Entwicklung</title>
+    <!-- GENERIERT aus slides-src/ext-05-plugins/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-puzzle-piece" style="color:rgba(255,255,255,0.6);"></i> Erweiterung 5 &middot; Plugin-Entwicklung &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-puzzle-piece" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-puzzle-piece" style="color:rgba(255,255,255,0.6);"></i> Erweiterung 5</h1>
+                <h2>Plugin-Entwicklung</h2>
+                <p>Vertiefung zu Modul 10 · Bündeln, verteilen, aktualisieren</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-anatomie"><span class="num">1</span><span class="what"><strong>Anatomie und Namen</strong> — was drin ist und wie es heißt</span></a>
+                    <a class="step toc-link" href="#/s-marketplace"><span class="num">2</span><span class="what"><strong>Der Marketplace</strong> — Katalog, Quellen, Versionen</span></a>
+                    <a class="step toc-link" href="#/s-grenzen"><span class="num">3</span><span class="what"><strong>Aktivieren und Grenzen</strong> — und was nicht gilt</span></a>
+                    <a class="step toc-link" href="#/s-entscheiden"><span class="num">4</span><span class="what"><strong>Plugin oder Repo-Konfiguration</strong> — die Entscheidung</span></a>
+                    <a class="step toc-link gate" href="#/glossar"><span class="num"><i class="las la-book"></i></span><span class="what"><strong>Glossar</strong> — Begriffe zum Nachschlagen</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-crosshairs icon-large"></i> Was dieses Deck ergänzt</h2>
+                <div class="lead"><p>Modul 10 sagt, <em>warum</em> man Konfiguration bündelt.<br>Hier geht es darum, wie das Bündel aussieht &mdash; und wo es klemmt.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Ein Plugin ist ein Verzeichnis mit Konventionen</strong>, kein Bauwerk. Das Manifest ist optional.</li>
+                            <li><strong>Der Marketplace ist eine zweite Datei</strong>, nicht ein Dienst. Ein lokaler Pfad genügt zum Testen.</li>
+                            <li><strong>Namensräume sind Pflicht</strong>, nicht Kür &mdash; und der Präfix kommt aus einem Feld, das man leicht falsch setzt.</li>
+                            <li><strong>Nicht alles funktioniert im Plugin</strong>, was im Projekt funktioniert. Die Liste ist länger als erwartet.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.5em;">
+                    <span class="c"># eigenes oeffentliches Repository</span><br>
+                    <span class="k">cgsit-claude-plugins</span>/<br>
+                    &nbsp;&nbsp;.claude-plugin/marketplace.json<br>
+                    &nbsp;&nbsp;<span class="k">cgs-demo</span>/<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;.claude-plugin/plugin.json<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;skills/checking-links/<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;commands/plugin-info.md<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;agents/link-reviewer.md<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;hooks/hooks.json<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;.mcp.json<br>
+                    &nbsp;&nbsp;verify.sh
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-anatomie">
+                <h2><i class="las la-box"></i> Anatomie und Namen</h2>
+                <p>Was ein Plugin bündelt und wie die Teile heißen</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-boxes icon-large"></i> Was ein Plugin bündeln kann</h2>
+                <div class="lead"><p>Fast alles, was auch in einem <code>.claude/</code>-Verzeichnis liegen kann &mdash; jede Art in ihrem eigenen Ordner, alle optional.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Wissen und Abläufe:</strong> <code>skills/</code>, <code>commands/</code>, <code>agents/</code>, <code>workflows/</code></li>
+                            <li><strong>Automatik:</strong> <code>hooks/</code>, <code>monitors/</code></li>
+                            <li><strong>Anschlüsse:</strong> <code>.mcp.json</code>, <code>.lsp.json</code></li>
+                            <li><strong>Form:</strong> <code>output-styles/</code>, <code>themes/</code></li>
+                            <li><strong>Beigaben:</strong> <code>scripts/</code>, <code>bin/</code> &mdash; was in <code>bin/</code> liegt, ist als nackter Befehl aufrufbar.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg compact" style="margin:2px auto;">
+<div class="dg-zone" style="flex-direction:column;align-items:stretch;gap:5px;padding:22px 10px 9px;">
+<span class="zone-badge" style="white-space:nowrap;">das Plugin-Wurzelverzeichnis</span>
+<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:260px;"><div class="dg-proc" style="min-width:0;padding:4px 9px;font-size:0.32em;background:#0f3460;">skills/</div><div class="dg-proc" style="min-width:0;padding:4px 9px;font-size:0.32em;background:#0f3460;">commands/</div><div class="dg-proc" style="min-width:0;padding:4px 9px;font-size:0.32em;background:#0f3460;">agents/</div><div class="dg-proc" style="min-width:0;padding:4px 9px;font-size:0.32em;background:#0f3460;">workflows/</div></div>
+<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;"><div class="dg-proc" style="min-width:0;padding:4px 9px;font-size:0.32em;background:#0f3460;">hooks/</div><div class="dg-proc" style="min-width:0;padding:4px 9px;font-size:0.32em;background:#0f3460;">monitors/</div><div class="dg-proc" style="min-width:0;padding:4px 9px;font-size:0.32em;background:#0f3460;">.mcp.json</div><div class="dg-proc" style="min-width:0;padding:4px 9px;font-size:0.32em;background:#0f3460;">.lsp.json</div></div>
+<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;"><div class="dg-proc" style="min-width:0;padding:4px 9px;font-size:0.32em;background:#0f3460;">output-styles/</div><div class="dg-proc" style="min-width:0;padding:4px 9px;font-size:0.32em;background:#0f3460;">themes/</div><div class="dg-proc" style="min-width:0;padding:4px 9px;font-size:0.32em;background:#0f3460;">scripts/</div><div class="dg-proc" style="min-width:0;padding:4px 9px;font-size:0.32em;background:#0f3460;">bin/</div></div>
+<div style="display:flex;gap:4px;justify-content:center;margin-top:3px;"><div class="dg-data out" style="font-size:0.32em;padding:4px 9px;"><span>.claude-plugin/ <b>plugin.json</b><br/>nur diese eine Datei liegt dort</span></div></div>
+</div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:2px;"></span>Komponentenordner, alle optional</span><span><span class="sw" style="width:11px;height:11px;background:#fdeef1;border:1.5px solid #e94560;border-radius:2px;"></span>das Manifest</span></div>
+</div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/plugins-reference</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-code icon-large"></i> Das Manifest</h2>
+                <div class="lead"><p>Das Manifest ist <strong>optional</strong>.<br>Ohne es findet Claude Code die Komponenten an den Standardorten und leitet den Namen aus dem Verzeichnis ab.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Gibt es ein Manifest, ist <code>name</code> das einzige Pflichtfeld.</strong> Alles andere ist Metadaten oder Pfadangabe.</li>
+                            <li><strong><code>version</code> steuert Updates.</strong> Ohne sie dient der Git-Commit als Version, jeder Commit gilt als neu. Mit ihr gibt es Updates <em>nur</em> beim Anheben.</li>
+                            <li><strong>Unbekannte Felder werden ignoriert</strong> &mdash; <code>claude plugin validate --strict</code> macht daraus einen Fehler.</li>
+                            <li><strong>Falsche Typen scheitern hart:</strong> <code>keywords</code> als Zeichenkette statt Liste ist ein Ladefehler.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.5em;">
+                    <span class="c">// cgs-demo/.claude-plugin/plugin.json</span><br>
+                    {<br>
+                    &nbsp;&nbsp;<span class="k">"name"</span>: <span class="s">"cgs-demo"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"displayName"</span>: <span class="s">"CGS Demo"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"version"</span>: <span class="s">"0.1.0"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"description"</span>: <span class="s">"Beispiel-Plugin ..."</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"license"</span>: <span class="s">"MIT"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"keywords"</span>: [<span class="s">"training"</span>]<br>
+                    }<br>
+                    <br>
+                    <span class="c"># pruefbar, nicht interaktiv:</span><br>
+                    claude plugin validate . <span class="hl">--strict</span>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/plugins-reference</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-exchange-alt icon-large"></i> Ergänzen oder ersetzen</h2>
+                <div class="lead"><p>Ein Pfad im Manifest verhält sich <strong>je Feld anders</strong>.<br>Bei einem Feld kommt der eigene Pfad dazu, bei den übrigen tritt er an die Stelle des Standardordners.</p></div>
+                <table style="font-size:0.55em;">
+                <thead><tr>
+                <th>Feld</th>
+                <th>Verhalten</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><code>skills</code></td><td><strong>ergänzt</strong> &mdash; <code>skills/</code> wird immer gescannt, die eigenen Pfade kommen dazu</td></tr>
+                <tr><td><code>commands</code>, <code>agents</code>, <code>workflows</code>, <code>outputStyles</code></td><td><strong>ersetzt</strong> &mdash; sobald gesetzt, wird der Standardordner nicht mehr gescannt</td></tr>
+                <tr><td><code>hooks</code>, <code>mcpServers</code>, <code>lspServers</code></td><td>eigene Zusammenführungsregeln</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Den Standardordner behält man, indem man ihn <strong>mitlistet</strong>: <code>"commands": ["./commands/", "./extras/"]</code>.<br>Alle Pfade sind relativ zum Plugin-Wurzelverzeichnis und beginnen mit <code>./</code>.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/plugins-reference</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-tag icon-large"></i> Namensräume</h2>
+                <div class="lead"><p>Plugin-Skills sind <strong>immer</strong> mit Namensraum versehen: <code>/plugin-name:skill-name</code>.<br>Das verhindert Kollisionen, wenn zwei Plugins denselben Skill mitbringen.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Der Präfix ist <code>name</code> aus <code>plugin.json</code></strong> &mdash; nicht <code>displayName</code>, der ist reine Anzeige.</li>
+                            <li><strong>Der Skill-Name kommt aus dem Ordner</strong> unter <code>skills/</code>.</li>
+                            <li><strong>Heißt das Plugin im Katalog anders</strong>, gilt für <code>enabledPlugins</code> und <code>/plugin</code> der <em>Katalog</em>-Name.</li>
+                            <li><strong>Plugin-Agenten erscheinen mit Doppelpunkt</strong>, etwa <code>plugin-dev:agent-creator</code>.</li>
+                        </ol>
+                    </div>
+<div class="merksatz nogo" style="align-self:center;"><i class="las la-ban"></i> Beim Umbau von <code>.claude/</code> in ein Plugin: <strong>Projekt-Agenten überschreiben gleichnamige Plugin-Agenten.</strong> Skills nicht — sie sind namespaced, also bleiben <code>/name</code> und <code>/plugin:name</code> beide da.</div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/plugins</div>
+            </section>
+
+            <section class="section-slide" id="s-marketplace">
+                <h2><i class="las la-store"></i> Der Marketplace</h2>
+                <p>Katalog, Quellen, Versionen</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-scroll icon-large"></i> Der Katalog ist eine Datei</h2>
+                <div class="lead"><p><code>.claude-plugin/marketplace.json</code> im Wurzelverzeichnis des Katalogs.<br>Kein Dienst, kein Konto, keine Anmeldung &mdash; eine Datei mit drei Pflichtfeldern.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Pflicht:</strong> <code>name</code>, <code>owner</code> mit <code>name</code>, und <code>plugins</code> als Liste.</li>
+                            <li><strong>Je Eintrag Pflicht:</strong> <code>name</code> und <code>source</code>. Erlaubt ist zusätzlich jedes Feld des Manifests.</li>
+                            <li><strong>Ein Name je Nutzer:in</strong> &mdash; ein zweiter Katalog gleichen Namens ersetzt den ersten.</li>
+                            <li><strong>Manche Namen sind reserviert</strong>, darunter die offiziellen Quellen von Anthropic. Wer einen davon nimmt, kommt nicht weit.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.48em;">
+                    {<br>
+                    &nbsp;&nbsp;<span class="k">"name"</span>: <span class="s">"cgs-training"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"owner"</span>: { <span class="k">"name"</span>: <span class="s">"CGS IT ..."</span> },<br>
+                    &nbsp;&nbsp;<span class="k">"plugins"</span>: [{<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"name"</span>: <span class="s">"cgs-demo"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"source"</span>: <span class="s">"./cgs-demo"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"category"</span>: <span class="s">"training"</span><br>
+                    &nbsp;&nbsp;}]<br>
+                    }<br>
+                    <br>
+                    <span class="c"># relativer Pfad loest gegen den</span><br>
+                    <span class="c"># Katalog-Root auf, NICHT gegen</span><br>
+                    <span class="c"># .claude-plugin/</span>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/plugin-marketplaces</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-code-branch icon-large"></i> Woher ein Plugin kommt</h2>
+                <div class="lead"><p>Fünf Quelltypen.<br>Für den Kurs zählt der erste: <strong>ein lokales Verzeichnis</strong> genügt, und die Doku beschreibt das ausdrücklich als Testweg.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Relativer Pfad</strong> &mdash; muss mit <code>./</code> beginnen, liegt im Katalog-Verzeichnis.</li>
+                            <li><strong><code>github</code></strong> mit <code>repo</code>, optional <code>ref</code> und <code>sha</code>.</li>
+                            <li><strong><code>url</code></strong> für eine beliebige Git-Adresse, <strong><code>git-subdir</code></strong> für ein Unterverzeichnis daraus.</li>
+                            <li><strong><code>npm</code></strong> über die Paketverwaltung.</li>
+                            <li><strong>Sind <code>ref</code> und <code>sha</code> gesetzt</strong>, gewinnt der <code>sha</code>.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg vert compact" style="gap:5px;margin:2px auto;align-items:stretch;">
+<div class="dg" style="gap:6px;margin:0;justify-content:flex-start;"><span class="dg-cap" style="min-width:74px;text-align:right;">Katalog-Quelle</span><div class="dg-proc" style="min-width:0;padding:5px 10px;font-size:0.34em;">./verzeichnis</div><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;">oder <code>owner/repo</code></span><i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.85em;"></i><div class="dg-data" style="font-size:0.32em;padding:5px 9px;"><span>der Katalog<br/>(eine Datei)</span></div></div>
+<div class="dg" style="gap:6px;margin:0;justify-content:flex-start;"><span class="dg-cap" style="min-width:74px;text-align:right;">Plugin-Quelle</span><div style="display:flex;gap:3px;flex-wrap:wrap;"><div class="dg-proc" style="min-width:0;padding:4px 8px;font-size:0.3em;">./pfad</div><div class="dg-proc" style="min-width:0;padding:4px 8px;font-size:0.3em;">github</div><div class="dg-proc" style="min-width:0;padding:4px 8px;font-size:0.3em;">url</div><div class="dg-proc" style="min-width:0;padding:4px 8px;font-size:0.3em;">git-subdir</div><div class="dg-proc" style="min-width:0;padding:4px 8px;font-size:0.3em;">npm</div></div><i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.85em;"></i><div class="dg-data out" style="font-size:0.32em;padding:5px 9px;"><span>ein Plugin<br/>daraus</span></div></div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:2px;"></span>Quelltyp</span><span><span class="sw" style="width:11px;height:11px;background:#eef3f8;border:1.5px solid #9db4d6;border-radius:2px;"></span>was daraus wird</span></div>
+</div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Katalog-Quelle und Plugin-Quelle sind <strong>zwei verschiedene Dinge</strong>: die eine sagt, woher der Katalog kommt, die andere, woher ein einzelnes Plugin darin kommt.<br>Nur die zweite kennt <code>sha</code>.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/plugin-marketplaces</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-sync icon-large"></i> Aktualisieren</h2>
+                <div class="lead"><p>Wer <code>version</code> setzt, <strong>pinnt</strong> das Plugin auf diesen String.<br>Neue Commits allein bewirken dann nichts.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Mit <code>version</code>:</strong> Updates gibt es erst beim Anheben. <code>/plugin update</code> meldet vorher „already at the latest version".</li>
+                            <li><strong>Ohne <code>version</code>:</strong> der Git-Commit ist die Version &mdash; jeder Commit ist ein Update.</li>
+                            <li><strong>Steht sie an beiden Stellen</strong>, gewinnt <code>plugin.json</code> über den Katalogeintrag.</li>
+                            <li><strong>Ein Update wechselt das Verzeichnis.</strong> Das alte wird als verwaist markiert und nach 14 Tagen entfernt &mdash; Zustand gehört deshalb nicht dorthin.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.5em;">
+                    <span class="c"># zeigt auf das INSTALLATIONS-</span><br>
+                    <span class="c"># verzeichnis, wechselt bei Updates</span><br>
+                    <span class="hl">${CLAUDE_PLUGIN_ROOT}</span><br>
+                    <br>
+                    <span class="c"># ueberlebt Updates -- hierher</span><br>
+                    <span class="c"># gehoert Zustand</span><br>
+                    <span class="k">${CLAUDE_PLUGIN_DATA}</span><br>
+                    <br>
+                    <span class="c"># das Projekt-Wurzelverzeichnis</span><br>
+                    <span class="k">${CLAUDE_PROJECT_DIR}</span>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/plugins-reference</div>
+            </section>
+
+            <section class="section-slide" id="s-grenzen">
+                <h2><i class="las la-toggle-on"></i> Aktivieren und Grenzen</h2>
+                <p>Wo der Schalter steht &mdash; und was im Plugin nicht gilt</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-toggle-on icon-large"></i> Die Präzedenz-Falle</h2>
+                <div class="lead"><p><code>enabledPlugins</code> trägt Einträge der Form <code>"plugin@katalog": true</code>.<br>Wo der Eintrag steht, entscheidet, ob er wirkt.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Ein <code>false</code> in den User-Settings verpufft</strong>, wenn das Projekt das Plugin aktiviert &mdash; Projekt schlägt User.</li>
+                            <li><strong>Der wirksame Ort für den eigenen Opt-out</strong> ist <code>.claude/settings.local.json</code>.</li>
+                            <li><strong>Von der Firma erzwungene Plugins</strong> lassen sich so gar nicht abschalten: Managed Settings überstimmen auch Local.</li>
+                            <li><strong>Aktivieren ist nicht installieren.</strong> Ein Eintrag in der Projektdatei installiert bei niemandem etwas; jeder Ladepfad fragt vorher nach Installation und Vertrauen.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="layers" style="width:98%;">
+<div class="tool">Managed</div><div class="lay" style="min-width:200px;padding:6px 16px;background:#c0392b;"><b>"plugin@katalog": true</b></div><div class="acc" style="color:#7a2233;">erzwungen — auch Local hilft nicht</div>
+<div class="tool"><code>settings.local.json</code></div><div class="lay" style="min-width:200px;padding:6px 16px;background:#27ae60;"><b>"plugin@katalog": false</b></div><div class="acc" style="color:#1e7a44;">wirkt — der eigene Opt-out</div>
+<div class="tool">Projekt</div><div class="lay" style="min-width:200px;padding:6px 16px;background:#0f3460;"><b>"plugin@katalog": true</b></div><div class="acc" style="color:#1a2f47;">schlägt User</div>
+<div class="tool">User</div><div class="lay" style="min-width:200px;padding:6px 16px;background:#7f8c8d;"><b>"plugin@katalog": false</b></div><div class="acc" style="color:#5b6b85;">verpufft gegen das Projekt</div>
+</div>
+<div class="dg-legend-in"><span>oben gewinnt &mdash; und Aktivieren ist nicht Installieren</span></div>
+</div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/settings</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-times-circle icon-large"></i> Was im Plugin nicht gilt</h2>
+                <div class="lead"><p>Ein Plugin verteilt <strong>Fähigkeiten</strong> &mdash; es kann sich aber nicht selbst Rechte, Anschlüsse oder einen Lebenszyklus mitgeben.</p></div>
+                <table style="font-size:0.5em;">
+                <thead><tr>
+                <th>Wo</th>
+                <th>Was nicht funktioniert</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>Plugin-Subagent</td><td><code>hooks</code>, <code>mcpServers</code>, <code>permissionMode</code> &mdash; ausdrücklich „for security reasons"</td></tr>
+                <tr><td>Plugin-<code>settings.json</code></td><td>nur <code>agent</code> und <code>subagentStatusLine</code>; alles andere wird <strong>stillschweigend</strong> ignoriert</td></tr>
+                <tr><td><code>CLAUDE.md</code> im Plugin</td><td>wird <strong>nicht</strong> als Projektkontext geladen &mdash; Anweisungen gehören in einen Skill</td></tr>
+                <tr><td>Pfade nach draußen</td><td><code>../shared-utils</code> fehlt nach der Installation; Symlinks aus dem Katalog heraus werden übersprungen</td></tr>
+                <tr><td>Hook-Matcher auf eigenen MCP-Server</td><td>der bloße Server-Schlüssel feuert nie &mdash; es braucht den vollen Namen mit Plugin-Präfix</td></tr>
+                </tbody>
+                </table>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/plugins-reference</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-shield icon-large"></i> Vertrauen und Firmenpolitik</h2>
+                <div class="lead"><p>Ein Plugin bringt <strong>fremden Code</strong> mit, der Hooks registrieren und Werkzeuge freigeben kann.<br>Entsprechend gibt es Schalter dafür &mdash; nur in Managed Settings.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong><code>strictKnownMarketplaces</code></strong> begrenzt, welche Kataloge überhaupt hinzugefügt werden dürfen.</li>
+                            <li><strong><code>blockedMarketplaces</code></strong> ist die Denylist. Geprüft <em>vor</em> dem Herunterladen &mdash; gesperrte Quellen berühren das Dateisystem nie.</li>
+                            <li><strong><code>strictPluginOnlyCustomization</code></strong> dreht es um: Skills, Agenten, Hooks und MCP-Server dürfen dann <em>nur</em> aus Plugins kommen.</li>
+                            <li><strong><code>disableSideloadFlags</code></strong> schließt die Umgehung über <code>--plugin-dir</code> und Verwandte.</li>
+                        </ol>
+                    </div>
+<div class="merksatz nogo" style="align-self:center;"><i class="las la-ban"></i> Vor der Installation zeigt Claude Code eine <strong>Vertrauenswarnung</strong>; Organisationen können ihr über <code>pluginTrustMessage</code> eigenen Text anhängen. Ein Plugin zu installieren heißt, seinem Autor Werkzeugzugriff in eurem Repository zu geben.</div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/permissions</div>
+            </section>
+
+            <section class="section-slide" id="s-entscheiden">
+                <h2><i class="las la-directions"></i> Plugin oder Repo-Konfiguration</h2>
+                <p>Die Entscheidung, die vor dem Bauen kommt</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-balance-scale icon-large"></i> Wann sich ein Plugin lohnt</h2>
+                <div class="lead"><p>Ein Plugin lohnt sich <strong>ab dem zweiten Repository</strong>, nicht ab der zweiten Datei.<br>Vorher ist <code>.claude/</code> im Projekt einfacher und ehrlicher.</p></div>
+<div class="split">
+<div class="pos">
+<h4><i class="las la-check-circle"></i> Plugin, wenn</h4>
+<ul class="small">
+<li>dieselbe Konfiguration in <strong>mehreren</strong> Repositories gebraucht wird</li>
+<li>sie versioniert und mit Änderungshistorie verteilt werden soll</li>
+<li>Menschen außerhalb des Teams sie nutzen</li>
+<li>die Organisation Anpassungen nur aus Plugins zulassen will</li>
+</ul>
+</div>
+<div class="neg">
+<h4><i class="las la-ban"></i> Repo-Konfiguration, wenn</h4>
+<ul class="small">
+<li>es um <strong>dieses</strong> Projekt geht und um sonst nichts</li>
+<li>Rechte, Hooks oder MCP-Anschlüsse dazugehören — im Plugin fällt das weg</li>
+<li>die Regel sich noch bewegt: eine Datei ändern schlägt ein Release</li>
+<li>das Team ohnehin nur ein Repository hat</li>
+</ul>
+</div>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Der Weg zum Plugin ist der normale Code-Weg: <strong>Auslöser, Branch, kleine Änderung, Review durch einen Menschen, Merge.</strong> Eine geteilte Regel ist eine Team-Entscheidung, kein Vorschlag.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/plugins</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-vial icon-large"></i> Praxisbeispiel: <code>cgs-demo</code></h2>
+                <div class="lead"><p>Das Begleitplugin bündelt je eine Komponente jeder Art.<br>Seine Nutzlast ist ein Link-Prüfer &mdash; klein, ohne Abhängigkeiten, in jedem Schulungs-Repository nützlich.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Skill</strong> mit Begleitskript, freigegeben über <code>allowed-tools</code> mit <code>${CLAUDE_PLUGIN_ROOT}</code>.</li>
+                            <li><strong>Command</strong> als flache Datei &mdash; derselbe Baustein, nur ohne eigenes Verzeichnis.</li>
+                            <li><strong>Subagent</strong> ohne Schreibwerkzeuge und ohne die drei verbotenen Felder.</li>
+                            <li><strong>Hook</strong> auf <code>PostToolUse</code>, schreibt nach <code>${CLAUDE_PLUGIN_DATA}</code>.</li>
+                            <li><strong>MCP-Eintrag</strong>, der auf ein vorhandenes Projekt zeigt und erst nach dessen Bau verbindet.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.47em;">
+                    <span class="c">$ check-links.py examples/agent-scaffolding</span><br>
+                    <span class="hl">FEHL</span>  .claude/skills/helper/SKILL.md:10<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Link 'docs\overview.md' zeigt<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ins Leere<br>
+                    <span class="k">17 Dateien geprueft, 1 kaputter Link</span><br>
+                    <br>
+                    <span class="c"># Das ist der Windows-Pfad, der in</span><br>
+                    <span class="c"># Erweiterung 1 absichtlich gepflanzt</span><br>
+                    <span class="c"># wurde. Das Plugin findet den</span><br>
+                    <span class="c"># Anti-Pattern-Fehler von dort.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-flag-checkered icon-large"></i> Erweiterung 5 in fünf Sätzen</h2>
+                <div class="lead"><p>Was von diesem Deck hängenbleiben soll.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Ein Plugin ist ein Verzeichnis mit Konventionen.</strong> Das Manifest ist optional; existiert es, ist <code>name</code> das einzige Pflichtfeld.</li>
+                    <li><strong>In <code>.claude-plugin/</code> liegt nur <code>plugin.json</code>.</strong> Alle Komponentenordner liegen daneben.</li>
+                    <li><strong><code>version</code> pinnt.</strong> Ohne sie ist jeder Commit ein Update, mit ihr gibt es keins, bis sie steigt.</li>
+                    <li><strong>Ein Plugin verteilt Fähigkeiten, keine Rechte.</strong> Bei Plugin-Subagenten fallen <code>hooks</code>, <code>mcpServers</code> und <code>permissionMode</code> weg.</li>
+                    <li><strong>Es lohnt ab dem zweiten Repository</strong> &mdash; und der Weg dorthin ist ein Pull Request mit menschlichem Review.</li>
+                </ol>
+            </section>
+
+            <section id="glossar">
+                <h2><i class="las la-book icon-large"></i> Glossar <i class="las la-book"></i> <span class="gl-badge"><i class="las la-book"></i> Glossar</span></h2>
+                <div class="glossar">
+                    <div class="gl-item" data-term="Plugin" data-quelle="&lt;i class=&quot;las la-puzzle-piece&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 5">
+                        <span class="gl-term">Plugin</span>
+                        <span class="gl-def">Ein Verzeichnis, das Konfiguration zum Verteilen bündelt &mdash; Skills, Commands, Subagenten, Hooks, Anschlüsse. Installierbar über einen <em>Marketplace</em> und versionierbar.</span>
+                    </div>
+                    <div class="gl-item" data-term="Marketplace (Plugin-Katalog)" data-quelle="&lt;i class=&quot;las la-puzzle-piece&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 5">
+                        <span class="gl-term">Marketplace (Plugin-Katalog)</span>
+                        <span class="gl-def">Eine Datei <code>marketplace.json</code>, die auflistet, welche Plugins es gibt und woher sie kommen. Kein Dienst: ein lokales Verzeichnis oder ein Git-Repository genügt.</span>
+                    </div>
+                    <div class="gl-item" data-term="Manifest" data-quelle="&lt;i class=&quot;las la-puzzle-piece&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 5">
+                        <span class="gl-term">Manifest</span>
+                        <span class="gl-def">Die Datei <code>plugin.json</code> in <code>.claude-plugin/</code>. Trägt Metadaten und optional eigene Pfade zu den Komponenten. Insgesamt optional; ohne sie gelten die Standardorte.</span>
+                    </div>
+                    <div class="gl-item" data-term="Namensraum (Namespacing)" data-quelle="&lt;i class=&quot;las la-puzzle-piece&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 5">
+                        <span class="gl-term">Namensraum (Namespacing)</span>
+                        <span class="gl-def">Der Präfix, unter dem Komponenten eines Plugins erscheinen, etwa <code>/cgs-demo:checking-links</code>. Er kommt aus dem Feld <code>name</code> und verhindert Kollisionen zwischen Plugins.</span>
+                    </div>
+                    <div class="gl-item" data-term="MCP (Model Context Protocol)" data-quelle="&lt;i class=&quot;las la-puzzle-piece&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 5">
+                        <span class="gl-term">MCP (Model Context Protocol)</span>
+                        <span class="gl-def">Offenes Protokoll, über das Claude Code fremde Systeme als Werkzeuge anbindet. Ein Plugin kann Server-Einträge mitbringen; Einzelheiten in der Vertiefung zu Modul 8.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Erweiterung 5 · Plugins &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

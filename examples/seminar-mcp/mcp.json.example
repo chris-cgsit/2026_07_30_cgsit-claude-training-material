@@ -1,0 +1,22 @@
+{
+  "_kommentar": [
+    "Vorlage — NICHT einfach kopieren, die Pfade sind absolut.",
+    "Als .mcp.json im Projekt ablegen (Team-Scope, wird eingecheckt) oder besser:",
+    "  claude mcp add seminar --scope local -- java -jar <absoluter Pfad>/target/quarkus-app/quarkus-run.jar",
+    "Der local-Scope landet in ~/.claude.json und geht niemanden im Team etwas an.",
+    "Achtung: ein eingetragener Server ist in JEDER Session dieses Projekts aktiv und",
+    "kostet Kontext, auch wenn kein Tool aufgerufen wird."
+  ],
+  "mcpServers": {
+    "seminar": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "/absoluter/pfad/zu/examples/seminar-mcp/target/quarkus-app/quarkus-run.jar"
+      ],
+      "env": {
+        "SEMINAR_API_URL": "http://localhost:8080"
+      }
+    }
+  }
+}

@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-user-shield" style="color:rgba(255,255,255,0.6);"></i> Erweiterung 3 — Permissions im Detail</title>
+    <!-- GENERIERT aus slides-src/ext-03-permissions/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-user-shield" style="color:rgba(255,255,255,0.6);"></i> Erweiterung 3 &middot; Permissions im Detail &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-user-shield" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-user-shield" style="color:rgba(255,255,255,0.6);"></i> Erweiterung 3</h1>
+                <h2>Permissions im Detail</h2>
+                <p>Vertiefung zu Modul 9 · Regeln, Muster, Auto-Mode</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-antworten"><span class="num">1</span><span class="what"><strong>allow, ask, deny</strong> — und der Klassifizierer, der zuordnet</span></a>
+                    <a class="step toc-link" href="#/s-matching"><span class="num">2</span><span class="what"><strong>Matching bei Bash</strong> — wo Muster danebengreifen</span></a>
+                    <a class="step toc-link" href="#/s-pfade"><span class="num">3</span><span class="what"><strong>Pfade</strong> — Anker und Tiefe</span></a>
+                    <a class="step toc-link" href="#/s-automode"><span class="num">4</span><span class="what"><strong>Auto-Mode</strong> — und warum er keine Grenze ist</span></a>
+                    <a class="step toc-link gate" href="#/glossar"><span class="num"><i class="las la-book"></i></span><span class="what"><strong>Glossar</strong> — Begriffe zum Nachschlagen</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-crosshairs icon-large"></i> Was dieses Deck ergänzt</h2>
+                <div class="lead"><p>Modul 9 sagt, <em>dass</em> man den Radius eng zieht.<br>Hier geht es darum, ob die Regel wirklich fängt, was sie fangen soll.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Die Reihenfolge ist fest</strong> und Spezifität ändert nichts. Ein breites deny kann keine Ausnahme tragen.</li>
+                            <li><strong>Bash-Muster greifen anders, als man denkt.</strong> Ein Leerzeichen entscheidet, Wrapper werden entfernt, eine Klasse von Werkzeugen umgeht alles.</li>
+                            <li><strong>Pfad-Anker sind vier</strong>, und der naheliegendste ist der falsche.</li>
+                            <li><strong>Auto-Mode ist ein zweites Tor</strong>, aber ausdrücklich <em>keine</em> Richtliniengrenze.</li>
+                            <li><strong>Nicht hier:</strong> <em>wovor</em> man sich schützt. Bedrohungen, Prompt Injection und Sandbox stehen in <strong>Erweiterung 6</strong>.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.5em;">
+                    <span class="c"># Begleitprojekt, zwei Teile</span><br>
+                    examples/permissions-demo/<br>
+                    &nbsp;&nbsp;.claude/settings.json <span class="c"># zum Ausloesen</span><br>
+                    &nbsp;&nbsp;secrets/     <span class="c"># deny greift hier</span><br>
+                    &nbsp;&nbsp;protected/   <span class="c"># lesen ja, aendern nein</span><br>
+                    &nbsp;&nbsp;<span class="k">match.py</span>     <span class="c"># Muster gegen Befehl</span><br>
+                    &nbsp;&nbsp;verify.sh<br>
+                    <br>
+                    <span class="c"># match.py prueft jedes Ergebnis gegen</span><br>
+                    <span class="c"># eine ERWARTUNG und endet mit Exit 1,</span><br>
+                    <span class="c"># wenn eines abweicht.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-antworten">
+                <h2><i class="las la-traffic-light"></i> allow, ask, deny</h2>
+                <p>allow, ask, deny &mdash; und der Klassifizierer</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-sort-amount-down icon-large"></i> Die Reihenfolge ist fest</h2>
+                <div class="lead"><p><strong>deny, dann ask, dann allow.</strong> Der erste Treffer in dieser Reihenfolge entscheidet &mdash; und die Spezifität einer Regel ändert daran nichts.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Ein breites deny kann keine Ausnahme tragen.</strong> <code>Bash(aws *)</code> in deny blockiert auch <code>Bash(aws s3 ls)</code> aus allow.</li>
+                            <li><strong>Dasselbe zwischen ask und allow:</strong> eine passende ask-Regel fragt, auch wenn ein engeres allow denselben Aufruf trifft.</li>
+                            <li><strong>Regeln werden über die Scopes hinweg zusammengeführt</strong>, nicht überschrieben. Ein deny auf irgendeiner Ebene gewinnt.</li>
+                            <li><strong>Trifft keine Regel</strong>, gilt der Berechtigungsmodus.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg vert compact" style="gap:4px;margin:2px auto;">
+<div class="dg-data" style="font-size:0.36em;padding:6px 12px;"><span>ein Aufruf: <code>aws s3 ls</code></span></div>
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-proc" style="min-width:150px;padding:6px 12px;font-size:0.38em;background:#e94560;">1. <b>deny</b><span class="sub">User-Settings: Bash(aws *) — trifft</span></div>
+<div class="dg-gate" style="max-width:none;font-size:0.32em;"><i class="las la-ban"></i>geblockt — hier ist Schluss</div>
+<div style="opacity:0.4;display:flex;flex-direction:column;align-items:center;gap:4px;">
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-proc" style="min-width:150px;padding:5px 12px;font-size:0.36em;">2. ask</div>
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-proc" style="min-width:150px;padding:5px 12px;font-size:0.36em;">3. allow<span class="sub">Projekt: Bash(aws s3 ls)</span></div>
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-data" style="font-size:0.34em;padding:5px 11px;"><span>keine Regel: der Berechtigungsmodus</span></div>
+</div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#e94560;border-radius:2px;"></span>trifft zuerst</span><span><span class="sw" style="width:11px;height:11px;background:#0f3460;opacity:0.4;border-radius:2px;"></span>wird nie erreicht</span></div>
+</div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> „Permission rules are enforced by Claude Code, <strong>not by the model</strong>." Was im Prompt oder in CLAUDE.md steht, formt nur, was <em>versucht</em> wird &mdash; nicht, was erlaubt ist.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/permissions</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-eye-slash icon-large"></i> Nackter Name gegen Muster</h2>
+                <div class="lead"><p>Dieselbe Absicht, zwei ganz verschiedene Mechanismen.<br>Der Unterschied entscheidet, ob Claude Code das Werkzeug überhaupt <strong>sieht</strong>.</p></div>
+                <table style="font-size:0.55em;">
+                <thead><tr>
+                <th>deny-Regel</th>
+                <th>Wirkung</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><code>Bash</code> (oder <code>Bash(*)</code>)</td><td>entfernt das Werkzeug <strong>ganz aus dem Kontext</strong> &mdash; es existiert für Claude Code nicht</td></tr>
+                <tr><td><code>Bash(rm *)</code></td><td>lässt das Werkzeug verfügbar und blockiert erst <strong>beim Versuch</strong></td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Ein entferntes Werkzeug spart Kontext und verhindert Versuche; ein blockiertes Muster erzeugt eine sichtbare Ablehnung, aus der Claude Code lernen kann.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/permissions</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-lock icon-large"></i> Geschützte Pfade</h2>
+                <div class="lead"><p>Ein kleiner Satz Pfade wird <strong>nie</strong> automatisch genehmigt &mdash; und <code>permissions.allow</code> kann daran nichts ändern.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Geschützt sind unter anderem <code>.git</code>, <code>.config/git</code> und <code>.claude</code></strong> &mdash; Repository-Zustand und die eigene Konfiguration von Claude Code.</li>
+                            <li><strong>Die Sicherheitsprüfung läuft <em>vor</em> den allow-Regeln.</strong> Ein <code>Edit(.claude/**)</code> in den Settings ändert das Ergebnis nicht.</li>
+                            <li><strong>Ausnahme ist nur <code>bypassPermissions</code></strong> und Planung mit verfügbarem Bypass.</li>
+                            <li><strong>In den fragenden Modi</strong> bietet die Rückfrage an, Änderungen an <code>.claude/</code> für diese Sitzung freizugeben.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.46em;">
+                    <span class="c"># diese Regel aendert nichts:</span><br>
+                    <span class="k">"allow"</span>: [<span class="s">"Edit(.claude/**)"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"Edit(.git/**)"</span>]<br>
+                    <br>
+                    <span class="c"># Claude Code fragt trotzdem:</span><br>
+                    <span class="hl">Edit .claude/settings.json ... [y/n]</span><br>
+                    <br>
+                    <span class="c"># Reihenfolge der Auswertung:</span><br>
+                    <span class="k">1.</span> Sicherheitspruefung <span class="c"># geschuetzte Pfade</span><br>
+                    <span class="k">2.</span> deny<br>
+                    <span class="k">3.</span> ask<br>
+                    <span class="k">4.</span> allow         <span class="c"># kommt zu spaet</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Das ist die Antwort auf „ich habe es doch erlaubt".<br><strong>Manche Grenzen sind keine Regeln, sondern eingebaute Prüfungen</strong> &mdash; sie stehen vor der Regelauswertung und lassen sich nicht wegkonfigurieren.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/permission-modes</div>
+            </section>
+
+            <section class="section-slide" id="s-matching">
+                <h2><i class="las la-search"></i> Matching bei Bash</h2>
+                <p>Wo Muster greifen &mdash; und wo sie danebengreifen</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-asterisk icon-large"></i> Das Leerzeichen entscheidet</h2>
+                <div class="lead"><p>Ein Stern trifft beliebige Zeichenfolgen <strong>einschließlich Leerzeichen</strong> &mdash; ein Platzhalter kann also mehrere Argumente überspannen.<br>Das Leerzeichen <em>davor</em> erzwingt eine Wortgrenze.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong><code>Bash(ls *)</code></strong> trifft <code>ls -la</code>, aber <strong>nicht</strong> <code>lsof</code>.</li>
+                            <li><strong><code>Bash(ls*)</code></strong> trifft <strong>beide</strong> &mdash; ohne Leerzeichen keine Wortgrenze.</li>
+                            <li><strong><code>Bash(ls:*)</code></strong> ist gleichbedeutend mit <code>Bash(ls *)</code>. Der Permission Prompt schreibt die Leerzeichen-Form.</li>
+                            <li><strong>Aber nur am Ende:</strong> in <code>Bash(git:* push)</code> ist der Doppelpunkt ein wörtliches Zeichen und trifft keine Git-Befehle.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.47em;">
+                    <span class="c">$ python3 match.py</span><br>
+                    <br>
+                    ls -la            <span class="k">allow</span><br>
+                    lsof -i           <span class="hl">fragt nach</span><br>
+                    git merge main    <span class="k">allow</span><br>
+                    <br>
+                    <span class="c"># 'git * main' trifft 'git merge main'</span><br>
+                    <span class="c"># UND 'git push origin main' -- ein</span><br>
+                    <span class="c"># Stern ueberspannt beide Argumente.</span>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/permissions</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-layer-group icon-large"></i> Wrapper werden entfernt</h2>
+                <div class="lead"><p>Vor dem Abgleich entfernt Claude Code einen <strong>festen, nicht konfigurierbaren</strong> Satz Wrapper.<br>Was nicht darin steht, ist die Lücke.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Entfernt:</strong> <code>timeout</code>, <code>time</code>, <code>nice</code>, <code>nohup</code>, <code>stdbuf</code>, <code>command</code>, <code>builtin</code>, <code>noglob</code>. Also trifft <code>Bash(npm test *)</code> auch <code>timeout 30 npm test</code>.</li>
+                            <li><strong>Nacktes <code>xargs</code> auch</strong> &mdash; aber <code>xargs -n1 …</code> nicht: mit Flags gilt es als eigener Befehl.</li>
+                            <li><strong>Führende Variablenzuweisungen</strong> werden bei allow nur für bekannte Variablen entfernt, bei deny und ask für <em>jede</em>.</li>
+                            <li><strong><code>watch</code>, <code>setsid</code>, <code>flock</code> und <code>find -exec</code></strong> fragen <em>immer</em> und lassen sich nicht per Präfix freigeben.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.45em;">
+                    <span class="k">"allow"</span>: [<span class="s">"Bash(npm test *)"</span>]<br>
+                    <br>
+                    npm test              <span class="c"># trifft</span><br>
+                    timeout 30 npm test   <span class="c"># trifft (entwrappt)</span><br>
+                    nice -n5 npm test     <span class="c"># trifft</span><br>
+                    xargs npm test        <span class="c"># trifft (nackt)</span><br>
+                    <span class="hl">xargs -n1 npm test    # trifft NICHT</span><br>
+                    <span class="hl">watch npm test        # fragt IMMER</span><br>
+                    <br>
+                    <span class="c"># und die Luecke:</span><br>
+                    <span class="k">"allow"</span>: [<span class="s">"Bash(devbox run *)"</span>]<br>
+                    <span class="hl">devbox run rm -rf .   # erlaubt</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> <strong>Umgebungs-Runner stehen nicht in der Liste.</strong> <code>Bash(devbox run *)</code> erlaubt alles, was nach <code>run</code> kommt &mdash; einschließlich <code>devbox run rm -rf .</code>.<br>Dasselbe gilt für <code>direnv exec</code>, <code>mise exec</code>, <code>npx</code> und <code>docker exec</code>.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/permissions</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-link icon-large"></i> Zusammengesetzte Befehle</h2>
+                <div class="lead"><p>Claude Code kennt Shell-Operatoren.<br>Eine Regel muss <strong>jeden Teilbefehl einzeln</strong> treffen &mdash; sonst greift sie nicht.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Erkannte Trenner:</strong> <code>&amp;&amp;</code>, <code>||</code>, <code>;</code>, <code>|</code>, <code>|&amp;</code>, <code>&amp;</code> und Zeilenumbrüche.</li>
+                            <li><strong><code>Bash(safe-cmd *)</code> erlaubt nicht <code>safe-cmd &amp;&amp; other-cmd</code></strong> &mdash; und genau deshalb ist <code>Bash(command:rm *)</code> als Parameterregel verboten und wird mit Startwarnung ignoriert.</li>
+                            <li><strong>Bei „nicht mehr fragen"</strong> wird pro Teilbefehl eine eigene Regel gespeichert, höchstens fünf.</li>
+                            <li><strong>Ein fester Nur-Lese-Satz</strong> läuft in jedem Modus ohne Rückfrage: <code>ls</code>, <code>cat</code>, <code>grep</code>, <code>find</code>, <code>wc</code>, lesende Formen von <code>git</code> und weitere. Nicht konfigurierbar.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.45em;">
+                    <span class="k">"allow"</span>: [<span class="s">"Bash(safe-cmd *)"</span>]<br>
+                    <br>
+                    safe-cmd --x          <span class="c"># erlaubt</span><br>
+                    <span class="hl">safe-cmd &amp;&amp; other-cmd  # fragt</span><br>
+                    <span class="hl">safe-cmd | other-cmd   # fragt</span><br>
+                    <br>
+                    <span class="c"># Trenner: &amp;&amp; || ; | |&amp; &amp; Zeilenumbruch</span><br>
+                    <br>
+                    <span class="c"># deshalb verboten und ignoriert:</span><br>
+                    <span class="hl">"deny": ["Bash(command:rm *)"]</span><br>
+                    <span class="c"># -&gt; Startwarnung, Regel greift nie</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Wer für ein Nur-Lese-Werkzeug trotzdem eine Rückfrage will, braucht eine ask- oder deny-Regel.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/permissions</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-unlink icon-large"></i> Warum Argument-Muster brüchig sind</h2>
+                <div class="lead"><p>Die Doku warnt ausdrücklich: Muster, die <strong>Argumente</strong> einschränken sollen, halten nicht.<br>Fünf Varianten genügen, um daran vorbeizukommen.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Option vor der Adresse:</strong> <code>curl -X GET http://…</code></li>
+                            <li><strong>Anderes Protokoll:</strong> <code>https://</code> statt <code>http://</code></li>
+                            <li><strong>Weiterleitung:</strong> <code>curl -L http://kurz.example.com/xyz</code> landet doch bei GitHub</li>
+                            <li><strong>Variable:</strong> <code>URL=http://github.com &amp;&amp; curl $URL</code></li>
+                            <li><strong>Doppeltes Leerzeichen.</strong> Reicht schon.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="k">"deny"</span>: [<span class="s">"Bash(curl http://github.com/*)"</span>]<br>
+                    <br>
+                    <span class="c"># alle fuenf laufen daran vorbei:</span><br>
+                    <span class="hl">curl -X GET http://github.com/x</span><br>
+                    <span class="hl">curl https://github.com/x</span><br>
+                    <span class="hl">curl -L http://kurz.example.com/x</span><br>
+                    <span class="hl">URL=http://github.com &amp;&amp; curl $URL</span><br>
+                    <span class="hl">curl  http://github.com/x</span> <span class="c"># 2 Leerz.</span><br>
+                    <br>
+                    <span class="c"># und der Weg bleibt ohnehin offen:</span><br>
+                    wget http://github.com/x<br>
+                    python3 -c <span class="s">"import urllib.request"</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Und der Satz, der die ganze Folie trägt: <strong><code>curl</code> zu verbieten verhindert keinen Netzzugriff.</strong> Es verbietet einen Weg.<br>Ist Bash erlaubt, erreicht Claude Code jede Adresse &mdash; mit <code>wget</code>, mit Python, mit dem nächsten Werkzeug.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/permissions</div>
+            </section>
+
+            <section class="section-slide" id="s-pfade">
+                <h2><i class="las la-folder-open"></i> Pfade</h2>
+                <p>Welcher Anker gilt, und wie tief die Regel greift</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-anchor icon-large"></i> Einer der Anker ist eine Falle</h2>
+                <div class="lead"><p>Read- und Edit-Regeln benutzen gitignore-Syntax.<br>Der Anker entscheidet, <strong>wogegen</strong> ein Pfad aufgelöst wird.</p></div>
+<div class="dg-wrap">
+<div class="layers" style="width:92%;">
+<div class="tool"><code>//pfad</code></div><div class="lay" style="min-width:210px;padding:6px 16px;"><b>Dateisystem-Wurzel</b></div><div class="acc">absolut, überall gleich</div>
+<div class="tool"><code>~/pfad</code></div><div class="lay" style="min-width:210px;padding:6px 16px;"><b>Heimatverzeichnis</b></div><div class="acc">absolut, pro Benutzer</div>
+<div class="tool"><code>/pfad</code></div><div class="lay" style="min-width:210px;padding:6px 16px;background:#e94560;"><b>die Settings-Datei</b><span>nicht die Wurzel</span></div><div class="acc" style="color:#7a2233;">die Falle: sieht absolut aus, ist es nicht</div>
+<div class="tool"><code>pfad</code> &middot; <code>./pfad</code></div><div class="lay" style="min-width:210px;padding:6px 16px;"><b>aktuelles Verzeichnis</b></div><div class="acc">wandert mit dem Aufruf</div>
+</div>
+<div class="dg-legend-in"><span>je Zeile: Muster &mdash; wogegen es aufgelöst wird &mdash; was daraus folgt</span></div>
+</div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> <code>Read(/secrets/**)</code> in den <strong>User</strong>-Settings blockiert <code>~/.claude/secrets/**</code> &mdash; und <em>nicht</em> das Projektverzeichnis.<br>Wer aus den User-Settings in jedes Projekt wirken will, braucht <code>//</code> oder <code>~/</code>.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/permissions</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-ruler-vertical icon-large"></i> allow und deny treffen verschieden tief</h2>
+                <div class="lead"><p>Dieselbe Zeile, zwei Bedeutungen &mdash; je nachdem, in welcher Rolle sie steht.<br>Bei einem relativen Muster mit <strong>einem</strong> Verzeichnissegment.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Als allow</strong> trifft <code>Edit(src/**)</code> nur <code>&lt;cwd&gt;/src</code> und darunter.</li>
+                            <li><strong>Als deny oder ask</strong> trifft dieselbe Zeile ein <code>src</code> in <strong>jeder Tiefe</strong> &mdash; also auch <code>vendor/pkg/src/</code>.</li>
+                            <li><strong>Für jede Tiefe auch bei allow:</strong> <code>Edit(**/src/**)</code> schreiben.</li>
+                            <li><strong>Nackte Dateinamen</strong> folgen gitignore-Semantik und treffen überall: <code>Read(.env)</code> ist dasselbe wie <code>Read(**/.env)</code>.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.45em;">
+                    <span class="c"># dieselbe Zeile, zwei Bedeutungen</span><br>
+                    <span class="k">"allow"</span>: [<span class="s">"Edit(src/**)"</span>]<br>
+                    &nbsp;&nbsp;&lt;cwd&gt;/src/App.java     <span class="c"># trifft</span><br>
+                    &nbsp;&nbsp;<span class="hl">vendor/pkg/src/x.java  # trifft NICHT</span><br>
+                    <br>
+                    <span class="k">"deny"</span>:  [<span class="s">"Edit(src/**)"</span>]<br>
+                    &nbsp;&nbsp;&lt;cwd&gt;/src/App.java     <span class="c"># trifft</span><br>
+                    &nbsp;&nbsp;<span class="hl">vendor/pkg/src/x.java  # trifft AUCH</span><br>
+                    <br>
+                    <span class="c"># fuer jede Tiefe auch bei allow:</span><br>
+                    <span class="k">"allow"</span>: [<span class="s">"Edit(**/src/**)"</span>]
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Das ist bequem und richtig: eine <strong>Schutz</strong>regel soll auch die verschachtelte Kopie treffen, eine <strong>Freigabe</strong> soll das nicht.<br>Bei Symlinks dieselbe Logik &mdash; allow verlangt, dass <em>beide</em> Pfade passen, deny greift, wenn <em>einer</em> passt.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/permissions</div>
+            </section>
+
+            <section class="section-slide" id="s-automode">
+                <h2><i class="las la-robot"></i> Auto-Mode</h2>
+                <p>Das zweite Tor &mdash; und warum es keine Grenze ist</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-filter icon-large"></i> Der Klassifizierer</h2>
+                <div class="lead"><p>Auto-Mode lässt Claude Code ohne die üblichen Rückfragen laufen, indem Aufrufe durch einen <strong>Klassifizierer</strong> gehen. deny- und ask-Regeln werden <strong>vorher</strong> ausgewertet.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Er blockt, was unumkehrbar oder zerstörend ist</strong> oder aus der eigenen Umgebung hinausführt.</li>
+                            <li><strong>Standardmäßig traut er nur</strong> dem Arbeitsverzeichnis und den Remotes des aktuellen Repositorys. Alles andere ist geblockt, bis es in <code>environment</code> steht.</li>
+                            <li><strong>Er liest dieselbe CLAUDE.md wie das Modell.</strong> „Niemals force-pushen" dort steuert damit beide.</li>
+                            <li><strong>Nicht</strong> aus Projekt- und Local-Settings &mdash; ein eingecheckter Stand könnte sich sonst selbst Freigaben schreiben.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.45em;">
+                    <span class="c"># eingebaute Regeln ansehen</span><br>
+                    claude auto-mode defaults<br>
+                    <br>
+                    <span class="c"># wirksame Konfiguration, mit eigenen</span><br>
+                    claude auto-mode config<br>
+                    <br>
+                    <span class="c"># Quellen, die er liest:</span><br>
+                    <span class="k">ja</span>  ~/.claude/settings.json<br>
+                    <span class="k">ja</span>  CLAUDE.md <span class="c"># dieselbe wie das Modell</span><br>
+                    <span class="hl">nein .claude/settings.json   # Projekt</span><br>
+                    <span class="hl">nein .claude/settings.local.json</span><br>
+                    <span class="c"># sonst schriebe sich ein Repo Freigaben</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Zwei nicht-interaktive Befehle zum Nachsehen: <code>claude auto-mode defaults</code> druckt die eingebauten Regeln, <code>claude auto-mode config</code> die <strong>wirksame</strong> Konfiguration samt eigener Einträge.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/auto-mode-config</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-stream icon-large"></i> Die Stufen im Klassifizierer</h2>
+                <div class="lead"><p>Innerhalb des Klassifizierers gilt eine eigene Rangfolge &mdash; und die vierte Stufe ist die interessante.</p></div>
+<div class="dg-wrap">
+<div class="layers" style="width:94%;">
+<div class="tool">nichts hebt es auf</div><div class="lay" style="min-width:190px;padding:7px 16px;background:#c0392b;"><b>hard_deny</b><span>blockt unbedingt</span></div><div class="acc" style="color:#7a2233;">Absicht und allow greifen nicht</div>
+<div class="tool">allow oder Absicht</div><div class="lay" style="min-width:190px;padding:7px 16px;background:#e94560;"><b>soft_deny</b><span>blockt als Nächstes</span></div><div class="acc" style="color:#a02a3d;">kann aufgehoben werden</div>
+<div class="tool">passende Regel</div><div class="lay" style="min-width:190px;padding:7px 16px;background:#0f3460;"><b>allow</b><span>hebt soft-Regeln auf</span></div><div class="acc">als Ausnahme</div>
+<div class="tool">eure Nachricht</div><div class="lay" style="min-width:190px;padding:7px 16px;background:#e67e22;"><b>ausdrückliche Absicht</b><span>hebt den Rest auf</span></div><div class="acc" style="color:#a05512;">nur wenn sie <strong>genau</strong> die anstehende Handlung nennt</div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#c0392b;border-radius:2px;"></span>unbedingt</span><span><span class="sw" style="width:11px;height:11px;background:#e67e22;border-radius:2px;"></span>vom Menschen aufhebbar</span></div>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> „Räum das Repository auf" erlaubt <strong>kein</strong> Force-Push.<br>„Force-push diesen Branch" erlaubt es.<br>Allgemeine Aufträge zählen nicht als Absicht.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/auto-mode-config</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-exclamation-triangle icon-large"></i> Auto-Mode ist keine Grenze</h2>
+                <div class="lead"><p>Die Einträge aller Ebenen werden <strong>zusammengeführt</strong>.<br>Eine Entwicklerin kann Firmen-Einträge nicht entfernen &mdash; aber sie kann sie aushebeln.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Ein selbst hinzugefügtes <code>allow</code> hebt ein <code>soft_deny</code> der Organisation auf</strong>, weil allow-Regeln innerhalb des Klassifizierers als Ausnahmen wirken.</li>
+                            <li><strong>Die Doku sagt es selbst:</strong> „additive, not a hard policy boundary."</li>
+                            <li><strong>Wer eine echte Grenze braucht</strong>, nimmt <code>permissions.deny</code> in den Managed Settings &mdash; das blockt, bevor der Klassifizierer befragt wird.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.45em;">
+                    <span class="c"># Organisation setzt:</span><br>
+                    <span class="k">soft_deny</span>: git push --force<br>
+                    <br>
+                    <span class="c"># Entwicklerin setzt bei sich:</span><br>
+                    <span class="k">allow</span>: git push --force<br>
+                    <br>
+                    <span class="hl"># Ergebnis: erlaubt.</span><br>
+                    <span class="c"># allow wirkt im Klassifizierer als</span><br>
+                    <span class="c"># Ausnahme -- "additive, not a hard</span><br>
+                    <span class="c"># policy boundary"</span><br>
+                    <br>
+                    <span class="c"># echte Grenze, Managed Settings:</span><br>
+                    <span class="k">"deny"</span>: [<span class="s">"Bash(git push --force *)"</span>]
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Das ist die Folie, die man einer Sicherheitsabteilung zeigt.<br><strong>Der Klassifizierer ist Komfort, nicht Kontrolle.</strong> Er senkt Abfragemüdigkeit; er ersetzt keine Richtlinie.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/auto-mode-config</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-flag-checkered icon-large"></i> Erweiterung 3 in fünf Sätzen</h2>
+                <div class="lead"><p>Was von diesem Deck hängenbleiben soll.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>deny, ask, allow &mdash; und Spezifität zählt nicht.</strong> Ein breites deny kann keine Ausnahme tragen.</li>
+                    <li><strong>Das Leerzeichen vor dem Stern entscheidet</strong>, und Wrapper werden vorher entfernt. Umgebungs-Runner nicht: <code>Bash(devbox run *)</code> erlaubt alles.</li>
+                    <li><strong><code>curl</code> zu verbieten verhindert keinen Netzzugriff</strong>, sondern einen Weg. Argument-Muster halten nicht.</li>
+                    <li><strong>Ein einzelner Schrägstrich ist kein absoluter Pfad</strong>, und dieselbe Pfadregel trifft als deny tiefer als als allow.</li>
+                    <li><strong>Auto-Mode ist Komfort, nicht Kontrolle.</strong> Die echte Grenze ist <code>permissions.deny</code> in Managed Settings.</li>
+                </ol>
+            </section>
+
+            <section id="glossar">
+                <h2><i class="las la-book icon-large"></i> Glossar <i class="las la-book"></i> <span class="gl-badge"><i class="las la-book"></i> Glossar</span></h2>
+                <div class="glossar">
+                    <div class="gl-item" data-term="Permission-Regel" data-quelle="&lt;i class=&quot;las la-user-shield&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 3">
+                        <span class="gl-term">Permission-Regel</span>
+                        <span class="gl-def">Ein Eintrag der Form <code>Werkzeug</code> oder <code>Werkzeug(Muster)</code> in <code>allow</code>, <code>ask</code> oder <code>deny</code>. Durchgesetzt von Claude Code selbst, <strong>nicht</strong> vom Modell.</span>
+                    </div>
+                    <div class="gl-item" data-term="Permission Prompt" data-quelle="&lt;i class=&quot;las la-user-shield&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 3">
+                        <span class="gl-term">Permission Prompt</span>
+                        <span class="gl-def">Die Rückfrage, die Claude Code stellt, wenn keine Regel greift. Die dort angebotene Regel landet auf Wunsch dauerhaft in den Settings &mdash; meist als Präfixmuster.</span>
+                    </div>
+                    <div class="gl-item" data-term="Klassifizierer (Auto-Mode)" data-quelle="&lt;i class=&quot;las la-user-shield&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 3">
+                        <span class="gl-term">Klassifizierer (Auto-Mode)</span>
+                        <span class="gl-def">Ein zweites Tor <em>nach</em> den Permission-Regeln, das unumkehrbare, zerstörende und nach außen führende Handlungen blockt. Gesteuert über Prosa-Regeln in <code>autoMode</code>. Komfort, keine Richtliniengrenze.</span>
+                    </div>
+                    <div class="gl-item" data-term="Managed Settings" data-quelle="&lt;i class=&quot;las la-user-shield&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 3">
+                        <span class="gl-term">Managed Settings</span>
+                        <span class="gl-def">Von der Organisation ausgerollte Konfiguration, die keine andere Ebene überschreiben kann &mdash; auch kein Kommandozeilenargument. Einzige Ebene, auf der bestimmte Sperrschlüssel gelten.</span>
+                    </div>
+                    <div class="gl-item" data-term="Workspace Trust" data-quelle="&lt;i class=&quot;las la-user-shield&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 3">
+                        <span class="gl-term">Workspace Trust</span>
+                        <span class="gl-def">Die Bestätigung, dass man einem Projektverzeichnis vertraut. Erst danach wirken <code>allow</code>-Regeln und zusätzliche Verzeichnisse aus der Projektkonfiguration. <code>deny</code> und <code>ask</code> sind davon unberührt.</span>
+                    </div>
+                    <div class="gl-item" data-term="MCP (Model Context Protocol)" data-quelle="&lt;i class=&quot;las la-user-shield&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 3">
+                        <span class="gl-term">MCP (Model Context Protocol)</span>
+                        <span class="gl-def">Offenes Protokoll, über das Claude Code fremde Systeme als Werkzeuge anbindet. Für Permissions relevant, weil MCP-Werkzeuge eigene Regelformen haben: <code>mcp__server</code> für alle Werkzeuge eines Servers, <code>mcp__server__tool</code> für eines.</span>
+                    </div>
+                    <div class="gl-item" data-term="Sandbox" data-quelle="&lt;i class=&quot;las la-user-shield&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 3">
+                        <span class="gl-term">Sandbox</span>
+                        <span class="gl-def">Durchsetzung auf Betriebssystemebene für Dateisystem und Netz, die <strong>nur</strong> Bash-Befehle und deren Child-Processes betrifft. Hält auch dann, wenn die Entscheidung des Modells unterlaufen wurde.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Erweiterung 3 · Permissions &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

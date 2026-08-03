@@ -1,0 +1,708 @@
+/* ============================================
+   CGS Claude-Code-Training — Deck-Komponenten
+   Ergänzt theme.css. Immer NACH theme.css laden.
+
+   Alle 10 Modul-Decks benutzen ausschließlich diese
+   Klassen — keine deck-lokalen <style>-Blöcke für
+   Dinge, die hier schon existieren.
+   ============================================ */
+
+:root {
+    --cc-accent:  #e94560;   /* CGS-Highlight  */
+    --cc-dark:    #1a1a2e;
+    --cc-blue:    #0f3460;   /* dunkles Navy: Prozess-Kaesten der dg-Grammatik */
+    /* CGS-Markenfarben (Corporate Design) */
+    --cgs-blue:   #5489BF;   /* rgb(84,137,191)  — Ziffern-Badges, Tabellenkoepfe */
+    --cgs-grey:   #666666;   /* rgb(102,102,102) — neutrale Flaechen */
+    --cc-ok:      #27ae60;
+    --cc-warn:    #e67e22;
+    --cc-bad:     #c0392b;
+    --cc-muted:   #7f8c8d;
+    --cc-agent:   #6c5ce7;   /* alles, was der Agent tut */
+}
+
+/* ---- Versionsstempel: versionsabhängige Angaben ----
+   Pflicht laut CLAUDE.md für alles, was sich mit dem Tool ändern kann. */
+/* Pruefvermerk: die .stamp-Divs in den Folien sind reine Datentraeger —
+   angezeigt wird ihr Inhalt im viewport-fixen .stamp-dock (cgs-slides.js)
+   in der Footer-Zeile, rechts vom Footer-Text, links der Nav-Icons.
+   (Sections selbst nie positionieren — macht alle Folien leer, lessons.md.) */
+.reveal .stamp { display: none; }
+.stamp-dock {
+    position: fixed;
+    bottom: 12px;
+    right: 150px;                     /* deutlich links der reveal-Pfeile */
+    z-index: 120;
+    border: 1px dashed var(--cc-warn);
+    background: rgba(255, 252, 246, 0.95);
+    border-radius: 5px;
+    padding: 1px 8px;
+    font-size: 11px;
+    color: #7d5a2b;
+    max-width: 40vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.stamp-dock::before {
+    content: '\f017';                 /* la-clock */
+    font-family: 'Line Awesome Free';
+    font-weight: 900;
+    margin-right: 6px;
+    color: var(--cc-warn);
+}
+
+/* ---- Mermaid-Diagramme ---------------------------------------------------
+   Mermaid skaliert per Vorgabe auf die volle Breite und wird dabei beliebig
+   hoch. Auf einer 1280x720-Folie muss die HOEHE die Grenze sein, nicht die
+   Breite -- sonst laeuft das Diagramm unter die Fusszeile. */
+.reveal .mermaid { background: none; text-align: center; margin: 4px auto; }
+/* Mermaid misst die Kaesten mit 16px. reveal.js vererbt seine eigene, viel
+   groessere Schriftgroesse in die HTML-Labels -- dann ist der Text breiter als
+   der Kasten und wird abgeschnitten. Deshalb hier festnageln. */
+.reveal .mermaid foreignObject div,
+.reveal .mermaid .nodeLabel,
+.reveal .mermaid .edgeLabel,
+.reveal .mermaid .cluster-label {
+    font-size: 16px !important;
+    line-height: 1.35 !important;
+}
+/* Rundungsfehler beim Messen schneiden sonst das letzte Zeichen ab. */
+.reveal .mermaid foreignObject { overflow: visible; }
+.reveal .mermaid svg {
+    max-height: 340px;                /* Rest: Ueberschrift, Lead, Text, Fusszeile */
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+/* ---- Herkunfts-/Arbeitsvermerk (.mark) ----------------------------------
+   Kleiner, stiller Merker fuer die Redaktion: woher stammt diese Folie, welcher
+   Entwurf, welcher Arbeitsstand. Bewusst anders als der .stamp (Pruefvermerk):
+   grau statt bernstein, unten LINKS neben der Foliennummer. */
+.reveal .mark { display: none; }
+.mark-dock {
+    position: fixed;
+    bottom: 12px;
+    left: 82px;                       /* rechts neben der Foliennummer */
+    z-index: 120;
+    border: 1px solid #d6dae0;
+    background: rgba(248, 249, 251, 0.95);
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: #7b838f;
+    white-space: nowrap;
+}
+.mark-dock::before {
+    content: '\f02b';                 /* la-tag */
+    font-family: 'Line Awesome Free';
+    font-weight: 900;
+    margin-right: 5px;
+    opacity: 0.65;
+}
+
+/* ---- Deck-Navigation: zwei Buttons oben rechts (via cgs-slides.js injiziert) ----
+   1) la-home  -> zur ersten Folie dieses Decks    2) la-th-large -> Startseite (alle Kapitel).
+   Logo sitzt oben links, daher ist die rechte obere Ecke frei. */
+.deck-nav {
+    position: fixed;
+    top: 16px;
+    right: 20px;
+    z-index: 120;
+    display: flex;
+    gap: 8px;
+}
+.deck-nav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #d3dae4;
+    color: var(--cc-blue);
+    font-size: 17px;
+    text-decoration: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    transition: background 0.15s, color 0.15s;
+}
+.deck-nav-btn:hover {
+    background: var(--cc-blue);
+    color: #fff;
+}
+
+/* ---- Prompt-Boxen: Prompts sind Lehrmaterial, nie paraphrasiert ----
+   Ruhige Fläche wie .codeblock — KEIN Farbstreifen, KEIN getönter Hintergrund
+   (Regel „Info-Kästen": Semantik steckt im Label-Icon, nicht in der Fläche).
+   AUTOREN-REGEL: der Prompt-Text steht wegen `white-space: pre-wrap` bündig am
+   Zeilenanfang der HTML-Quelle — KEINE <br> und KEINE Einrückung, sonst rendert
+   die Quelltext-Einrückung als führende Leerzeichen mit. */
+.prompt {
+    border: 1px solid #d7dde5;
+    background: #f6f7f9;
+    padding: 10px 14px;
+    margin: 12px auto;
+    text-align: left;
+    max-width: 100%;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.6em;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    border-radius: 4px;
+}
+.prompt-label {
+    display: block;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 0.85em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    opacity: 0.75;
+}
+/* Vorher/Nachher: Unterschied trägt das Label-Icon, nicht die Fläche */
+.prompt.bad  .prompt-label { color: var(--cc-bad); opacity: 1; }
+.prompt.good .prompt-label { color: var(--cc-ok); opacity: 1; }
+
+/* ---- Karten-Raster (Primitive, Optionen, Vergleiche) ---- */
+/* Kachel-Stil "Große Ziffer" (Styleguide-Entscheid 2026-07-22, _drafts/kachel-styles.html
+   Variante D): flache Fläche, große halbtransparente Serifenziffer als Wasserzeichen
+   (CSS-Counter, automatisch), blauer Titel, KEINE Icons im Titel — bewusst kein
+   "LLM-Look" (keine Rundungen, keine Akzent-Oberkante, keine Schatten). */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    max-width: 92%;
+    margin: 10px auto;
+    text-align: left;
+    counter-reset: kachel;
+}
+.card {
+    counter-increment: kachel;
+    position: relative;
+    background: #f5f6f8;
+    padding: 12px 14px 11px 54px;
+    font-size: 0.62em;
+    line-height: 1.4;
+}
+.card::before {
+    content: counter(kachel);
+    position: absolute; left: 10px; top: 3px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 2.5em; font-weight: 800; line-height: 1;
+    color: rgba(15,52,96,0.16);
+}
+.card h4 { margin: 0 0 4px 0; font-size: 1.05em; color: var(--cc-blue);
+           /* Deutsche Komposita in schmalen Kacheln: lieber trennen als mitten
+              im Wort umbrechen (RANDBEDINGUNG-EN). Greift nur, wenn es klemmt. */
+           hyphens: auto; overflow-wrap: break-word; }
+.card h4 i { display: none; }        /* Ziffer ersetzt das Titel-Icon */
+.card i  { color: var(--cc-blue); margin-right: 6px; }
+.card p  { margin: 0; color: #555; }
+
+/* ---- Quellcode-/Config-Bloecke: globaler Standard ----
+   Dunkelgrau (nicht schwarz), zentral gepflegt. Farbrollen:
+   .c = Kommentar/gedimmt, .k = Schluessel/Keyword, .s = String, .hl = Hervorhebung/Warnung */
+.codeblock {
+    background: #eceff4;               /* helles Grau, dunkle Schrift — kein Dark-Theme */
+    color: #2c3e50;
+    border: 1px solid #d3dae4;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-family: 'Consolas', 'Menlo', monospace;
+    font-size: 0.5em;
+    line-height: 1.6;
+    text-align: left;
+    max-width: 88%;
+    margin: 8px auto;
+    overflow: hidden;
+}
+.codeblock .c  { color: #8a94a4; }
+.codeblock .k  { color: var(--cc-blue); font-weight: 600; }
+.codeblock .s  { color: #1e7a44; }
+.codeblock .hl { color: #c0392b; font-weight: 700; }
+
+/* ---- Aufzaehlungs-Standard: dezente Merkpunkte-Liste ----
+   DER Default fuer Merkpunkte auf Inhaltsfolien (Anatomie-Regel).
+   Ruhige blaue Ziffer statt dunkler Nummern-Kaestchen; .steps bleibt
+   fuer Workflow-Ketten und das TOC reserviert. */
+ol.punkte, ul.punkte {
+    list-style: none;
+    counter-reset: pkt;
+    max-width: 88%;
+    margin: 8px auto;
+    padding: 0;
+    text-align: left;
+    font-size: 0.62em;
+    line-height: 1.45;
+}
+ol.punkte li, ul.punkte li {
+    counter-increment: pkt;
+    position: relative;
+    padding: 4px 0 4px 32px;
+    border-bottom: 1px solid #eef1f4;
+}
+ol.punkte li::before {
+    content: counter(pkt) '.';
+    position: absolute; left: 6px; top: 4px;
+    color: var(--cc-blue); font-weight: 700;
+    font-family: Georgia, 'Times New Roman', serif;
+}
+ul.punkte li::before {
+    content: '\2013';                 /* Halbgeviertstrich */
+    position: absolute; left: 10px; top: 4px;
+    color: var(--cc-blue); font-weight: 700;
+}
+ol.punkte li strong, ul.punkte li strong { color: var(--cc-dark); }
+/* in .small verschachtelt nicht doppelt skalieren (Ein-Groessen-Regel) */
+.small ol.punkte, .small ul.punkte { font-size: 1em; }
+/* zweispaltig, wenn die Folie sonst zu hoch wird */
+ol.punkte.cols2, ul.punkte.cols2 { column-count: 2; column-gap: 30px; }
+ol.punkte.cols2 li, ul.punkte.cols2 li { break-inside: avoid; }
+
+/* ---- Eingangssatz: der eine allgemeine Satz der Folie ----
+   Laeuft ueber die volle Breite OBERHALB der Spalten (Anatomie-Regel).
+   Hervorhebung ueber Gewicht + Haarlinie, nicht ueber Groesse. */
+.lead {
+    /* width statt nur max-width: sonst schrumpft der Kasten bei kurzem Text auf
+       seine Textbreite und die Haarlinie darunter beginnt bei jeder Folie
+       woanders. Feste Breite = gleiche Kante auf allen Folien. */
+    width: 94%;
+    max-width: 94%;
+    margin: 4px auto 8px;
+    text-align: left;
+    font-size: 0.62em;
+    font-weight: 500;
+    color: var(--cc-dark);
+    padding-bottom: 7px;
+    border-bottom: 1px solid #e5e8ee;
+}
+.lead p { margin: 0; }
+
+/* ---- Duo-Layout: Merkpunkte links, Anker (Code/Baum/Grafik) rechts ----
+   Bevorzugte Anordnung der Anatomie-Regel. Der Code-Anker darf kleiner
+   gesetzt sein als der Folientext (einzige erlaubte Abweichung). */
+.duo {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 22px;
+    max-width: 94%;
+    margin: 8px auto;
+    align-items: start;
+    text-align: left;
+}
+.duo ol.punkte, .duo ul.punkte { max-width: 100%; margin: 4px 0; }
+.duo .codeblock, .duo .tree { max-width: 100%; margin: 0; }
+
+/* ---- Nummerierte Schrittkette (Phasen-Workflow) ---- */
+.steps { max-width: 88%; margin: 8px auto; text-align: left; font-size: 0.62em; }
+.step {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 12px;
+    align-items: baseline;
+    padding: 5px 0;
+    border-bottom: 1px solid #eef1f4;
+}
+.step .num {
+    background: var(--cgs-blue); color: #fff;
+    border-radius: 4px; text-align: center;
+    font-weight: 600; font-size: 0.85em; padding: 2px 0;
+}
+.step.gate .num { background: var(--cc-accent); }
+.step.human .num { background: var(--cc-warn); }
+.step .what { color: #333; }
+.step .what strong { color: var(--cc-dark); }
+
+/* ---- Gate-Badge ---- */
+.gate-badge {
+    display: inline-block;
+    background: var(--cc-accent); color: #fff;
+    border-radius: 3px; padding: 1px 7px;
+    font-size: 0.75em; letter-spacing: 0.04em;
+    margin-left: 6px; vertical-align: middle;
+}
+.gate-badge.human { background: var(--cc-warn); }
+
+/* ---- Gegenüberstellung links/rechts ---- */
+.split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    max-width: 92%;
+    margin: 10px auto;
+    text-align: left;
+    font-size: 0.66em;
+}
+/* Gegenüberstellungs-Variante derselben Box: gleiche ruhige Flaeche wie .merksatz,
+   pos/neg nur ueber die Icon-Farbe (gruen la-check-circle / rot la-ban = NOGO). */
+.split > div { padding: 10px 14px; border-radius: 6px; background: #f6f7f9; border: 1px solid #e5e8ee; }
+.split h4 { margin: 0 0 6px 0; font-size: 1.05em; color: var(--cc-dark); }
+.split h4 i { margin-right: 6px; }
+.split .pos h4 i { color: var(--cc-ok); }
+.split .neg h4 i { color: var(--cc-bad); }
+
+/* ---- Merksatz / Kernaussage ----
+   Bewusst dezent: ruhige graue Flaeche, feiner Rahmen, KEIN farbiger
+   Seitenstrich (das waere der klassische LLM-Callout-Look). Die Semantik
+   traegt allein das farbige Icon. */
+.merksatz {
+    background: #f6f7f9;
+    border: 1px solid #e5e8ee;
+    padding: 12px 18px;
+    margin: 14px auto;
+    /* Gleiche Begruendung wie bei .lead: feste Breite, damit der Kasten auf
+       jeder Folie dieselbe Kante hat. */
+    width: 88%;
+    max-width: 88%;
+    text-align: left;
+    /* Gleiche Groesse wie .lead, .small und ol.punkte (0.62em). Bis 2026-08-03
+       stand hier 0.72em -- der Kasten war damit sichtbar groesser als der
+       Fliesstext derselben Folie, und genau das war der Bruch, den man auf
+       jeder zweiten Folie gesehen hat. Ein-Groessen-Regel, CLAUDE.md. */
+    font-size: 0.62em;
+    border-radius: 6px;
+}
+.merksatz i { color: var(--cc-accent); margin-right: 8px; }
+/* Der letzte sichtbare Kasten einer Folie sitzt am Fuss, nicht mitten im
+   zentrierten Block. Die Klasse setzt der Generator; margin-top:auto gewinnt
+   in der Flex-Column gegen justify-content:center. */
+.merksatz.bodenkasten { margin-top: auto; margin-bottom: 0; }
+/* Der Inhalt DAZWISCHEN bleibt mittig: das erste Element nach der Ueberschrift
+   bekommt ebenfalls margin-top:auto, die beiden auto-Margins teilen den freien
+   Platz. (space-between hatte den Text an die Kopfzone gedrueckt -- Trainer
+   2026-08-03: "page text ist jetzt oben statt mittig".) */
+.reveal .slides section:not(.section-slide):has(> .merksatz.bodenkasten)
+    > h2:first-child + *:not(.merksatz) {
+    margin-top: auto;
+}
+/* Groessen-Varianten — KEINE Inline-font-sizes auf .merksatz verwenden:
+   sm = identisch mit dem Standard (Altbestand, darf stehen bleiben),
+   xs = sehr dichte Folien (Diagramm + Kasten), lg = Hero-Aussagen. */
+.merksatz.sm { font-size: 0.62em; }
+.merksatz.xs { font-size: 0.54em; }
+.merksatz.lg { font-size: 0.8em; }
+/* Semantik-Varianten — nur das Icon wechselt Farbe, die Box bleibt immer gleich.
+   Standard-Icons (STYLEGUIDE): Kernaussage la-key (Accent) · tool la-tools (Blau) ·
+   nogo la-ban (Rot) · tipp la-lightbulb (Gruen) · agent (Lila) · neutral (Grau) */
+.merksatz.neutral i { color: var(--cc-muted); }
+.merksatz.agent i { color: var(--cc-agent); }
+.merksatz.tool i { color: var(--cc-blue); }
+.merksatz.nogo i { color: var(--cc-bad); }
+.merksatz.tipp i { color: var(--cc-ok); }
+
+/* ---- Incident-Kasten: "diese Regel hat einen Auslöser" ---- */
+.incident {
+    border: 1px solid #d6dbe0;
+    border-left: 4px solid var(--cc-muted);
+    background: #f8f9fa;
+    padding: 10px 16px;
+    margin: 12px auto;
+    max-width: 88%;
+    text-align: left;
+    font-size: 0.6em;
+    border-radius: 0 6px 6px 0;
+}
+.incident .datum {
+    font-weight: 600; color: var(--cc-dark);
+    letter-spacing: 0.03em; margin-right: 8px;
+}
+.incident .lehre { display: block; margin-top: 5px; color: var(--cc-accent); font-weight: 600; }
+
+/* ---- Übungs-Slide ---- */
+.uebung {
+    border: 2px solid var(--cc-ok);
+    border-radius: 8px;
+    background: #f4fbf7;
+    padding: 14px 20px;
+    max-width: 88%;
+    margin: 10px auto;
+    text-align: left;
+    font-size: 0.66em;
+}
+.uebung h3 { margin: 0 0 8px 0; color: var(--cc-ok); }
+.uebung .ziel {
+    margin-top: 10px; padding-top: 8px;
+    border-top: 1px dashed #b7e0c8;
+    font-size: 0.95em;
+}
+.uebung .ziel strong { color: var(--cc-ok); }
+
+/* ---- Agent-Loop-Diagramm ---- */
+.loop {
+    display: flex; justify-content: center; align-items: center;
+    gap: 6px; flex-wrap: wrap; margin: 16px auto;
+}
+.loop .node {
+    border: 2px solid var(--cc-agent); border-radius: 6px;
+    padding: 7px 14px; background: #fff;
+    font-size: 0.6em; min-width: 100px; text-align: center;
+}
+.loop .node.human { border-color: var(--cc-warn); background: #fff9f0; }
+.loop .arrow { color: #aaa; font-size: 1.3em; }
+
+/* ---- Kompakte Tabellen ---- */
+/* Folien-Sections sind Flex-Container: ohne flex-shrink:0 staucht der Browser die
+   Tabelle und schneidet die letzte Zeile samt Unterkante ab. */
+.reveal .slides section > table { flex-shrink: 0; }
+/* Bei border-collapse zeichnet jede Trennlinie die Folgezeile — die letzte Zeile
+   hat keine, die Tabelle endet sonst offen. */
+.reveal table { border-bottom: 1px solid #ddd; }
+.reveal table.compact { font-size: 0.58em; max-width: 94%; margin: 8px auto; }
+.reveal table.compact th { background: var(--cgs-blue); color: #fff; }
+.reveal table.compact td { vertical-align: top; }
+
+/* ---- Kleine Helfer ---- */
+.small     { font-size: 0.62em; }
+.muted     { color: var(--cc-muted); }
+.left-80   { text-align: left; max-width: 82%; margin: 0 auto; }
+.ok    i, i.ok    { color: var(--cc-ok); }
+.bad   i, i.bad   { color: var(--cc-bad); }
+.warn  i, i.warn  { color: var(--cc-warn); }
+
+/* ============================================
+   Diagramm-Grammatik (UML-ähnlich, wiederverwendbar)
+   Prozess = Kasten der Arbeit · Daten = Parallelogramm ·
+   Kontextfenster = vertikales Slot-Array.
+   Reines Flexbox — kein absolutes Layout.
+   ============================================ */
+.dg {
+    display: flex; align-items: center; justify-content: center;
+    gap: 16px; flex-wrap: wrap; max-width: 96%; margin: 12px auto;
+}
+.dg-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.dg-cap {
+    font-size: 0.42em; text-transform: uppercase; letter-spacing: 0.07em;
+    color: var(--cc-muted); font-weight: 700;
+}
+.dg-arr { color: #8a97a8; font-size: 1.3em; }
+
+/* Prozess — der Kasten, der die Arbeit macht */
+.dg-proc {
+    background: var(--cc-blue); color: #fff; border-radius: 8px;
+    padding: 12px 18px; font-size: 0.6em; font-weight: 600; text-align: center;
+    box-shadow: 0 2px 7px rgba(15,52,96,0.28); min-width: 120px;
+}
+/* Spezifitaet mit Absicht: der globale Setzer `.reveal .las` (theme.css) faerbt
+   JEDES Line-Awesome-Icon in --cgs-accent = #0f3460 -- und das ist exakt die
+   Fuellfarbe von .dg-proc. Die Icons waren dadurch unsichtbar, in 6 Decks und
+   seit es die dg-Grammatik gibt. Gefunden 2026-08-02 beim Bau der ext-06-Diagramme.
+   `.dg-proc i` allein verliert (0,1,1) gegen (0,2,0) -- deshalb `.reveal` davor. */
+.reveal .dg-proc i { color: var(--cc-accent); margin-right: 6px; }
+.reveal .dg-actor i { color: var(--cc-agent); }
+.dg-proc .sub { display: block; font-weight: 400; font-size: 0.82em; opacity: 0.82; margin-top: 3px; }
+.dg-proc.stack { padding: 10px 12px; }
+.dg-proc .dg-layer {
+    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 5px; padding: 5px 10px; margin-top: 5px; font-weight: 500;
+    font-size: 0.92em;
+}
+.dg-proc .dg-layer.accent { border-color: var(--cc-agent); }
+
+/* Daten — Parallelogramm */
+.dg-data {
+    background: #eef3f8; border: 1.5px solid #9db4d6; color: #2c3e50;
+    font-size: 0.58em; padding: 10px 18px; transform: skewX(-11deg);
+    border-radius: 4px; text-align: center;
+}
+.dg-data > span { display: block; transform: skewX(11deg); }
+.dg-data .lbl { display: block; font-size: 0.8em; color: #5b6b85; }
+.dg-data.out { background: #fdeef1; border-color: var(--cc-accent); color: #7a2233; }
+
+/* Kontextfenster — vertikales Slot-Array */
+.dg-slots {
+    display: flex; flex-direction: column; border: 1.5px solid #b9c6da;
+    border-radius: 6px; overflow: hidden; font-size: 0.46em; min-width: 168px;
+    box-shadow: 0 2px 6px rgba(15,52,96,0.10);
+}
+.dg-slots .sh {
+    background: #5b6b85; color: #fff; padding: 5px 8px; font-weight: 700;
+    text-align: center; letter-spacing: 0.04em; font-size: 1.02em;
+}
+.dg-slot { display: flex; align-items: center; gap: 8px; padding: 5px 9px; border-top: 1px solid #e6ebf1; }
+.dg-slot .idx { color: #aab3bf; font-family: 'Consolas', monospace; min-width: 20px; text-align: right; }
+.dg-slot.sys  { background: var(--cgs-blue); color: #fff; }
+.dg-slot.hist { background: #eef3f8; color: #2c3e50; }
+.dg-slot.inp  { background: #fdeef1; color: #7a2233; font-weight: 600; }
+.dg-slot.free { color: #aab3bf; font-style: italic; }
+
+/* Akteur (Mensch) — UML-Actor-artig */
+.dg-actor { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--cc-dark); font-size: 0.56em; font-weight: 600; }
+.dg-actor i { font-size: 2.2em; color: var(--cc-agent); }
+
+/* Kompaktvariante + Loop-Rahmen + Input-Vektoren (für dichte Diagramme) */
+.dg.compact { gap: 11px; }
+.dg.compact .dg-proc { font-size: 0.52em; padding: 9px 13px; min-width: 96px; }
+.dg.compact .dg-proc.stack { padding: 8px 11px; }
+.dg.compact .dg-data { font-size: 0.5em; padding: 8px 14px; }
+.dg.compact .dg-arr { font-size: 1.1em; }
+
+.dg-vecs { display: flex; flex-direction: column; gap: 3px; align-items: center; }
+.dg-vecs .cell { width: 64px; height: 13px; border-radius: 3px; background: linear-gradient(90deg, var(--cc-agent), #9db4d6); opacity: 0.85; }
+
+/* Zone — physische Grenze (lokale Maschine vs. Cloud). Kein Loop: durchgezogener
+   neutraler Rahmen mit Label, damit die gestrichelte Loop-Semantik eindeutig bleibt. */
+/* Schichten-Diagramm: gestapelte Ebenen mit Eingang (womit) und Ausgang (woran fertig).
+   Liest sich je Zeile von links nach rechts: Werkzeug -> Ebene -> Abnahme. */
+.layers {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 3px 12px;                     /* eng: die Ebenen sollen als Stapel lesen */
+    align-items: center;
+    width: 92%;
+    margin: 8px auto;
+}
+.layers .lay {
+    box-sizing: border-box;
+    background: var(--cc-blue); color: #fff;
+    border-radius: 5px; padding: 9px 20px; text-align: center; min-width: 300px;
+    border-top: 1px solid rgba(255,255,255,0.22);
+    box-shadow: 0 2px 7px rgba(15, 52, 96, 0.28);
+}
+.layers .lay b { display: block; font-size: 0.58em; letter-spacing: 0.03em; }
+.layers .lay span { display: block; font-size: 0.46em; opacity: 0.85; margin-top: 2px; }
+/* Pfad-Chips auf dem dunklen Ebenenblock: der globale code-Stil setzt hellen
+   Grund mit hellem Text und verschwindet dort fast. */
+.layers .lay code { background: rgba(255,255,255,0.16); color: #fff; padding: 1px 5px; }
+.layers .tool, .layers .acc { font-size: 0.44em; line-height: 1.35; }
+.layers .tool { text-align: right; color: #5b6b85; }
+.layers .acc  { text-align: left;  color: #1e7a44; font-weight: 600; }
+.layers .tool i, .layers .acc i { color: #8a97a8; }
+/* Pyramiden-Variante: die Breite trägt die Aussage — unten breit (trägt alles),
+   oben schmal (ein Use Case). Breite je Stufe inline setzen. */
+.layers.pyra { gap: 4px 12px; grid-template-columns: 1fr 42% 1fr; }
+.layers.pyra .lay { min-width: 0; margin: 0 auto; }
+
+.dg-zone {
+    position: relative; display: inline-flex; align-items: center; gap: 12px;
+    border: 1.5px solid #c3cddb; border-radius: 10px; padding: 18px 14px 12px;
+    background: #fbfcfd;
+}
+.dg-zone > .zone-badge {
+    position: absolute; top: -10px; left: 14px;
+    background: #fff; border: 1px solid #c3cddb; border-radius: 20px;
+    padding: 1px 10px; font-size: 0.38em; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.07em; color: var(--cc-muted);
+}
+/* senkrechte Kette statt waagrechter Reihe */
+.dg.vert { flex-direction: column; }
+
+.dg-loop { position: relative; display: flex; align-items: center; gap: 10px;
+    border: 2px dashed var(--cc-agent); border-radius: 12px; padding: 17px 14px 11px; }
+.dg-loop > .loop-badge { position: absolute; top: -11px; left: 16px; background: #f5f4ff;
+    color: var(--cc-agent); font-size: 0.4em; font-weight: 700; letter-spacing: 0.04em;
+    padding: 2px 9px; border: 1px solid var(--cc-agent); border-radius: 10px; white-space: nowrap; }
+.dg-loop-back { text-align: center; color: var(--cc-agent); font-size: 0.48em; margin: 4px auto 0; font-weight: 600; }
+.dg-loop-back i { margin-right: 5px; }
+
+.dg-legend-bottom { display: flex; gap: 16px; justify-content: flex-end; font-size: 0.44em;
+    color: var(--cc-muted); max-width: 92%; margin: 6px auto 0; }
+
+/* Legende IMMER innerhalb der Grafik, rechts unten (nicht am Seiten-Bottom) */
+.dg-wrap { position: relative; padding-bottom: 16px; }
+.dg-legend-in {
+    position: absolute; right: 4px; bottom: -2px;
+    display: flex; gap: 12px; align-items: center;
+    font-size: 0.4em; color: var(--cc-muted);
+    background: rgba(255,255,255,0.72); padding: 2px 8px; border-radius: 8px;
+}
+.dg-legend-in .sw { display: inline-block; vertical-align: middle; margin-right: 4px; }
+
+/* Glossar — markierte Begriffe (maschinenlesbar via data-term),
+   werden von scripts/build-glossary.py zu glossar.md gesammelt. */
+.glossar { max-width: 92%; margin: 10px auto; text-align: left; display: flex; flex-direction: column; gap: 8px; }
+.gl-item { display: grid; grid-template-columns: 210px 1fr; gap: 18px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid #eef1f4; }
+.gl-term { font-weight: 700; color: var(--cc-dark); font-size: 0.64em; }
+.gl-def  { font-size: 0.58em; color: #444; line-height: 1.42; }
+.gl-badge {
+    display: inline-block; background: var(--cc-agent); color: #fff; font-size: 0.4em;
+    font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+    padding: 2px 9px; border-radius: 10px; vertical-align: middle; margin-left: 10px;
+}
+
+/* Verteilungs-Balken (Wahrscheinlichkeit je Token) — CSS statt SVG */
+.dg-dist { display: flex; flex-direction: column; gap: 5px; min-width: 236px; }
+.dg-bar { display: grid; grid-template-columns: 84px 1fr 32px; align-items: center; gap: 8px; font-size: 0.5em; }
+.dg-bar .bl { text-align: right; color: #5b6b85; }
+.dg-bar .bt { height: 15px; border-radius: 3px; background: #edf1f5; overflow: hidden; }
+.dg-bar .bt > span { display: block; height: 100%; background: #b9c6da; border-radius: 3px; }
+.dg-bar .bp { color: #8a97a8; }
+.dg-bar.top .bl { color: var(--cc-dark); font-weight: 700; }
+.dg-bar.top .bt > span { background: var(--cc-accent); }
+.dg-bar.top .bp { color: var(--cc-accent); font-weight: 700; }
+
+/* 2D-Matrix -- waagrechte Phasen kreuzen senkrechte Baselines.
+   Gebaut fuer Modul 5 (das 2D-Modell aus cgsit-finance RFC-223). Als Tabelle
+   war das eine Liste von sechs Zeilen; die Diagonale, die die eigentliche
+   Aussage traegt ("jede Phase kreuzt GENAU EINE Baseline"), wird erst im
+   Raster sichtbar. Spaltenkoepfe sind die Phasen, Zeilenkoepfe die Baselines,
+   .mx ist das Kreuz mit Delta-Artefakt und Gate.
+   Spaltenzahl kommt per grid-template-columns inline von der Folie. */
+.dg-matrix { display: grid; gap: 3px; margin: 9px auto; font-size: 0.4em; width: 92%; }
+.dg-matrix .mh {
+    min-width: 0;
+    background: var(--cc-blue); color: #fff; border-radius: 5px 5px 0 0;
+    padding: 5px 3px; text-align: center; font-weight: 700;
+}
+.dg-matrix .mr {
+    background: #eef3f8; border: 1.5px solid #9db4d6; color: #2c3e50;
+    border-radius: 4px; padding: 4px 8px; text-align: right; font-weight: 600;
+}
+.dg-matrix .mc { border: 1px dashed #e0e6ed; border-radius: 4px; }
+.dg-matrix .mx {
+    min-width: 0; overflow-wrap: anywhere;
+    background: #fdeef1; border: 1.5px solid var(--cc-accent); color: #7a2233;
+    border-radius: 4px; padding: 3px 4px; text-align: center; line-height: 1.3;
+}
+.dg-matrix .mx b { display: block; font-weight: 700; }
+.reveal .dg-matrix .mx i { color: var(--cc-accent); }
+.dg-matrix .mcorner { font-size: 0.9em; color: var(--cc-muted); text-align: right;
+    align-self: end; padding-bottom: 4px; font-weight: 700; letter-spacing: 0.04em; }
+
+/* Gate-Marke zwischen zwei Prozesskaesten -- die Stelle, an der jemand oder
+   etwas zustimmen muss, bevor es weitergeht. .human faerbt das eine Gate um,
+   an dem ein Mensch steht; genau der Kontrast ist in Modul 5 die Aussage. */
+.dg-gate { display: flex; flex-direction: column; align-items: center; gap: 1px;
+    font-size: 0.36em; font-weight: 700; color: var(--cc-accent); text-align: center;
+    max-width: 74px; line-height: 1.25; }
+.reveal .dg-gate i { font-size: 1.6em; color: var(--cc-accent); }
+.dg-gate.human { color: var(--cc-warn); }
+.reveal .dg-gate.human i { color: var(--cc-warn); }
+
+/* Kommunikationstopologie -- drei Miniaturen nebeneinander, die zeigen, WER mit
+   WEM redet. Fuer Modul 5 ("Drei Wege zur Parallelitaet"): der Unterschied
+   zwischen Worktrees, Subagenten und Agent Teams ist raeumlich, nicht graduell.
+   Bewusst aus Flex und Line-Awesome-Pfeilen gebaut, nicht aus absolut
+   positionierten Linien -- handplatzierte Geometrie ist im Repo verboten. */
+.topo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; max-width: 94%; margin: 8px auto; }
+.topo .tp { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.topo .tp-pic { display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; height: 94px; }   /* fest, damit die drei Beschriftungen auf einer Linie sitzen */
+.topo .row { display: flex; gap: 7px; align-items: center; }
+.topo .nd { width: 26px; height: 26px; border-radius: 50%; background: var(--cc-blue); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 0.32em; font-weight: 700; }
+.topo .nd.lead { width: 31px; height: 31px; background: var(--cc-agent); }
+.reveal .topo .ar { color: #9db4d6; font-size: 0.72em; }
+.reveal .topo .ar.talk { color: var(--cc-agent); }
+.topo .tp-name { font-size: 0.46em; font-weight: 700; color: var(--cc-dark); }
+.topo .tp-say { font-size: 0.4em; color: var(--cc-muted); text-align: center; line-height: 1.35; }
+
+/* Glossar 2-spaltig (viele Begriffe auf einer Folie) */
+.glossar.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 26px; max-width: 94%; }
+.glossar.cols2 .gl-item { grid-template-columns: 116px 1fr; gap: 12px; padding: 5px 0; }
+.glossar.cols2 .gl-term { font-size: 0.5em; }
+.glossar.cols2 .gl-def { font-size: 0.44em; line-height: 1.36; }
+
+/* Dezenter Inline-Pfeil (ersetzt UTF8 → in Fließtext/Labels) */
+.ar { opacity: 0.5; font-size: 0.82em; margin: 0 3px; vertical-align: baseline; }
+
+/* Inhaltsverzeichnis-Links (klickbare .step-Zeilen) */
+a.toc-link { text-decoration: none; color: inherit; cursor: pointer; border-radius: 5px; }
+a.toc-link:hover { background: #f4f6fb; }
+a.toc-link .what strong { text-decoration: underline; text-decoration-color: var(--cc-accent); text-underline-offset: 3px; }
+a.toc-link:hover .what { color: var(--cc-accent); }

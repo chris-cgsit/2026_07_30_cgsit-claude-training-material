@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-drafting-compass" style="color:rgba(255,255,255,0.6);"></i> Erweiterung 1 — Skills im Detail</title>
+    <!-- GENERIERT aus slides-src/ext-01-skills/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-drafting-compass" style="color:rgba(255,255,255,0.6);"></i> Erweiterung 1 &middot; Skills im Detail &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-drafting-compass" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-drafting-compass" style="color:rgba(255,255,255,0.6);"></i> Erweiterung 1</h1>
+                <h2>Skills im Detail</h2>
+                <p>Vertiefung zu Modul 8 · Konfiguration, Lebenszyklus, Muster</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-konfig"><span class="num">1</span><span class="what"><strong>Konfiguration</strong> — Parameter nach Aufgabengebiet</span></a>
+                    <a class="step toc-link" href="#/s-lebenszyklus"><span class="num">2</span><span class="what"><strong>Lebenszyklus im Kontext</strong> — was bleibt, was <code>/compact</code> lässt</span></a>
+                    <a class="step toc-link" href="#/s-aufbau"><span class="num">3</span><span class="what"><strong>Aufbau und Freiheitsgrade</strong> — wie viel Vorschrift</span></a>
+                    <a class="step toc-link" href="#/s-muster"><span class="num">4</span><span class="what"><strong>Muster, die tragen</strong> — Checkliste, Loop, Template</span></a>
+                    <a class="step toc-link" href="#/s-code"><span class="num">5</span><span class="what"><strong>Code und Anti-Patterns</strong> — und warum ein Skill nicht zieht</span></a>
+                    <a class="step toc-link gate" href="#/glossar"><span class="num"><i class="las la-book"></i></span><span class="what"><strong>Glossar</strong> — Begriffe zum Nachschlagen</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-code icon-large"></i> Eine Zeile Frontmatter entscheidet das Verhalten</h2>
+                <div class="lead"><p>Vier Skills aus dem Begleitprojekt, jeder mit einer anderen Zeile im Frontmatter.<br>Links steht, was man <strong>hinschreibt</strong> &mdash; rechts, was man <strong>beobachten</strong> kann.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.46em;">
+                    <span class="c"># laeuft in EIGENEM Kontext, Ergebnis</span><br>
+                    <span class="c"># kommt zurueck, Suchmuell bleibt drin</span><br>
+                    <span class="k">context</span>: fork<br>
+                    <span class="k">agent</span>: Explore<br>
+                    <br>
+                    <span class="c"># nur der MENSCH darf starten</span><br>
+                    <span class="k">disable-model-invocation</span>: true<br>
+                    <br>
+                    <span class="c"># EINE Datei, zwei Zeilen: nur das MODELL</span><br>
+                    <span class="c"># darf, und nur bei passenden Dateien</span><br>
+                    <span class="k">user-invocable</span>: false<br>
+                    <span class="k">paths</span>: [<span class="s">"src/**/*.java"</span>]<br>
+                    <br>
+                    <span class="c"># SCRIPT runs without a permission prompt</span><br>
+                    <span class="k">allowed-tools</span>: Bash(<span class="hl">${CLAUDE_SKILL_DIR}</span><br>
+                    &nbsp;&nbsp;/scripts/count-endpoints.py *)
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Fork</strong> &mdash; <code>finding-validations</code>. <code>/context</code> vor und nach dem Lauf: die durchsuchten Dateien fehlen im Hauptkontext.</li>
+                            <li><strong>Nur Mensch</strong> &mdash; <code>drafting-release-notes</code>. Für alles mit Seiteneffekt.</li>
+                            <li><strong>Nur Modell und pfadgebunden</strong> &mdash; <code>java-conventions</code>, <em>eine</em> Datei mit beiden Zeilen. Hintergrundwissen, das als Kommando keinen Sinn ergibt und erst beim Anfassen einer Java-Datei lädt.</li>
+                            <li><strong>Skript</strong> &mdash; <code>counting-endpoints</code>. Läuft ohne Rückfrage; Zeile entfernen und es wird gefragt.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/skills</div>
+            </section>
+
+            <section class="section-slide" id="s-konfig">
+                <h2><i class="las la-sliders-h"></i> Konfiguration</h2>
+                <p>Parameter nach Aufgabengebiet</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-th-list icon-large"></i> Parameter nach Aufgabengebiet</h2>
+                <div class="lead"><p>17 Felder, keines Pflicht.<br>Sortiert nach dem, was man erreichen will &mdash; nicht alphabetisch.</p></div>
+                <table style="font-size:0.5em;">
+                <thead><tr>
+                <th>Aufgabengebiet</th>
+                <th>Felder</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><strong>Gefunden werden</strong></td><td><code>description</code> · <code>when_to_use</code> · <code>name</code></td></tr>
+                <tr><td><strong>Auslösung steuern</strong></td><td><code>disable-model-invocation</code> · <code>user-invocable</code> · <code>paths</code></td></tr>
+                <tr><td><strong>Anderswo laufen lassen</strong></td><td><code>context: fork</code> · <code>agent</code> · <code>background</code></td></tr>
+                <tr><td><strong>Werkzeuge freigeben</strong></td><td><code>allowed-tools</code> · <code>disallowed-tools</code></td></tr>
+                <tr><td><strong>Verhalten erzwingen</strong></td><td><code>hooks</code></td></tr>
+                <tr><td><strong>Argumente annehmen</strong></td><td><code>argument-hint</code> · <code>arguments</code></td></tr>
+                <tr><td><strong>Ausstattung wählen</strong></td><td><code>model</code> · <code>effort</code> · <code>shell</code></td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Empfohlen ist genau <strong>ein</strong> Feld: <code>description</code>.<br>Daran entscheidet sich, ob der Skill überhaupt gefunden wird &mdash; alles andere regelt nur, was danach passiert.</div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/skills</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-lock icon-large"></i> Wer darf auslösen</h2>
+                <div class="lead"><p>Zwei Felder, drei Zustände.<br>Die rechte Spalte überrascht: die Auslösung entscheidet mit, was <strong>überhaupt</strong> im Kontext liegt.</p></div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:16px;align-items:flex-start;margin:8px auto 4px;">
+<div class="dg-col" style="gap:5px;"><div class="dg-proc" style="min-width:0;padding:6px 10px;font-size:0.38em;">(nichts gesetzt)</div><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;">Mensch <i class="las la-check" style="color:#27ae60;"></i> &nbsp; Modell <i class="las la-check" style="color:#27ae60;"></i></span><div class="dg-data" style="font-size:0.4em;padding:7px 12px;"><span>Beschreibung immer<br/>voller Inhalt beim Auslösen</span></div></div>
+<div class="dg-col" style="gap:5px;"><div class="dg-proc" style="min-width:0;padding:6px 10px;font-size:0.38em;">disable-model-invocation</div><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;">Mensch <i class="las la-check" style="color:#27ae60;"></i> &nbsp; Modell <i class="las la-ban" style="color:#e94560;"></i></span><div class="dg-data" style="font-size:0.4em;padding:7px 12px;background:#f7f8fa;border-style:dashed;border-color:#c3cddb;color:#8a97a8;"><span>gar nichts,<br/>bis ein Mensch ihn ruft</span></div></div>
+<div class="dg-col" style="gap:5px;"><div class="dg-proc" style="min-width:0;padding:6px 10px;font-size:0.38em;">user-invocable: false</div><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;">Mensch <i class="las la-ban" style="color:#e94560;"></i> &nbsp; Modell <i class="las la-check" style="color:#27ae60;"></i></span><div class="dg-data" style="font-size:0.4em;padding:7px 12px;"><span>Beschreibung immer<br/>voller Inhalt beim Auslösen</span></div></div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:2px;"></span>Frontmatter</span><span><span class="sw" style="width:11px;height:11px;background:#eef3f8;border:1.5px solid #9db4d6;border-radius:2px;"></span>was im Kontext liegt</span></div>
+</div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Ein Skill mit <code>disable-model-invocation</code> kostet im Ruhezustand <strong>nichts</strong> &mdash; nicht einmal seine Beschreibung liegt im Kontext.<br>Genau das ist das Argument für <code>/deploy</code>, <code>/commit</code>, <code>/release</code>.</div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/skills</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-unlock-alt icon-large"></i> <code>allowed-tools</code> ist eine Freigabe</h2>
+                <div class="lead"><p>Es macht keinen Skill sicherer &mdash; es nimmt die Rückfrage weg.<br>Und es gilt <strong>nur für den auslösenden Zug</strong>.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.46em;">
+                    <span class="c"># counting-endpoints/SKILL.md</span><br>
+                    ---<br>
+                    <span class="k">allowed-tools</span>: Bash(<span class="hl">${CLAUDE_SKILL_DIR}</span><br>
+                    &nbsp;&nbsp;/scripts/count-endpoints.py *)<br>
+                    ---<br>
+                    Fuehre <span class="hl">${CLAUDE_SKILL_DIR}</span>/scripts<br>
+                    /count-endpoints.py aus.<br>
+                    <br>
+                    <span class="c"># DIESELBE Variable an BEIDEN Stellen:</span><br>
+                    <span class="c"># die Regel passt auf den Befehl,</span><br>
+                    <span class="c"># so: no permission prompt.</span>
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Mit der nächsten Nachricht ist die Freigabe weg</strong> &mdash; der Skill-Inhalt bleibt.</li>
+                            <li><strong>Alle anderen Werkzeuge bleiben aufrufbar</strong>, für sie gelten die normalen Permissions.</li>
+                            <li><strong>Einschränken geht mit <code>disallowed-tools</code></strong>, ebenfalls nur bis zur nächsten Nachricht.</li>
+                            <li><strong>Braucht Version 2.1.129 oder neuer</strong> &mdash; davor bleibt die Regel eine wörtliche Zeichenkette und passt nie.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Bei <strong>eingecheckten</strong> Projekt-Skills greift <code>allowed-tools</code> erst nach dem Workspace-Trust-Dialog.<br>Ein Skill kann sich selbst breite Werkzeugrechte einräumen &mdash; deshalb Projekt-Skills lesen, <em>bevor</em> man einem Repository vertraut.</div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/permissions</div>
+            </section>
+
+            <section class="section-slide" id="s-lebenszyklus">
+                <h2><i class="las la-hourglass-half"></i> Lebenszyklus im Kontext</h2>
+                <p>Was bleibt, was verfällt, was <code>/compact</code> übrig lässt</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-thumbtack icon-large"></i> Ein Skill bleibt in der Sitzung</h2>
+                <div class="lead"><p>Der ausgelöste Inhalt tritt als <strong>eine Nachricht</strong> in die Unterhaltung und bleibt die ganze Sitzung.<br>Die Datei wird <strong>nie wieder gelesen</strong>.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Schreibt Dauer-Anweisungen, keine Schrittfolgen.</strong> Ein „zuerst …, dann …" verpufft nach dem ersten Zug.</li>
+                            <li><strong>Der Inhalt bleibt, die Rechte nicht.</strong> <code>allowed-tools</code> verfällt mit eurer nächsten Nachricht.</li>
+                            <li><strong>Gleicher Inhalt, kein zweites Mal.</strong> Nur bei anderen Argumenten oder neuer Skript-Ausgabe wird er voll neu angehängt.</li>
+                            <li><strong>Nach <code>/compact</code> zurückgeholt</strong> &mdash; aber gekürzt, siehe rechts.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg-slots" style="min-width:0;width:100%;">
+<div class="sh">die Unterhaltung, von oben nach unten</div>
+<div class="dg-slot sys"><span class="idx">1</span><span>System &middot; CLAUDE.md</span></div>
+<div class="dg-slot hist"><span class="idx">2</span><span>eure Nachricht</span></div>
+<div class="dg-slot inp"><span class="idx">3</span><span><strong>Skill-Inhalt</strong> — tritt einmal ein</span></div>
+<div class="dg-slot hist"><span class="idx">4</span><span>Antwort, Tool-Calls, …</span></div>
+<div class="dg-slot hist"><span class="idx">…</span><span>der Skill-Inhalt bleibt oben stehen</span></div>
+<div class="dg-slot free"><span class="idx">n</span><span>nach <code>/compact</code>: erste 5.000 Token je Skill, 25.000 gesamt, jüngster zuerst</span></div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#5489BF;border-radius:2px;"></span>System</span><span><span class="sw" style="width:11px;height:11px;background:#fdeef1;border:1px solid #e94560;border-radius:2px;"></span>der Skill</span><span><span class="sw" style="width:11px;height:11px;background:#eef3f8;border:1px solid #9db4d6;border-radius:2px;"></span>Verlauf</span></div>
+</div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/skills</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-terminal icon-large"></i> Eingebettete Kommandos</h2>
+                <div class="lead"><p>Ein Skill kann Shell-Kommandos ausführen, <strong>bevor</strong> das Modell etwas sieht.<br>Die Ausgabe ersetzt den Platzhalter &mdash; das Modell bekommt Daten, nicht den Befehl.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.48em;">
+                    <span class="c"># einzeilig, inline</span><br>
+                    - PR-Diff: !`gh pr diff`<br>
+                    <br>
+                    <span class="c"># mehrzeilig: Code Fence mit !</span><br>
+                    ```!<br>
+                    git status --short<br>
+                    git log --oneline -5<br>
+                    ```<br>
+                    <br>
+                    <span class="hl">KEY=!`cmd`</span> <span class="c"># laeuft NICHT --</span><br>
+                    <span class="c"># das ! muss am Zeilenanfang oder</span><br>
+                    <span class="c"># nach einem Leerzeichen stehen</span>
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Ein Durchlauf.</strong> Ausgaben werden nicht erneut nach Platzhaltern durchsucht.</li>
+                            <li><strong>Das ist Vorverarbeitung</strong>, nicht etwas, das das Modell ausführt und freigeben müsste.</li>
+                            <li><strong>Abschaltbar per Richtlinie</strong> mit <code>disableSkillShellExecution</code> &mdash; gebündelte Skills sind ausgenommen.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/skills</div>
+            </section>
+
+            <section class="section-slide" id="s-aufbau">
+                <h2><i class="las la-layer-group"></i> Aufbau und Freiheitsgrade</h2>
+                <p>Wie groß, wie tief, wie viel Vorschrift</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-sitemap icon-large"></i> Aufteilen, aber nur eine Ebene tief</h2>
+                <div class="lead"><p>Große Referenzdateien kosten nichts, solange sie nicht gelesen werden.<br>Verschachtelte Verweise kosten <strong>Verlässlichkeit</strong>.</p></div>
+                <div class="duo">
+<div class="dg-wrap">
+<div style="display:flex;gap:14px;justify-content:center;align-items:flex-start;margin:2px auto;">
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+<span class="dg-cap" style="color:#27ae60;"><i class="las la-check-circle"></i> eine Ebene</span>
+<div class="dg-proc" style="min-width:0;padding:6px 12px;font-size:0.4em;">SKILL.md</div>
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.8em;"></i>
+<div style="display:flex;gap:4px;"><div class="dg-data" style="font-size:0.34em;padding:5px 8px;"><span>finance.md</span></div><div class="dg-data" style="font-size:0.34em;padding:5px 8px;"><span>sales.md</span></div><div class="dg-data" style="font-size:0.34em;padding:5px 8px;"><span>examples.md</span></div></div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+<span class="dg-cap" style="color:#e94560;"><i class="las la-ban"></i> drei Ebenen</span>
+<div class="dg-proc" style="min-width:0;padding:5px 12px;font-size:0.4em;">SKILL.md</div>
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.8em;"></i>
+<div class="dg-data" style="font-size:0.34em;padding:4px 9px;"><span>overview.md</span></div>
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.8em;"></i>
+<div class="dg-data" style="font-size:0.34em;padding:4px 9px;"><span>details.md</span></div>
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.8em;"></i>
+<div class="dg-data out" style="font-size:0.34em;padding:4px 9px;"><span>actual.md<br/><b>hier steht es wirklich</b></span></div>
+</div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:2px;"></span>der Rumpf</span><span><span class="sw" style="width:11px;height:11px;background:#eef3f8;border:1.5px solid #9db4d6;border-radius:2px;"></span>Referenzdatei</span></div>
+</div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Rumpf unter 500 Zeilen</strong>, darüber aufteilen.</li>
+                            <li><strong>Alle Verweise direkt aus der SKILL.md.</strong> Bei tieferer Verschachtelung liest das Modell Zieldateien womöglich nur an und arbeitet mit Lücken.</li>
+                            <li><strong>Referenzdateien über 100 Zeilen</strong> bekommen ein Inhaltsverzeichnis.</li>
+                            <li><strong>Nach Domäne aufteilen</strong>, nicht nach <code>doc1</code>, <code>doc2</code>.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-balance-scale icon-large"></i> Freiheitsgrade</h2>
+                <div class="lead"><p>Wie genau ein Skill vorschreibt, richtet sich nach der <strong>Zerbrechlichkeit der Aufgabe</strong> &mdash; nicht nach Geschmack.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c"># HOCH -- viele Wege sind richtig</span><br>
+                    1. Struktur des Codes ansehen<br>
+                    2. Auf Randfaelle pruefen<br>
+                    3. Lesbarkeit vorschlagen<br>
+                    <br>
+                    <span class="c"># MITTEL -- Muster mit Parametern</span><br>
+                    def report(data, format=<span class="s">"markdown"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;charts=True):<br>
+                    <br>
+                    <span class="c"># NIEDRIG -- genau dieser Befehl</span><br>
+                    <span class="hl">python scripts/migrate.py \</span><br>
+                    &nbsp;&nbsp;<span class="hl">--verify --backup</span><br>
+                    Keine zusaetzlichen Flags.
+                    </div>
+<div class="small">
+<ol class="punkte">
+<li><strong>Hoch:</strong> Entscheidung hängt vom Kontext ab. Beispiel Code-Review.</li>
+<li><strong>Mittel:</strong> ein bevorzugtes Muster gibt es, Abweichung ist erlaubt.</li>
+<li><strong>Niedrig:</strong> zerbrechlich, feste Reihenfolge. Beispiel Datenbank-Migration.</li>
+</ol>
+<div class="merksatz sm"><i class="las la-key"></i> Das Bild: <strong>schmale Brücke mit Abgründen</strong> braucht ein Geländer, <strong>offenes Feld</strong> braucht eine Richtung.</div>
+</div>
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-muster">
+                <h2><i class="las la-shapes"></i> Muster, die tragen</h2>
+                <p>Checkliste, Feedback-Loop, bedingter Ablauf, Template</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-tasks icon-large"></i> Workflow mit Checkliste</h2>
+                <div class="lead"><p>Bei mehrschrittigen Abläufen wird die Checkliste in die Antwort kopiert und abgehakt.<br>Das verhindert, dass Prüfschritte übersprungen werden.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.48em;">
+                    <span class="c">## checking-conventions/SKILL.md</span><br>
+                    <br>
+                    Uebertrage diese Checkliste und<br>
+                    hake sie ab:<br>
+                    <br>
+                    ```<br>
+                    Fortschritt:<br>
+                    - [ ] 1: Pruefer laufen lassen<br>
+                    - [ ] 2: Verstoesse beheben<br>
+                    - [ ] 3: Pruefer erneut<br>
+                    - [ ] 4: weiter, wenn gruen<br>
+                    ```
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Der Zweck ist nicht die Optik</strong>, sondern dass kein Schritt entfällt.</li>
+                            <li><strong>Funktioniert auch ohne Code</strong> &mdash; das Doku-Beispiel ist eine Recherche-Synthese in fünf Schritten.</li>
+                            <li><strong>Ihr seht den Fortschritt</strong> und könnt eingreifen, bevor der letzte Schritt läuft.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-sync-alt icon-large"></i> Der Feedback-Loop</h2>
+                <div class="lead"><p>Das Muster der Doku in drei Worten: <strong>prüfen, beheben, wiederholen</strong>.<br>Es steht im <em>Rumpf</em> des Skills &mdash; als nummerierte Schritte mit einer eigenen Abbruchbedingung.</p></div>
+                <div class="duo">
+<div class="dg-wrap">
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;margin:2px auto;">
+<div class="dg-loop" style="justify-content:center;gap:7px;padding:16px 11px 9px;">
+<span class="loop-badge">bis 0 Verstöße</span>
+<div class="dg-proc" style="min-width:0;padding:6px 10px;font-size:0.4em;">Prüfer laufen lassen</div>
+<i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-data" style="font-size:0.38em;padding:5px 10px;"><span>Datei, Zeile,<br/>erwartete Form</span></div>
+<i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-proc" style="min-width:0;padding:6px 10px;font-size:0.4em;"><b>EINEN</b> beheben</div>
+</div>
+<div class="dg-loop-back"><i class="las la-undo"></i> zurück — Prüfer erneut</div>
+<div class="dg-gate" style="color:#27ae60;max-width:none;"><i class="las la-check-circle"></i>Exit 0 — erst jetzt weiter</div>
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-data out" style="font-size:0.4em;"><span>mvn -o test</span></div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:2px;"></span>Schritt</span><span><span class="sw" style="width:11px;height:11px;border:2px dashed #6c5ce7;border-radius:2px;"></span>die Schleife</span></div>
+</div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Schritt 3 ist der Loop.</strong> Ohne ihn ist das eine Liste, die einmal durchläuft &mdash; der häufigste Fehler beim Nachbauen.</li>
+                            <li><strong>Der Prüfer ist die Wahrheit</strong>, nicht die Einschätzung des Modells. Ein Skript, ein Exit-Code.</li>
+                            <li><strong>Er muss kein Skript sein.</strong> Auch eine Stilrichtlinie taugt als Prüfer &mdash; dann liest und vergleicht das Modell. Das Muster bleibt dasselbe.</li>
+                            <li><strong>Meldungen ausführlich halten</strong> &mdash; Datei, Zeile, erwartete Form. Wer nur „ungültig" meldet, erzwingt Raten.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Im Begleitprojekt belegt: erster Lauf <strong>2 Verstöße, Exit 1</strong> &mdash; nach zwei Änderungen <strong>0 Verstöße, Exit 0</strong>.<br>Der Skill meldet am Ende, wie viele Durchläufe er gebraucht hat.</div>
+                <div class="stamp">checked am 2026-07-30 gegen best-practices</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-project-diagram icon-large"></i> Bedingter Ablauf</h2>
+                <div class="lead"><p>Zwei Wege, ein Entscheidungspunkt am Anfang &mdash; und die Zweige in <strong>eigenen Dateien</strong>.<br>Nur der zutreffende wird gelesen.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.47em;">
+                    <span class="c"># changing-endpoints/SKILL.md</span><br>
+                    <br>
+                    <span class="k">Schritt 1:</span> Art der Aenderung<br>
+                    bestimmen.<br>
+                    <br>
+                    - <span class="s">Neuer Endpunkt</span>: lies create.md<br>
+                    - <span class="s">Bestehender</span>: lies edit.md<br>
+                    <br>
+                    Unsicher? Pruefe mit Grep, ob der<br>
+                    Pfad schon vorkommt.<br>
+                    <br>
+                    <span class="k">Schritt 2:</span> dem Ablauf der<br>
+                    gelesenen Datei folgen.
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Der Gewinn ist Kontext</strong>, nicht Ordnung: wer beide Zweige in die SKILL.md schreibt, lädt immer beide.</li>
+                            <li><strong>Der Entscheidungspunkt braucht ein Kriterium</strong>, nicht nur eine Frage &mdash; hier der Grep.</li>
+                            <li><strong>Im Transkript ist sichtbar</strong>, welche Datei gelesen wurde. Das ist der Beobachtungsweg im Begleitprojekt.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-alt icon-large"></i> Vorlage und Ergebnis</h2>
+                <div class="lead"><p>Wenn die <strong>Form</strong> zählt, gibt man sie vor.<br>Links die Vorlage im Skill, rechts was dabei herauskommt.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c"># reviewing-with-template/SKILL.md</span><br>
+                    Benutze <span class="hl">genau</span> diese Vorlage.<br>
+                    Keine zusaetzlichen Abschnitte.<br>
+                    <br>
+                    ```markdown<br>
+                    <span class="c"># Review: &lt;Dateiname&gt;</span><br>
+                    <span class="c">## Einschaetzung</span><br>
+                    &lt;ein Satz&gt;<br>
+                    <span class="c">## Befunde</span><br>
+                    | Zeile | Schwere | Befund |<br>
+                    <span class="c">## Was gut ist</span><br>
+                    - &lt;ein bis drei Punkte&gt;<br>
+                    ```<br>
+                    Schwere: kritisch | warnung | hinweis<br>
+                    Nichts anderes.
+                    </div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c"># und so sieht die Antwort aus</span><br>
+                    <span class="k"># Review: Booking.java</span><br>
+                    <br>
+                    <span class="k">## Einschaetzung</span><br>
+                    Fachlich klar, aber der Geldbetrag<br>
+                    ist als Gleitkommazahl abgelegt.<br>
+                    <br>
+                    <span class="k">## Befunde</span><br>
+                    | 18 | <span class="hl">kritisch</span> | double fuer Geld |<br>
+                    | 30 | hinweis  | Setter ohne Pruefung |<br>
+                    <br>
+                    <span class="k">## Was gut ist</span><br>
+                    - Namen sagen, was gemeint ist<br>
+                    - keine Fachlogik in der Resource
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Streng formulieren, wenn die Form weiterverarbeitet wird („benutze <strong>genau</strong> diese Vorlage").<br>Weich formulieren, wenn Anpassung hilft („das ist ein sinnvoller Standard, urteile nach Lage").</div>
+            </section>
+
+            <section class="section-slide" id="s-code">
+                <h2><i class="las la-bug"></i> Code und Anti-Patterns</h2>
+                <p>Mitgelieferte Skripte &mdash; und warum ein Skill nicht zieht</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-cogs icon-large"></i> Mitgelieferte Skripte</h2>
+                <div class="lead"><p>Eine Ausnahme, die das Skript nach oben durchlässt, wird zum Rätsel für das Modell.<br><strong>Behandelt sie da, wo ihr wisst, was sie bedeutet.</strong></p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.43em;">
+                    <span class="c"># schlecht: reicht die Ausnahme weiter</span><br>
+                    <span class="k">def</span> pruefe(pfad):<br>
+                    &nbsp;&nbsp;<span class="c"># let the agent figure it out</span><br>
+                    &nbsp;&nbsp;<span class="k">return</span> open(pfad).read()<br>
+                    <br>
+                    <span class="c"># Das Modell sieht dann nur:</span><br>
+                    <span class="hl">PermissionError: [Errno 13] ...</span><br>
+                    <span class="c"># und muss raten, ob das ein Befund,</span><br>
+                    <span class="c"># ein Aufruffehler oder ein Bug ist.</span><br>
+                    <br>
+                    <span class="c"># gut: die Ausnahme WIRD ein Befund</span><br>
+                    <span class="k">try</span>:<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;zeilen = pfad.read_text().splitlines()<br>
+                    <span class="k">except</span> OSError <span class="k">as</span> e:<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">return</span> [{<span class="s">"regel"</span>: <span class="s">"unlesbar"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"datei"</span>: <span class="k">str</span>(pfad),<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"erwartet"</span>: <span class="k">str</span>(e)}]
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Eine unlesbare Datei ist ein Befund, kein Absturz.</strong> Sie landet in derselben Struktur wie jeder andere Befund &mdash; der Aufrufer braucht keinen Sonderfall.</li>
+                            <li><strong>Keine unbegründeten Konstanten.</strong> <code>TIMEOUT = 47</code> &mdash; wenn ihr den Wert nicht kennt, kennt das Modell ihn auch nicht.</li>
+                            <li><strong>Sagt, ob ausführen oder lesen.</strong> „Führe <code>x.py</code> aus" gegen „siehe <code>x.py</code> für den Algorithmus".</li>
+                            <li><strong>Plan, prüfen, ausführen</strong> bei Stapel- und riskanten Änderungen: erst eine prüfbare Zwischendatei.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-30 gegen best-practices</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-contract icon-large"></i> Rückgabe-Vertrag und Aufrufer</h2>
+                <div class="lead"><p>Ein Skript, das ein Skill aufruft, braucht eine <strong>zugesagte Rückgabe</strong>.<br>Sonst muss der Aufrufer Text lesen und rät bei jeder Änderung neu.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.4em;">
+                    <span class="c"># tools/check-conventions.py --json</span><br>
+                    {<br>
+                    &nbsp;&nbsp;<span class="k">"gate"</span>: <span class="s">"conventions"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"exit"</span>: 1, <span class="c"># 0 sauber 1 Verstoss 2 Aufruf</span><br>
+                    &nbsp;&nbsp;<span class="k">"geprueft"</span>: 26,<br>
+                    &nbsp;&nbsp;<span class="k">"verstoesse"</span>: [{<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"regel"</span>: <span class="s">"mandant"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"datei"</span>: <span class="s">"...SeminarRepository.java"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"zeile"</span>: 19,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"gefunden"</span>: <span class="s">"list(\"startDate &gt; ?1\"...)"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"erwartet"</span>: <span class="s">"der Mandant gehoert in</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">JEDE Abfrage"</span><br>
+                    &nbsp;&nbsp;}]<br>
+                    }<br>
+                    <br>
+                    <span class="c"># auch bei exit 2 gueltiges JSON,</span><br>
+                    <span class="c"># dann mit Feld "fehler"</span>
+                    </div>
+                    <div class="codeblock" style="font-size:0.4em;">
+                    <span class="c"># checking-conventions/SKILL.md</span><br>
+                    <span class="k">allowed-tools</span>: Bash(python3 tools<br>
+                    &nbsp;&nbsp;/check-conventions.py *)<br>
+                    ---<br>
+                    1. `python3 tools/check-conventions.py<br>
+                    &nbsp;&nbsp;&nbsp;--json`<br>
+                    <br>
+                    2. Bei <span class="k">"exit": 2</span> ist es ein Aufruf-<br>
+                    &nbsp;&nbsp;&nbsp;fehler: melde `fehler`, halte an.<br>
+                    <br>
+                    3. Arbeite `verstoesse[]` ab. Je Eintrag:<br>
+                    &nbsp;&nbsp;&nbsp;- oeffne `datei` an `zeile`<br>
+                    &nbsp;&nbsp;&nbsp;- vergleiche mit `gefunden`<br>
+                    &nbsp;&nbsp;&nbsp;- setze `erwartet` um<br>
+                    &nbsp;&nbsp;&nbsp;- nach `regel` unterscheiden:<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mandant | geld | logging<br>
+                    <br>
+                    4. <span class="hl">Erst weiter, wenn "exit": 0.</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Der Vertrag steht im <strong>Kopfkommentar des Skripts</strong> &mdash; dort sucht ihn, wer ihn braucht.<br>Beides liegt echt im Übungsprojekt <code>cgsit-claude-training-ext</code>; alle drei Exit-Codes sind dort durchgespielt.</div>
+                <div class="stamp">checked am 2026-07-30 gegen ext-Uebungsprojekt</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-ban icon-large"></i> Anti-Patterns</h2>
+                <div class="lead"><p>Sieben Fehler mit Namen.<br>Alle sieben stecken absichtlich im Skill <code>helper</code> des Begleitprojekts &mdash; er ist das Material der Übung.</p></div>
+                <table style="font-size:0.5em;">
+                <thead><tr>
+                <th>Fehler</th>
+                <th>Warum er schadet</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>Vage Beschreibung</td><td>der Skill wird nicht gefunden. <strong>Der einzige, der ihn unsichtbar macht.</strong></td></tr>
+                <tr><td>Verschachtelte Verweise</td><td>Zieldateien werden nur angelesen, Information fehlt</td></tr>
+                <tr><td>Windows-Pfade mit Backslash</td><td>funktioniert auf keinem Unix-System</td></tr>
+                <tr><td>Viele Optionen ohne Vorgabe</td><td>das Modell wählt beliebig statt richtig</td></tr>
+                <tr><td>Zeitabhängige Angaben</td><td>veraltet zwangsläufig. Altes in einen eigenen Abschnitt</td></tr>
+                <tr><td>Unbegründete Konstanten</td><td>niemand kann den Wert anpassen, auch das Modell nicht</td></tr>
+                <tr><td>Wechselnde Begriffe</td><td>„Feld", „Box", „Element" für dasselbe &mdash; erschwert das Befolgen</td></tr>
+                </tbody>
+                </table>
+            </section>
+
+            <section>
+                <h2><i class="las la-search-minus icon-large"></i> Warum der Skill nicht zieht</h2>
+                <div class="lead"><p>Fast immer liegt es an <code>description</code> und <code>name</code> &mdash; nicht am Inhalt.<br>Die Auswahl trifft das Modell allein anhand dieser zwei Zeilen.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c"># zieht nicht</span><br>
+                    <span class="k">description</span>: <span class="hl">Helps with code.</span><br>
+                    <br>
+                    <span class="c"># zieht unzuverlaessig -- sagt WAS,</span><br>
+                    <span class="c"># aber nicht WANN</span><br>
+                    <span class="k">description</span>: Prueft die Java-<br>
+                    &nbsp;&nbsp;Konventionen dieses Repositories.<br>
+                    <br>
+                    <span class="c"># zieht</span><br>
+                    <span class="k">description</span>: Prueft die Java-<br>
+                    &nbsp;&nbsp;Konventionen und behebt Verstoesse<br>
+                    &nbsp;&nbsp;gegen die Regeln zu Geldbetraegen<br>
+                    &nbsp;&nbsp;und Logging. <span class="hl">Zu benutzen bei</span><br>
+                    &nbsp;&nbsp;<span class="hl">Aufraeumarbeiten, vor einem Commit,</span><br>
+                    &nbsp;&nbsp;<span class="hl">oder wenn nach Konventionen gefragt</span><br>
+                    &nbsp;&nbsp;<span class="hl">wird.</span>
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Was er tut UND wann er anzuwenden ist.</strong> Der zweite Satz entscheidet.</li>
+                            <li><strong>Dritte Person.</strong> Die Beschreibung landet im System-Prompt; „ich kann dir helfen" stört die Auswahl.</li>
+                            <li><strong>Die Wörter nennen, die eure Leute tippen</strong> &mdash; nicht nur die Fachsprache des Skills.</li>
+                            <li><strong>Namen in Verlaufsform:</strong> <code>processing-pdfs</code>, nicht <code>helper</code>, <code>utils</code>, <code>tools</code>.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen ext-01-Uebung</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-clipboard-check icon-large"></i> Vor dem Teilen</h2>
+                <div class="lead"><p>Die Checkliste der Doku, in prüfbarer Form &mdash; und der Grund, ein <code>verify.sh</code> zu schreiben statt eine Liste abzuhaken.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.46em;">
+                    <span class="c">$ bash examples/agent-scaffolding/verify.sh</span><br>
+                    <span class="k">OK</span> nur dokumentierte Frontmatter-Felder<br>
+                    <span class="k">OK</span> Verweise eine Ebene tief<br>
+                    <span class="k">OK</span> keine Windows-Pfade<br>
+                    <span class="k">OK</span> Skripte ausfuehrbar<br>
+                    <span class="k">OK</span> Pruefer meldet Verstoesse<br>
+                    <br>
+                    <span class="hl">Was verify.sh NICHT kann:</span><br>
+                    ob der Skill im Gespraech zieht.<br>
+                    Das entscheidet das Modell an der<br>
+                    Beschreibung — und das kann nur<br>
+                    ein Mensch beobachten.
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Maschinell prüfbar:</strong> Feldnamen, Verweistiefe, Pfadform, Ausführbarkeit, Rumpflänge.</li>
+                            <li><strong>Nur beobachtbar:</strong> ob die Beschreibung greift. Dafür eine Aufgabe in Alltagssprache, ohne den Namen zu nennen.</li>
+                            <li><strong>Erst Evaluationen, dann Dokumentation</strong> &mdash; drei Fälle, an denen messbar ist, ob der Skill etwas verbessert.</li>
+                            <li><strong>Eine Instanz baut, eine andere benutzt.</strong> Beobachtet wird die zweite.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-flag-checkered icon-large"></i> Erweiterung 1 in fünf Sätzen</h2>
+                <div class="lead"><p>Was von diesem Deck hängenbleiben soll.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Eine Zeile Frontmatter ändert das Verhalten.</strong> Wer auslöst, wo es läuft, was erlaubt ist &mdash; alles einzeln einstellbar.</li>
+                    <li><strong>Ein ausgelöster Skill bleibt die ganze Sitzung im Kontext</strong> und wird nie neu gelesen. Dauer-Anweisungen schreiben, keine Schrittfolgen.</li>
+                    <li><strong>Die Rechte verfallen, der Inhalt nicht.</strong> <code>allowed-tools</code> gilt für einen Zug &mdash; und ist eine Freigabe, keine Einschränkung.</li>
+                    <li><strong>Der Feedback-Loop bringt den größten Qualitätsgewinn</strong>, wenn der Prüfer ein Exit-Code ist und die Abbruchbedingung dasteht.</li>
+                    <li><strong>Zieht ein Skill nicht, liegt es an der Beschreibung.</strong> Nicht am Inhalt, nicht an den Pfaden, nicht am Modell.</li>
+                </ol>
+            </section>
+
+            <section id="glossar">
+                <h2><i class="las la-book icon-large"></i> Glossar <i class="las la-book"></i> <span class="gl-badge"><i class="las la-book"></i> Glossar</span></h2>
+                <div class="glossar">
+                    <div class="gl-item" data-term="Frontmatter" data-quelle="&lt;i class=&quot;las la-drafting-compass&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 1">
+                        <span class="gl-term">Frontmatter</span>
+                        <span class="gl-def">Der Kopfteil einer Datei zwischen zwei Zeilen aus drei Bindestrichen, in YAML geschrieben. Trägt die Einstellungen eines Skills, Subagenten oder einer Regel &mdash; nicht seinen Inhalt.</span>
+                    </div>
+                    <div class="gl-item" data-term="YAML (YAML Ain&#x27;t Markup Language)" data-quelle="&lt;i class=&quot;las la-drafting-compass&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 1">
+                        <span class="gl-term">YAML (YAML Ain't Markup Language)</span>
+                        <span class="gl-def">Textformat für Konfiguration, das Einrückung statt Klammern benutzt. Format des <em>Frontmatter</em> in Skills und Subagenten.</span>
+                    </div>
+                    <div class="gl-item" data-term="Progressive Disclosure" data-quelle="&lt;i class=&quot;las la-drafting-compass&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 1">
+                        <span class="gl-term">Progressive Disclosure</span>
+                        <span class="gl-def">Aufbauprinzip für Skills: die SKILL.md ist ein Inhaltsverzeichnis, die Einzelheiten stehen in Begleitdateien und werden erst gelesen, wenn sie gebraucht werden. Ungelesene Dateien kosten keinen Kontext.</span>
+                    </div>
+                    <div class="gl-item" data-term="Feedback-Loop" data-quelle="&lt;i class=&quot;las la-drafting-compass&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 1">
+                        <span class="gl-term">Feedback-Loop</span>
+                        <span class="gl-def">Ablaufmuster: prüfen, Fehler beheben, erneut prüfen, und erst bei bestandener Prüfung weitermachen. Der Prüfer ist ein Skript mit Exit-Code, nicht die Einschätzung des Modells.</span>
+                    </div>
+                    <div class="gl-item" data-term="Exit-Code" data-quelle="&lt;i class=&quot;las la-drafting-compass&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 1">
+                        <span class="gl-term">Exit-Code</span>
+                        <span class="gl-def">Die Zahl, mit der ein Programm endet: <code>0</code> heißt in Ordnung, alles andere heißt Fehler. Sie ist das Signal, an dem ein Skill erkennt, ob er noch einen Durchlauf braucht.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Erweiterung 1 · Skills &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

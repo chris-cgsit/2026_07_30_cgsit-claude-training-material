@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-brain" style="color:rgba(255,255,255,0.6);"></i> Modul 1 — Grundlagen von LLMs & AI Agents</title>
+    <!-- GENERIERT aus slides-src/modul-01-grundlagen/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+    <style>
+.tokenviz { display:flex; flex-wrap:wrap; gap:4px; justify-content:center; margin:14px auto; max-width:90%; }
+        .tokenviz span {
+            border:1px solid #cfd6dd; border-radius:4px; padding:3px 7px;
+            font-family:'Consolas',monospace; font-size:0.5em; background:#fff;
+        }
+        .tokenviz span:nth-child(odd) { background:#eef3f8; }
+        /* Spec-Zeile in den Modell-Kacheln */
+        .card .spec { margin-top:6px; padding-top:5px; border-top:1px solid #e2e6ec;
+                      font-size:0.88em; color:var(--cc-blue); font-weight:600; }
+    </style>
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-brain" style="color:rgba(255,255,255,0.6);"></i> Modul 1 &middot; Grundlagen von LLMs & AI Agents &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-brain" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-brain" style="color:rgba(255,255,255,0.6);"></i> Modul 1</h1>
+                <h2>Grundlagen von LLMs &amp; AI Agents</h2>
+                <p>Tag 1 · ca. 90 Minuten</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link gate" href="#/s-uebung"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Übung 1a</strong> — Die Grundlage anlegen, mit Auflösung</span></a>
+                    <a class="step toc-link gate" href="#/s-uebung-a2"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Übung 1a2</strong> — Das Gerüst aus der Grundlage, mit Auflösung</span></a>
+                    <a class="step toc-link" href="#/s-tokens"><span class="num">1</span><span class="what"><strong>Tokens &amp; Tokenizer</strong> — womit das Modell tatsächlich rechnet</span></a>
+                    <a class="step toc-link" href="#/s-reasoning"><span class="num">2</span><span class="what"><strong>Thinking Models &amp; Reasoning</strong> — Kernsatz + Exkurs-Deck</span></a>
+                    <a class="step toc-link" href="#/s-stateless"><span class="num">3</span><span class="what"><strong>Understanding Stateless AI</strong> — warum das Modell nichts behält</span></a>
+                    <a class="step toc-link" href="#/s-nichtdet"><span class="num">4</span><span class="what"><strong>Warum AI unterschiedliche Antworten gibt</strong> — Nicht-Determinismus</span></a>
+                    <a class="step toc-link gate" href="#/s-uebung-b"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Übung 1b</strong> — Zweimal derselbe Prompt, und der Vergleich</span></a>
+                    <a class="step toc-link" href="#/s-agents"><span class="num">5</span><span class="what"><strong>AI Agents &amp; Agent Mindset</strong> — die Schleife, konkret bis zum Tool-Call</span></a>
+                    <a class="step toc-link" href="#/s-bruecke"><span class="num">6</span><span class="what"><strong>Mechanik <i class="las la-long-arrow-alt-right ar"></i> Baukasten</strong> — warum Modul 2 so aussieht, wie es aussieht</span></a>
+                    <a class="step toc-link" href="#/s-grenzen"><span class="num">7</span><span class="what"><strong>Möglichkeiten, Grenzen &amp; typische Einstiegsfehler</strong></span></a>
+                    <a class="step toc-link" href="#/s-modellwahl"><span class="num">8</span><span class="what"><strong>Modellwahl</strong> — Fable, Opus, Sonnet, Haiku · <strong>Benchmarks vs. Realität</strong></span></a>
+                    <a class="step toc-link" href="#/s-rl"><span class="num">9</span><span class="what"><strong>Reinforcement Learning &amp; Cut-off Dates</strong></span></a>
+                    <a class="step toc-link gate" href="#/s-uebung-c"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Übung 1c</strong> — Aus dem Gerüst wird ein Dienst (Vorbereitung für Modul 2)</span></a>
+                    <a class="step toc-link gate" href="#/glossar"><span class="num"><i class="las la-book"></i></span><span class="what"><strong>Glossar</strong> — die Modul-1-Begriffe zum Nachschlagen</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-bullseye icon-large"></i> Lernziel Modul 1</h2>
+                <div class="lead"><p>Der Teilnehmer versteht, warum LLMs <strong>stateless</strong> sind, <strong>nicht-deterministisch</strong> antworten und in einer <strong>Agent-Schleife</strong> arbeiten &mdash; und kann daraus die typischen <strong>Einstiegsfehler</strong> ableiten.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Stateless</strong> &mdash; das Modell behält nichts; wer den Kontext herstellt, macht die eigentliche Arbeit.</li>
+                    <li><strong>Nicht-deterministisch</strong> &mdash; dieselbe Eingabe kann zwei Antworten erzeugen; verlässlich ist nur das Abnahmekriterium, nicht der Weg.</li>
+                    <li><strong>Agent-Schleife</strong> &mdash; denken, Werkzeug rufen, Ergebnis lesen, weiter: daran hängt alles, was Claude Code tut.</li>
+                    <li><strong>Einstiegsfehler</strong> &mdash; jeder typische Anfängerfehler folgt aus einem dieser drei Punkte, keiner ist Zufall.</li>
+                </ol>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Drei Eigenschaften, eine Konsequenz &mdash; das ist der ganze Bauplan dieses Moduls.</div>
+            </section>
+
+            <section id="s-uebung">
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 1a &mdash; Die Grundlage anlegen</h2>
+                <div class="lead"><p>Bevor irgendetwas gebaut wird: Ihr <strong>messt</strong>, warum es <code>CLAUDE.md</code> gibt &mdash; mit derselben Frage, dreimal gestellt.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong><code>/init</code> im leeren Verzeichnis.</strong> Notiert, <em>was</em> passiert und mit welcher <em>Begründung</em>.</li>
+                            <li><strong>Projekt beschreiben</strong> (Prompt 0), dann die Gegenfrage stellen &mdash; es weiß es.</li>
+                            <li><strong><code>/clear</code>, dieselbe Frage:</strong> weg. Nichts davon hat überlebt.</li>
+                            <li><strong><code>CLAUDE.md</code> von Hand schreiben</strong> &mdash; drei Rubriken: <strong>Fachlich</strong> · <strong>Stack</strong> · <strong>Konventionen</strong>. Gerüst: <code>starter/CLAUDE.md.vorlage</code>.</li>
+                            <li><strong><code>/clear</code>, dieselbe Frage ein drittes Mal:</strong> wieder da &mdash; ohne dass ihr etwas gesagt habt.</li>
+                        </ol>
+                    </div>
+<div>
+<div class="codeblock" style="font-size:0.38em;">
+                            mkdir -p ~/kurs/ctrain-seminar-app<br/>
+                            cd ~/kurs/ctrain-seminar-app<br/>
+                            git init &amp;&amp; claude
+                        </div>
+<div class="prompt" style="font-size:0.37em;margin-top:6px;">
+<span class="prompt-label"><i class="las la-comment"></i> Prompt 0 · was es wird</span>Dieses Projekt wird eine kleine Seminarverwaltung in Java:
+Seminare mit Kapazität anlegen, freie Plätze berechnen, später
+Buchungen. Aufgebaut mit Maven, getestet mit JUnit 5.</div>
+<div class="prompt" style="font-size:0.37em;margin-top:5px;">
+<span class="prompt-label"><i class="las la-question-circle"></i> Die Gegenfrage · dreimal</span>Was bauen wir hier, und mit welchem Build-Werkzeug?</div>
+</div>
+                </div>
+<p class="small muted" style="font-size:0.44em;margin-top:4px;">Dauer ca. 13 Minuten · Einzelarbeit</p>
+            </section>
+
+            <section id="s-uebung-a2">
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 1a2 &mdash; Das Gerüst aus der Grundlage</h2>
+                <div class="lead"><p>Jetzt zahlt sich die Datei aus: Der Prompt nennt <strong>keine</strong> Eckdaten mehr &mdash; die holt sich das Werkzeug aus <code>CLAUDE.md</code>.</p></div>
+                <div class="duo">
+<div class="small">
+<ol class="punkte">
+<li><strong>Prompt 1 absetzen.</strong> Er sagt <em>nicht</em>, wie das Package heißt oder welche Java-Version gilt.</li>
+<li><strong>Warten, bis <code>mvn test</code> grün ist.</strong> Fehler <strong>zurückgeben</strong>, nicht selbst reparieren.</li>
+<li><strong>Nachprüfen:</strong> Stimmen groupId, artifactId und Package mit eurer <code>CLAUDE.md</code> überein? Ihr habt sie nicht genannt.</li>
+<li><strong>Sichern:</strong> <code>!git add -A &amp;&amp; git commit -m "erstes Geruest"</code></li>
+</ol>
+<div class="merksatz xs">
+<i class="las la-key"></i>
+                            Das ist der vierte Messpunkt: Die Datei wird nicht nur <em>gelesen</em> —
+                            es wird <strong>danach gehandelt</strong>.
+                        </div>
+</div>
+<div>
+<div class="prompt" style="font-size:0.38em;">
+<span class="prompt-label"><i class="las la-terminal"></i> Prompt 1 · Gerüst</span>Lege jetzt das Maven-Grundgerüst an. Die Eckdaten — groupId,
+artifactId, Package und Java-Version — stehen in CLAUDE.md.
+
+Dazu eine Klasse Seminar mit freiePlaetze(kapazitaet, gebucht),
+nie negativ, und genau einen Test.
+Danach mvn test laufen lassen, bis er grün ist.</div>
+</div>
+                </div>
+<p class="small muted" style="font-size:0.44em;margin-top:4px;">Dauer ca. 9 Minuten · Einzelarbeit · <strong>hier ist Pause</strong> — Auflösung auf der nächsten Folie</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-check-double icon-large"></i> Auflösung Übung 1a und 1a2</h2>
+                <div class="lead"><p>Dieselbe Frage, dreimal gestellt &mdash; drei verschiedene Antworten.<br>Der Unterschied liegt nicht im Modell, sondern in dem, <strong>was mitgeschickt wurde</strong>.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong><code>/init</code> hat nichts geschrieben</strong>, weil es nichts zu beschreiben gab. Es <em>liest</em> die Wirklichkeit, es erfindet sie nicht.</li>
+                            <li><strong>Gesagt</strong> &mdash; weiß es. <strong>Nach <code>/clear</code></strong> &mdash; weiß es nichts: Der Kontext ist weg, eine zweite Quelle gibt es nicht.</li>
+                            <li><strong>Mit <code>CLAUDE.md</code></strong> &mdash; weiß es wieder. Die Datei wird bei <em>jedem</em> Start automatisch mitgeschickt.</li>
+                            <li><strong>Und das Gerüst?</strong> Package, groupId und Java-Version standen in <em>keinem</em> Prompt. Die Datei wird nicht nur gelesen &mdash; es wird <strong>danach gehandelt</strong>.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.38em;">
+                    <span class="c"># CLAUDE.md — drei Rubriken, keine optional</span><br>
+                    <span class="k">## Fachlich</span><br>
+                    &nbsp;&nbsp;was gebaut wird, welche Regeln gelten<br>
+                    <span class="k">## Stack</span><br>
+                    &nbsp;&nbsp;Sprache, Build, Tests — und die <span class="hl">Lücken</span>:<br>
+                    &nbsp;&nbsp;<span class="hl">„Persistenz: noch keine"</span><br>
+                    <span class="k">## Konventionen</span><br>
+                    &nbsp;&nbsp;Package, KISS, DRY, Test je Fachlogik<br>
+                    <span class="c"># Gerüst: starter/CLAUDE.md.vorlage</span>
+                    </div>
+                </div>
+                <div class="merksatz sm"><i class="las la-key"></i> <strong>Lücken zu benennen ist Teil der Dokumentation.</strong> „Noch keine Persistenz" ist eine Aussage &mdash; Schweigen ist eine Einladung zum Raten.</div>
+<p class="small muted" style="font-size:0.46em;text-align:center;margin-top:4px;">
+<i class="las la-angle-right"></i> <strong>Warum</strong> Gesagtes den Session-Wechsel nicht überlebt,
+                kommt gleich: Kapitel 3, <em>Understanding Stateless AI</em>.</p>
+            </section>
+
+            <section class="section-slide" id="s-tokens">
+                <h2><i class="las la-cut"></i> Tokens &amp; Tokenizer</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-cut icon-large"></i> Das Modell sieht keine Wörter</h2>
+<div class="left-80 small">
+<p>Text wird vor der Verarbeitung in <strong>Tokens</strong> zerlegt —
+                    Bausteine zwischen Zeichen und Wort.</p>
+</div>
+<div class="tokenviz">
+<span>Der</span><span> Seminar</span><span>teil</span><span>nehmer</span>
+<span> storn</span><span>iert</span><span> die</span><span> Buch</span><span>ung</span><span>.</span>
+</div>
+                <div class="merksatz bodenkasten tipp"><i class="las la-lightbulb"></i> Faustregel Deutsch: <strong>1 Token ≈ 3&ndash;4 Zeichen</strong>.<br>Deutsche Komposita zerfallen in mehr Tokens als englische Wörter &mdash; derselbe Inhalt kostet auf Deutsch spürbar mehr.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-coins icon-large"></i> Warum euch das interessieren muss</h2>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-euro-sign"></i>Kosten</h4><p>Abgerechnet wird pro Token &mdash; Ein- und Ausgabe getrennt.</p></div>
+                    <div class="card"><h4><i class="las la-window-maximize"></i>Kontextfenster</h4><p>Die Obergrenze ist in Tokens definiert, nicht in Dateien.</p></div>
+                    <div class="card"><h4><i class="las la-tachometer-alt"></i>Geschwindigkeit</h4><p>Mehr Tokens = längere Antwortzeit, linear spürbar.</p></div>
+                    <div class="card"><h4><i class="las la-compress-arrows-alt"></i>Qualität</h4><p>Ein volles Fenster ist nicht nur teuer &mdash; es wird auch schlechter (Modul 3).</p></div>
+                </div>
+                <div class="merksatz bodenkasten nogo"><i class="las la-exclamation-circle"></i> <strong>Alles</strong>, was in die Session gerät &mdash; jede gelesene Datei, jede Testausgabe, jeder Fehler-Stacktrace &mdash; kostet Tokens und bleibt dauerhaft drin.</div>
+            </section>
+
+            <section class="section-slide" id="s-reasoning">
+                <h2><i class="las la-lightbulb"></i> Thinking Models &amp; Reasoning</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-lightbulb icon-large"></i> Reasoning in einem Satz</h2>
+                <div class="merksatz lg"><i class="las la-brain"></i> „Denken" ist <strong>keine neue Architektur</strong>: Das Modell generiert vor der Antwort <strong>zusätzliche Decode-Tokens</strong> in einen internen Notizblock &mdash; zerlegt, verwirft, korrigiert sich &mdash; und antwortet dann <em>bedingt durch den eigenen Plan</em>.<br>Ein <strong>Regler</strong> zwischen Kosten und Sorgfalt, kein Ein/Aus-Schalter für Intelligenz.</div>
+<div class="split">
+<div>
+<h4><i class="las la-bolt"></i> Ohne Reasoning</h4>
+<p>Schnell, billig, gut bei klaren, lokalen Aufgaben:
+                        Umbenennen, Formatieren, offensichtliche Fixes.</p>
+</div>
+<div>
+<h4><i class="las la-brain"></i> Mit Reasoning</h4>
+<p>Langsamer, teurer, deutlich besser bei Analyse, Architektur,
+                        Fehlersuche mit mehreren Verdächtigen.</p>
+</div>
+</div>
+<p class="small muted left-80" style="margin-top:8px;">
+<i class="las la-external-link-alt"></i> Wie das technisch funktioniert (Test-Time
+                    Compute, Chain-of-Thought, Selbstkorrektur) <i class="las la-long-arrow-alt-right ar"></i>
+                    eigenes Deck <strong>„Exkurs: Thinking Models &amp; Reasoning"</strong>.
+                    Die Bedienung in Claude Code kommt in Modul 4.
+                </p>
+            </section>
+
+            <section class="section-slide" id="s-stateless">
+                <h2><i class="las la-eraser"></i> Understanding Stateless AI</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-eraser icon-large"></i> Das Modell hat kein Gedächtnis</h2>
+<div class="left-80 small">
+<p>Ein LLM ist eine <strong>Funktion</strong>: Text rein, Text raus.
+                    Zwischen zwei Aufrufen bleibt <strong>nichts</strong> zurück.</p>
+</div>
+<div class="loop">
+<div class="node">Eingabe</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">Modell</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">Ausgabe</div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-question-circle"></i> Wenn das Modell nichts behält &mdash; warum kann es sich dann im Chat an die vorige Nachricht erinnern?</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-redo icon-large"></i> Die Antwort: alles wird neu geschickt</h2>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Runde</th>
+                <th>Was tatsächlich an das Modell geht</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>1</td><td>Systemprompt + Frage 1</td></tr>
+                <tr><td>2</td><td>Systemprompt + Frage 1 + Antwort 1 + Frage 2</td></tr>
+                <tr><td>3</td><td>Systemprompt + Frage 1 + Antwort 1 + Frage 2 + Antwort 2 + Frage 3</td></tr>
+                <tr><td>…</td><td>… und so weiter, bis das Fenster voll ist</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz"><i class="las la-key"></i> „Gedächtnis" ist eine <strong>Illusion, die der Client erzeugt</strong>, indem er die gesamte Historie bei jedem Aufruf mitsendet.</div>
+<p class="small muted left-80" style="margin-top:6px;">
+<i class="las la-recycle"></i> Warum das bezahlbar bleibt: der unveränderte Anfang wird
+                    serverseitig wiederverwendet — <strong>Prompt Caching</strong>, siehe LLM-Grundlagen.
+                </p>
+            </section>
+
+            <section>
+                <h2><i class="las la-arrow-circle-right icon-large"></i> Was sofort daraus folgt</h2>
+                <div class="steps">
+                    <div class="step"><span class="num">1</span><span class="what"><strong>Sessions wachsen nur.</strong> Nichts fällt von selbst raus. Was einmal drin ist, wird bei jedem weiteren Schritt mitbezahlt.</span></div>
+                    <div class="step"><span class="num">2</span><span class="what"><strong>Wissen muss anfassbar sein.</strong> Was der Agent wissen soll, gehört ins Repo &mdash; nicht in eine Chatnachricht von gestern.</span></div>
+                    <div class="step"><span class="num">3</span><span class="what"><strong>Neu anfangen ist ein Werkzeug.</strong> Eine frische Session ist oft schneller und besser als eine lange, in der man „nur noch schnell" weitermacht.</span></div>
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-nichtdet">
+                <h2><i class="las la-dice"></i> Warum AI unterschiedliche Antworten gibt</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-dice icon-large"></i> Gewürfelt wird bei jedem Token</h2>
+                <div class="lead"><p>Das Modell berechnet keine Antwort.<br>Es berechnet eine <strong>Wahrscheinlichkeitsverteilung über das nächste Token</strong> &mdash; und zieht daraus.</p></div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:12px;margin:8px auto;flex-wrap:nowrap;align-items:center;">
+<div class="dg-data" style="font-size:0.4em;padding:7px 12px;"><span>gleiche Eingabe</span></div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-col" style="gap:4px;"><span class="dg-cap">dieselbe Verteilung</span><div style="display:flex;flex-direction:column;gap:4px;font-size:0.38em;border:1.5px solid #b9c6da;border-radius:6px;padding:8px 11px;background:#fbfcfd;"><div style="display:flex;align-items:center;gap:6px;"><code style="font-size:0.9em;min-width:62px;text-align:right;background:none;">cancel</code><div style="height:9px;width:92px;background:#9db4d6;border-radius:2px;"></div></div><div style="display:flex;align-items:center;gap:6px;"><code style="font-size:0.9em;min-width:62px;text-align:right;background:none;">delete</code><div style="height:9px;width:58px;background:#e94560;border-radius:2px;"></div><i class="las la-hand-point-left" style="color:#e94560;margin-left:5px;"></i></div><div style="display:flex;align-items:center;gap:6px;"><code style="font-size:0.9em;min-width:62px;text-align:right;background:none;">remove</code><div style="height:9px;width:34px;background:#9db4d6;border-radius:2px;"></div></div><div style="display:flex;align-items:center;gap:6px;"><code style="font-size:0.9em;min-width:62px;text-align:right;background:none;">drop</code><div style="height:9px;width:17px;background:#9db4d6;border-radius:2px;"></div></div></div></div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-col" style="gap:5px;align-items:flex-start;"><span class="dg-cap">eine Ziehung &mdash; und ab da</span><div class="dg-data out" style="font-size:0.36em;padding:5px 10px;"><span>Lauf 1: <code>delete</code> &hellip; ein Weg</span></div><div class="dg-data out" style="font-size:0.36em;padding:5px 10px;"><span>Lauf 2: <code>cancel</code> &hellip; ein anderer</span></div></div>
+</div>
+<div class="dg-legend-in"><span>rot: gezogen wird jedes Mal neu &mdash; auch aus derselben Verteilung</span></div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-random"></i> Zweimal dieselbe Aufgabe heißt <strong>zweimal ein anderer Weg</strong> &mdash; und manchmal ein anderes Ergebnis.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-clipboard-check icon-large"></i> Konsequenz für die Arbeitsweise</h2>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Funktioniert nicht</h4>
+                        <p>„Es hat gestern geklappt, also klappt es heute."</p>
+                        <p>„Ich schreibe den perfekten Prompt und bekomme immer dasselbe."</p>
+                        <p>„Der Kollege hat denselben Prompt &mdash; also dasselbe Ergebnis."</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Funktioniert</h4>
+                        <p><strong>Verifizierbare Ergebnisse</strong> statt reproduzierbarer Wege.</p>
+                        <p>Tests, Build, Diff, laufende Anwendung &mdash; etwas, das objektiv grün oder rot ist.</p>
+                        <p>Der Weg darf variieren, das Abnahmekriterium nicht.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-anchor"></i> Das ist der Grund, warum sich der ganze Kurs um <strong>Gates und Artefakte</strong> dreht (Modul 5) und nicht um Zauberformeln.</div>
+            </section>
+
+            <section id="s-uebung-b">
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 1b &mdash; Zweimal derselbe Prompt</h2>
+                <div class="lead"><p>Ihr habt gerade gehört, <em>warum</em> zwei Läufe verschieden ausfallen.<br>Jetzt <strong>messt</strong> ihr es &mdash; am eigenen Projekt.</p></div>
+                <div class="duo">
+<div class="small">
+<ol class="punkte">
+<li><strong>Prompt 2</strong> absetzen und den Lauf auf einem Branch festhalten.</li>
+<li><strong>Zurück auf das Gerüst</strong> — beide Läufe brauchen denselben Ausgangspunkt.</li>
+<li><strong><code>/clear</code></strong>, denselben Prompt erneut, zweiter Branch.</li>
+<li><strong><code>git diff</code></strong> zwischen beiden — und <code>vergleich.md</code> ausfüllen: <strong>Form</strong> und <strong>Fachlichkeit</strong> getrennt.</li>
+</ol>
+<div class="merksatz xs nogo">
+<i class="las la-ban"></i>
+                            Den ersten Lauf <strong>nicht wegwerfen</strong> — sonst gibt es nichts zu vergleichen.
+                        </div>
+</div>
+<div>
+<div class="prompt" style="font-size:0.38em;">
+<span class="prompt-label"><i class="las la-redo"></i> Prompt 2 · zweimal</span>Ergänze eine Methode, die prüft, ob ein Seminar ausgebucht ist.</div>
+<div class="codeblock" style="font-size:0.37em;margin-top:6px;">
+<span class="c"># in der Session bleiben: ! ist der Shell-Modus</span><br/>
+<span class="hl">!</span>git switch -c lauf-1 &amp;&amp; git commit -am <span class="s">"lauf 1"</span><br/>
+<span class="hl">!</span>git switch main<br/>
+<span class="c"># /clear, Prompt 2 erneut, dann</span><br/>
+<span class="hl">!</span>git switch -c lauf-2 &amp;&amp; git commit -am <span class="s">"lauf 2"</span><br/>
+<span class="hl">!</span>git diff lauf-1 lauf-2
+                        </div>
+</div>
+                </div>
+<p class="small muted" style="font-size:0.44em;margin-top:4px;">Dauer ca. 10 Minuten · Einzelarbeit · Auflösung auf der nächsten Folie</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-check-double icon-large"></i> Auflösung Übung 1b</h2>
+                <div class="lead"><p>Wahrscheinlich weniger Unterschied als erwartet &mdash; und <strong>genau das</strong> ist das Ergebnis.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Typisch variiert:</strong> Methoden- und Testnamen, gewählte Testdaten, Reihenfolge. Die <strong>Form</strong>.</li>
+                            <li><strong>Oft identisch:</strong> die Fachlogik selbst. Bei einer engen Aufgabe taucht die Produktivklasse im Diff manchmal gar nicht auf.</li>
+                            <li><strong>Warum so wenig Spielraum?</strong> Ihr habt ihn selbst weggenommen: klare Aufgabe, <strong>Konventionen in <code>CLAUDE.md</code></strong>, eine bestehende Klasse als Vorbild.</li>
+                            <li><strong>Der Umkehrschluss:</strong> Varianz ist kein Naturgesetz, sondern der <strong>Rest an Freiheit</strong>, den ihr gelassen habt.</li>
+                        </ol>
+                    </div>
+<div class="small">
+<div class="merksatz sm">
+<i class="las la-key"></i>
+                            Nicht-Determinismus verschwindet nie — aber er wirkt sich nur dort aus,
+                            wo die Aufgabe <strong>Platz lässt</strong>. Kontext ist die Bremse.
+                        </div>
+<p class="small muted" style="font-size:0.72em;margin-top:8px;">
+<i class="las la-angle-right"></i> Deshalb dreht sich Modul 3 um
+                        <strong>Context Engineering</strong> und Modul 4 um <strong>Verifiable Outputs</strong>:
+                        einengen, was einzuengen ist — und den Rest am Ergebnis prüfen.</p>
+</div>
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-agents">
+                <h2><i class="las la-robot"></i> AI Agents &amp; Agent Mindset</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-robot icon-large"></i> Vom Textgenerator zum Agenten</h2>
+<div class="left-80 small" style="margin-bottom:0;">
+<p>Ein <strong>Agent</strong> ist eine LLM in einer Schleife — mit einem
+                    <strong>Client</strong> (Claude Code), der die <strong>Werkzeuge ausführt</strong>
+                    und den <strong>Kontext wachsen lässt</strong>:</p>
+</div>
+<div class="dg-wrap">
+
+<img alt="Agent-Schleife: Claude Code ruft die LLM zweimal auf (Cloud), führt Tool-Calls lokal aus" src="images/agent-loop-elements.png" style="display:block;max-width:49%;margin:2px auto;border-radius:10px;"/>
+<div class="dg-legend-in">
+<span><span class="sw" style="width:16px;height:8px;background:#4a7ebb;border-radius:2px;"></span>Prozess</span>
+<span><span class="sw" style="width:16px;height:8px;background:#eef3f8;border:1.5px solid #9db4d6;transform:skewX(-14deg);"></span>Daten</span>
+<span><i class="las la-user" style="color:#6c5ce7;"></i> Mensch</span>
+</div>
+</div>
+                <div class="merksatz bodenkasten tool xs"><i class="las la-tools"></i> <strong>Zwei getrennte LLM-Berechnungen</strong> (3 und 7) &mdash; dazwischen arbeitet <strong>nur der Client lokal</strong>.<br>Der Bestell-Zyklus <strong>4&ndash;6 wiederholt sich pro Werkzeug</strong>; am Ende (9) zeigt die CLI dem User das Ergebnis.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-alt icon-large"></i> Die Schleife konkret: eine Datei lesen</h2>
+                <div class="steps" style="max-width:88%;font-size:0.5em;margin:4px auto;">
+                    <div class="step"><span class="num">1</span><span class="what">Du: „Fasse <code>development-konzept.md</code> zusammen" &mdash; Claude Code baut <strong>Kontext 1</strong> (System-Prompt + Tool-Defs + Frage) und ruft die <strong>LLM</strong>.</span></div>
+                    <div class="step"><span class="num">2</span><span class="what">Die LLM hat <strong>keinen Festplattenzugriff</strong> &mdash; statt einer Antwort liefert sie den <strong>Tool-Call</strong> <code>Read("development-konzept.md")</code> zurück. Call 1 endet.</span></div>
+                    <div class="step"><span class="num">3</span><span class="what"><strong>Claude Code kann das Read-Tool</strong>: liest die Datei lokal von der Platte (nach Permission-Check).</span></div>
+                    <div class="step"><span class="num">4</span><span class="what">Claude Code baut <strong>Kontext 2</strong> = Kontext 1 + Tool-Call + <strong>Tool-Result (Dateiinhalt)</strong> und ruft die <strong>LLM erneut</strong>.</span></div>
+                    <div class="step"><span class="num">5</span><span class="what">Die LLM <strong>verarbeitet</strong> &mdash; und antwortet. Oder sie bestellt das nächste Werkzeug: die Schleife dreht weiter.</span></div>
+                </div>
+<div class="dg-wrap">
+<div class="dg compact" style="margin-bottom:2px;">
+<div class="dg-col">
+<span class="dg-cap">API-Call 1 · bestellen</span>
+<div class="dg-slots">
+<div class="sh">Kontext 1</div>
+<div class="dg-slot sys"><span class="idx">0</span> System-Prompt + Tools</div>
+<div class="dg-slot inp"><span class="idx">k</span> Frage</div>
+</div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Prozess</span>
+<div class="dg-proc"><i class="las la-cogs"></i>LLM<span class="sub">1. Aufruf</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Daten · Tool-Call</span>
+<div class="dg-data out"><span style="font-family:Consolas,monospace;font-size:0.88em;">Read("….md")</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Client · führt aus</span>
+<div class="dg-proc"><i class="las la-terminal"></i>Claude Code<span class="sub">kann Read: liest Datei</span></div>
+</div>
+</div>
+<div class="dg compact">
+<div class="dg-col">
+<span class="dg-cap">API-Call 2 · liefern &amp; verarbeiten</span>
+<div class="dg-slots">
+<div class="sh">Kontext 2 = Kontext 1 + …</div>
+<div class="dg-slot hist"><span class="idx">…</span> Frage + Tool-Call</div>
+<div class="dg-slot inp"><span class="idx">k</span> Tool-Result: Dateiinhalt</div>
+</div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Prozess</span>
+<div class="dg-proc"><i class="las la-cogs"></i>LLM<span class="sub">2. Aufruf</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Daten</span>
+<div class="dg-data out"><span>Antwort — oder<br/>nächster Tool-Call</span></div>
+</div>
+</div>
+<div class="dg-legend-in">
+<span><span class="sw" style="width:16px;height:8px;background:#0f3460;border-radius:2px;"></span>Prozess</span>
+<span><span class="sw" style="width:16px;height:8px;background:#eef3f8;border:1.5px solid #9db4d6;transform:skewX(-14deg);"></span>Daten</span>
+</div>
+</div>
+                <div class="merksatz bodenkasten xs"><i class="las la-truck-loading"></i> <strong>Zweimal LLM, zweimal Kontext:</strong> Call 1 bestellt, Call 2 liefert &mdash; und ab da bleibt die Datei für den Rest der Session im Fenster.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-code icon-large"></i> Wie ein Tool-Call wirklich aussieht</h2>
+                <div class="lead"><p>Der Tool-Call ist <strong>kein Text, den jemand herausliest</strong> &mdash; er ist ein typisierter JSON-Block, den die Schnittstelle zurückgibt.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Kein Erkennen von Befehlen:</strong> Werkzeugname und Argumente kommen strukturiert aus der Schnittstelle, nicht aus einem Parser.</li>
+                            <li><strong>Ausgeführt wird beim Client:</strong> das Modell führt nichts aus &mdash; Claude Code tut es.</li>
+                            <li><strong>Kein Git-Adapter:</strong> ein Werkzeug <code>Bash</code>, ein freier Befehls-String &mdash; der Interpreter ist eure Shell.</li>
+                            <li><strong>Das Ergebnis fährt im nächsten Aufruf mit</strong> &mdash; deshalb wächst der Kontext mit jedem Werkzeug.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.4em;">
+                    <span class="c"># 1. im Aufruf: die Werkzeuge als JSON-Schema</span><br>
+                    <span class="k">tools</span>: [ { <span class="k">name</span>: <span class="s">"Bash"</span>, <span class="k">input_schema</span>: { command: string } }, … ]<br>
+                    <br>
+                    <span class="c"># 2. Antwort des Modells — stop_reason: "tool_use"</span><br>
+                    { <span class="k">"type"</span>: <span class="s">"tool_use"</span>, <span class="k">"id"</span>: <span class="s">"toolu_01A…"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"name"</span>: <span class="hl">"Bash"</span>, <span class="k">"input"</span>: { <span class="s">"command"</span>: <span class="hl">"git status --short"</span> } }<br>
+                    <br>
+                    <span class="c"># 3. Claude Code führt aus, Ergebnis in den NÄCHSTEN Aufruf</span><br>
+                    { <span class="k">"type"</span>: <span class="s">"tool_result"</span>, <span class="k">"tool_use_id"</span>: <span class="s">"toolu_01A…"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"content"</span>: <span class="s">" M src/BookingService.java"</span> }
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Zerlegt wird der Befehl trotzdem &mdash; aber nur zum <strong>Prüfen</strong> (Freigaben, Hooks), nie zum Ausführen.<br>Was daran heikel ist, zeigt Modul 8.</div>
+                <div class="stamp">checked am 2026-07-26 gegen platform.claude.com/docs (tool use)</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-tie icon-large"></i> Agent Mindset</h2>
+<div class="left-80 small">
+<p>Die produktivste Haltung ist weder „mächtiges Orakel" noch „dummer Autovervollständiger",
+                    sondern:</p>
+</div>
+                <div class="merksatz lg"><i class="las la-users"></i> Ein <strong>sehr schneller, sehr fleißiger neuer Kollege</strong>, der eure Codebasis nicht kennt, eure Konventionen nicht kennt, nie nachfragt, wenn er sich sicher fühlt &mdash; und alles vergisst, sobald er den Raum verlässt.</div>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-tasks"></i>Aufgaben zuschneiden</h4><p>So groß wie ein Ticket, nicht wie ein Projekt.</p></div>
+                    <div class="card"><h4><i class="las la-file-alt"></i>Kontext liefern</h4><p>Was ein neuer Kollege bräuchte, braucht der Agent auch.</p></div>
+                    <div class="card"><h4><i class="las la-search"></i>Ergebnisse prüfen</h4><p>Vertrauen entsteht durch Nachsehen, nicht durch Hoffnung.</p></div>
+                    <div class="card"><h4><i class="las la-hand-paper"></i>Eingreifen</h4><p>Früh abbrechen ist billiger als spät reparieren.</p></div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-drafting-compass icon-large"></i> Jede Mechanik hat ein Baukasten-Teil</h2>
+<div class="left-80 small" style="margin-bottom:2px;font-size:0.86em;">
+<p>Der <strong>Claude-Code-Baukasten</strong> aus Modul 2 ist keine Featureliste —
+                    <strong>jedes Teil beantwortet eine Mechanik von heute Vormittag:</strong></p>
+</div>
+                <table class="compact" style="font-size:0.5em;">
+                <thead><tr>
+                <th>Mechanik (dieses Modul)</th>
+                <th>Problem im Alltag</th>
+                <th>Baukasten-Antwort (Modul 2)</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><strong>Stateless</strong> &mdash; nichts überlebt den Aufruf</td><td>Konventionen müssten jedes Mal neu erzählt werden</td><td><strong>CLAUDE.md</strong> &amp; Memory &mdash; wird automatisch immer mitgeschickt</td></tr>
+                <tr><td><strong>Tool-Defs belegen Slot 0</strong></td><td>Jedes Werkzeug kostet Kontext, bevor es genutzt wird</td><td><strong>Skills &amp; MCP bewusst auswählen</strong> statt alles laden</td></tr>
+                <tr><td><strong>Nicht-Determinismus</strong></td><td>Gleicher Prompt, anderes Ergebnis</td><td><strong>Verifikation &amp; Gates</strong> &mdash; Commands, Review-Workflows</td></tr>
+                <tr><td><strong>Agent-Schleife</strong> mit Tool-Calls</td><td>Der Agent handelt selbstständig &mdash; wo greift man ein?</td><td><strong>Permissions &amp; Hooks</strong> &mdash; Eingriffspunkte vor/nach jedem Tool-Call</td></tr>
+                <tr><td><strong>Kontext ist endlich</strong> und wächst nur</td><td>Lange Sessions degradieren</td><td><strong>Subagents</strong> &mdash; Teilaufgaben in eigenem Kontext</td></tr>
+                <tr><td><strong>Aufgabenhärte variiert</strong></td><td>Spitzenmodell für Fleißarbeit ist Verschwendung</td><td><strong>Modellwahl</strong> pro Session/Subagent</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten xs"><i class="las la-puzzle-piece"></i> Merksatz für Modul 2: <strong>Wer die Mechanik kennt, muss den Baukasten nicht auswendig lernen</strong> &mdash; jedes Teil steht genau da, wo eine Mechanik wehtut.</div>
+            </section>
+
+            <section class="section-slide" id="s-grenzen">
+                <h2><i class="las la-exclamation-triangle"></i> Möglichkeiten, Grenzen &amp; typische Einstiegsfehler</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-thumbs-up icon-large"></i> Wo Agents wirklich stark sind</h2>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-search"></i>Erschließen</h4><p>Unbekannte Codebasis, unbekannter Stack &mdash; Fragen beantworten mit Belegstelle.</p></div>
+                    <div class="card"><h4><i class="las la-vial"></i>Tests nachrüsten</h4><p>Ungetesteten Code absichern, bevor man ihn anfasst.</p></div>
+                    <div class="card"><h4><i class="las la-magic"></i>Mechanische Änderungen</h4><p>Umbenennen, Migrieren, Muster über viele Dateien ziehen.</p></div>
+                    <div class="card"><h4><i class="las la-file-signature"></i>Erste Fassungen</h4><p>Gerüst, Doku, Boilerplate &mdash; alles, was man leichter korrigiert als schreibt.</p></div>
+                    <div class="card"><h4><i class="las la-bug"></i>Fehlersuche mit Reproduktion</h4><p>Wenn ein Test rot ist, hat der Agent ein objektives Ziel.</p></div>
+                    <div class="card"><h4><i class="las la-language"></i>Übersetzen</h4><p>Zwischen Sprachen, Frameworks, Formaten &mdash; sofern verifizierbar.</p></div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-thumbs-down icon-large"></i> Wo es zuverlässig scheitert</h2>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-user-secret"></i>Ungeschriebenes Wissen</h4><p>„Das machen wir hier immer so" steht nirgends &mdash; also weiß er es nicht.</p></div>
+                    <div class="card"><h4><i class="las la-project-diagram"></i>Große Umbauten am Stück</h4><p>Je größer der Schritt, desto wahrscheinlicher der Irrweg.</p></div>
+                    <div class="card"><h4><i class="las la-question"></i>Unklare Ziele</h4><p>Ohne Abnahmekriterium produziert er etwas Plausibles statt etwas Richtiges.</p></div>
+                    <div class="card"><h4><i class="las la-newspaper"></i>Sehr Neues</h4><p>Frische Library-Versionen liegen jenseits des Trainingsstands.</p></div>
+                    <div class="card"><h4><i class="las la-balance-scale-right"></i>Echte Abwägungen</h4><p>Fachliche Priorisierung, Risikoentscheidungen, Kundenversprechen.</p></div>
+                    <div class="card"><h4><i class="las la-eye-slash"></i>Was er nicht sehen kann</h4><p>Laufende Prod-Umgebung, Log-Verhalten, echtes Nutzerverhalten.</p></div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-injured icon-large"></i> Die typischen Einstiegsfehler</h2>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Fehler</th>
+                <th>Kommt her von…</th>
+                <th>Gegenmittel</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>„Bau mir die App" &mdash; Auftrag zu groß</td><td>Agent-Bild als Orakel</td><td>Zerlegen, Modul 5</td></tr>
+                <tr><td>Ewige Session, wird immer schlechter</td><td>Stateless nicht verstanden</td><td>Session-Hygiene, Modul 4</td></tr>
+                <tr><td>Konventionen im Chat statt im Repo</td><td>Illusion von Gedächtnis</td><td>CLAUDE.md, Modul 7</td></tr>
+                <tr><td>Diff ungelesen übernommen</td><td>Vertrauen statt Verifikation</td><td>Review-Loops, Modul 4/9</td></tr>
+                <tr><td>Alles blind bestätigen</td><td>Approval Fatigue</td><td>Permissions bewusst setzen, Modul 4</td></tr>
+                <tr><td>Kein Abnahmekriterium genannt</td><td>Nicht-Determinismus ignoriert</td><td>Verifiable Outputs, Modul 4</td></tr>
+                <tr><td>Halluzinierte API geglaubt</td><td>Cut-off nicht bedacht</td><td>Verifizieren lassen, Modul 3</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten"><i class="las la-link"></i> Jeder dieser Fehler ist eine <strong>direkte Folge</strong> aus stateless, nicht-deterministisch oder Agent-Schleife.<br>Kein Fehler ist Zufall.</div>
+            </section>
+
+            <section class="section-slide" id="s-modellwahl">
+                <h2><i class="las la-layer-group"></i> Modellwahl in Claude Code</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-layer-group icon-large"></i> Die Modell-Familien: Fable, Opus, Sonnet, Haiku</h2>
+<div class="cards">
+<div class="card"><h4>Fable</h4><p>Die Spitze: das fähigste allgemein verfügbare Modell, gebaut für <strong>langlaufende Agenten</strong>. Für die härtesten Aufgaben.</p>
+<p class="spec">1M-Token-Fenster · langsamstes Tempo · ca. 2× Opus-Preis · neuer Tokenizer: gleicher Text ergibt ca. 30 % mehr Tokens als bei älteren Modellen</p></div>
+<div class="card"><h4>Opus</h4><p>Erste Wahl für <strong>komplexes agentisches Coding</strong>: schwierige Analyse, Architektur, verzwickte Fehlersuche.</p>
+<p class="spec">1M-Token-Fenster · moderates Tempo · Referenzpreis</p></div>
+<div class="card"><h4>Sonnet</h4><p>Der Ausgleich zwischen Stärke, Tempo und Preis — der Alltagsarbeiter.</p>
+<p class="spec">1M-Token-Fenster · schnell · deutlich günstiger als Opus</p></div>
+<div class="card"><h4>Haiku</h4><p>Klein und schnell. Für mechanische, klar umrissene Aufgaben und Hilfsläufe.</p>
+<p class="spec">200k-Fenster · am schnellsten · am günstigsten · älterer Wissens-Cut-off</p></div>
+</div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Die Namen sind die <strong>Familien</strong>, nicht die Versionen &mdash; Versionsnamen ändern sich mehrmals pro Jahr, und auch die <strong>Familienliste wächst</strong>: Fable kam erst Mitte 2026 dazu.</div>
+                <div class="stamp">checked am 2026-07-22 gegen /model</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-compass icon-large"></i> Faustregeln zur Modellwahl</h2>
+                <div class="steps">
+                    <div class="step"><span class="num"><i class="las la-check"></i></span><span class="what"><strong>Im Zweifel das mittlere Modell.</strong> Die meiste Alltagsarbeit braucht keine Spitzenleistung.</span></div>
+                    <div class="step"><span class="num"><i class="las la-check"></i></span><span class="what"><strong>Hochschalten bei Ratlosigkeit.</strong> Wenn zwei Anläufe scheitern, ist selten der Prompt schuld &mdash; sondern die Aufgabenhärte (Sonnet zu Opus, notfalls Fable).</span></div>
+                    <div class="step"><span class="num"><i class="las la-check"></i></span><span class="what"><strong>Runterschalten bei Fleißarbeit.</strong> Mechanisches Umschreiben braucht kein Spitzenmodell.</span></div>
+                    <div class="step"><span class="num"><i class="las la-check"></i></span><span class="what"><strong>Nicht am falschen Ende sparen.</strong> Ein billiger Fehllauf, den ihr eine Stunde debuggt, war nicht billig.</span></div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-chart-bar icon-large"></i> Benchmarks vs. Realität</h2>
+<div class="split">
+<div>
+<h4><i class="las la-trophy"></i> Was Benchmarks messen</h4>
+<p>Abgeschlossene, saubere Aufgaben mit eindeutiger Lösung, ohne Altlasten,
+                        ohne Firmenkonventionen, ohne 200 Dateien Kontext.</p>
+</div>
+<div>
+<h4><i class="las la-hammer"></i> Was euer Alltag ist</h4>
+<p>Gewachsener Code, halbdokumentierte Entscheidungen, Sonderfälle vom
+                        letzten Kunden, ein Build, der nur auf einem Rechner grün ist.</p>
+</div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-ruler"></i> Benchmarks vergleichen <strong>Modelle untereinander</strong>.<br>Sie sagen <strong>nichts</strong> darüber, wie viel Nutzen ihr in eurem Repo habt.<br>Der einzige belastbare Benchmark ist ein Pilotprojekt bei euch.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-graduation-cap icon-large"></i> Wie das Verhalten entsteht</h2>
+                <div class="steps">
+                    <div class="step"><span class="num">1</span><span class="what"><strong>Vortraining</strong> &mdash; sehr viel Text. Ergebnis: Sprache, Weltwissen, Code-Muster.</span></div>
+                    <div class="step"><span class="num">2</span><span class="what"><strong>Nachtraining mit Feedback</strong> (Reinforcement Learning) &mdash; ein Bewerter belohnt gute Antworten: bei Texten der <strong>Mensch</strong> (RLHF, RL from Human Feedback), bei Code <strong>Compiler und Tests</strong> (siehe LLM-Grundlagen).</span></div>
+                    <div class="step"><span class="num">3</span><span class="what"><strong>Konsequenz:</strong> Das Modell ist darauf optimiert, <em>hilfreich zu wirken</em>. Eine flüssige, selbstsichere Antwort ist deshalb <strong>kein</strong> Qualitätssignal.</span></div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-mask"></i> Es gibt keinen Tonfall-Unterschied zwischen „das weiß ich sicher" und „das klingt plausibel".<br><strong>Beides klingt gleich gut.</strong></div>
+            </section>
+
+            <section>
+                <h2><i class="las la-calendar-times icon-large"></i> Cut-off Dates</h2>
+                <div class="lead"><p>Das Trainingswissen endet an einem <strong>Stichtag</strong>.<br>Alles danach ist dem Modell unbekannt &mdash; und es merkt das nicht.</p></div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:0;margin:10px auto;flex-wrap:nowrap;align-items:stretch;justify-content:center;">
+<div class="dg-col" style="gap:4px;align-items:stretch;"><span class="dg-cap">im Training gesehen</span><div style="background:#eef3f8;border:1.5px solid #9db4d6;border-right:none;border-radius:6px 0 0 6px;padding:11px 16px;font-size:0.4em;color:#2c3e50;text-align:center;width:330px;">Sprachen, Bibliotheken, Muster<br/><span style="color:#5b6b85;">so, wie sie damals aussahen</span></div></div>
+<div class="dg-col" style="gap:4px;align-items:center;justify-content:flex-end;"><span class="dg-cap" style="color:#e94560;white-space:nowrap;">Stichtag</span><div style="width:3px;background:#e94560;height:56px;"></div></div>
+<div class="dg-col" style="gap:4px;align-items:stretch;"><span class="dg-cap" style="color:#7a2233;">nie gesehen</span><div style="background:#fdeef1;border:1.5px solid #e94560;border-left:none;border-radius:0 6px 6px 0;padding:11px 16px;font-size:0.4em;color:#7a2233;text-align:center;width:330px;">neue Bibliotheksversionen, geänderte Schnittstellen,<br/>eure letzten sechs Monate Projektgeschichte</div></div>
+</div>
+<div class="dg-legend-in"><span>rechts rät das Modell &mdash; es sagt nicht, dass es rät</span></div>
+</div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Gefährlich</h4>
+                        <p>Es sagt nicht „kenne ich nicht". Es rät eine plausible API &mdash; Methodenname, Signatur und Beispiel sehen perfekt aus und existieren nicht.</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Gegenmittel</h4>
+                        <p>Nachschlagen lassen statt erinnern lassen: Doku holen, im Projekt suchen, kompilieren. <strong>Der Compiler ist der beste Halluzinationsdetektor.</strong></p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="s-uebung-c">
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 1c &mdash; Aus dem Gerüst wird ein Dienst</h2>
+                <div class="lead"><p>Der letzte Schritt von Tag 1 am eigenen Projekt: ein <strong>größerer, riskanterer Auftrag</strong>.<br>Der Agent baut um, <strong>ihr prüft</strong>.</p></div>
+                <div class="duo">
+<div class="small">
+<ol class="punkte">
+<li><strong>Umbau beauftragen</strong> (Prompt rechts). Ziel vorgeben, nicht die Schritte.</li>
+<li><strong><code>CLAUDE.md</code> nachziehen</strong> — aus „Schnittstelle: noch keine" wird etwas anderes. <strong>Das ist der Lernpunkt.</strong></li>
+<li><strong>Abnahme:</strong> <code>mvn quarkus:dev</code> läuft, der Endpunkt antwortet.</li>
+<li><strong>Sichern:</strong> <code>!git add -A &amp;&amp; git commit -m "quarkus"</code></li>
+</ol>
+<div class="merksatz xs">
+<i class="las la-key"></i>
+                            Ändert sich die Wirklichkeit, <strong>muss die Grundlage nach</strong> —
+                            sonst beschreibt die Datei ein Projekt, das es nicht mehr gibt.
+                        </div>
+</div>
+<div>
+<div class="prompt" style="font-size:0.38em;">
+<span class="prompt-label"><i class="las la-exchange-alt"></i> Prompt · Umbau</span>Baue dieses Maven-Projekt zu einem Quarkus-Dienst um
+(Extension rest-jackson), ohne die Fachlogik zu ändern.
+
+Danach: Seminar als REST-Resource anbieten, ein GET-Endpunkt,
+der die freien Plätze liefert. Der bestehende Test bleibt grün.
+
+Aktualisiere zum Schluss die Stack-Rubrik in CLAUDE.md.</div>
+<div class="codeblock" style="font-size:0.38em;margin-top:6px;">
+<span class="c"># Abnahme</span><br/>
+                            mvn quarkus:dev<br/>
+                            curl localhost:8080/seminare/1/freie-plaetze
+                        </div>
+</div>
+                </div>
+<p class="small muted" style="font-size:0.44em;margin-top:4px;">Dauer ca. 20 Minuten · Einzelarbeit · letzter Praxisteil von Tag 1</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-flag-checkered icon-large"></i> Modul 1 in vier Sätzen</h2>
+                <div class="steps">
+                    <div class="step"><span class="num">1</span><span class="what">Das Modell rechnet in <strong>Tokens</strong> &mdash; alles, was in die Session kommt, kostet dauerhaft.</span></div>
+                    <div class="step"><span class="num">2</span><span class="what">Es ist <strong>stateless</strong> &mdash; Gedächtnis wird durch Wiederholen erzeugt, nicht durch Erinnern.</span></div>
+                    <div class="step"><span class="num">3</span><span class="what">Es ist <strong>nicht-deterministisch</strong> &mdash; verlasst euch auf Abnahmekriterien, nicht auf Wiederholbarkeit.</span></div>
+                    <div class="step"><span class="num">4</span><span class="what">Als <strong>Agent</strong> benutzt es Werkzeuge und liest die Ergebnisse &mdash; damit wird es nützlich und gleichzeitig gefährlich.</span></div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Alles, was in den nächsten drei Tagen kommt, ist eine <strong>Antwort auf eine dieser vier Eigenschaften</strong>.</div>
+            </section>
+
+            <section id="glossar">
+                <h2><i class="las la-book icon-large"></i> Glossar Modul 1 <i class="las la-book"></i> <span class="gl-badge"><i class="las la-book"></i> Glossar</span></h2>
+                <div class="glossar">
+                    <div class="gl-item" data-term="Agent (AI Agent)" data-quelle="&lt;i class=&quot;las la-brain&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Modul 1">
+                        <span class="gl-term">Agent (AI Agent)</span>
+                        <span class="gl-def">Ein LLM in einer Schleife, das <strong>Werkzeuge</strong> benutzen darf und die Ergebnisse selbst liest &mdash; damit verlässt es den Chat und arbeitet im Projekt.</span>
+                    </div>
+                    <div class="gl-item" data-term="Agent-Schleife" data-quelle="&lt;i class=&quot;las la-brain&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Modul 1">
+                        <span class="gl-term">Agent-Schleife</span>
+                        <span class="gl-def">Denken, Werkzeug benutzen, Ergebnis lesen, prüfen ob fertig &mdash; sonst von vorn. Jede Runde ist ein eigener API-Aufruf mit komplettem Verlauf.</span>
+                    </div>
+                    <div class="gl-item" data-term="Tool-Call / Tool-Result" data-quelle="&lt;i class=&quot;las la-brain&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Modul 1">
+                        <span class="gl-term">Tool-Call / Tool-Result</span>
+                        <span class="gl-def">Das Modell <em>bestellt</em> eine Werkzeug-Ausführung (Tool-Call), der Client führt sie aus und legt das Ergebnis (Tool-Result) in den Kontext. Das Modell selbst hat keinen Datei- oder Netzzugriff.</span>
+                    </div>
+                    <div class="gl-item" data-term="Nicht-Determinismus" data-quelle="&lt;i class=&quot;las la-brain&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Modul 1">
+                        <span class="gl-term">Nicht-Determinismus</span>
+                        <span class="gl-def">Gleiche Eingabe führt nicht zwingend zur gleichen Ausgabe, weil je Token aus einer Verteilung gezogen wird. Antwort darauf: <strong>Abnahmekriterien</strong> statt Wiederholbarkeit.</span>
+                    </div>
+                </div>
+<p class="small muted" style="font-size:0.46em;text-align:center;margin-top:6px;">
+<i class="las la-info-circle"></i> Grundbegriffe (LLM, Token, Kontextfenster, Stateless …) im Glossar des Vorkapitels <em>LLM-Grundlagen</em>.
+                </p>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Modul 1 &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+release.properties
+dependency-reduced-pom.xml
+.flattened-pom.xml
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Quarkus
+.quarkus/
+*-runner
+*-runner.jar
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Claude Code (persoenliche Einstellungen; settings.json bleibt geteilt)
+.claude/settings.local.json
+
+# Lokale Umgebung
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Deploy-Ablage (Phase 6)
+release/

@@ -1,0 +1,6 @@
+# Wird beim ersten Lauf von data/seminars.py angelegt
+data/seminars.sqlite
+# Wird von den SubagentStart/Stop-Hooks geschrieben
+data/lifecycle.log
+# Wird vom Skill drafting-release-notes geschrieben
+RELEASE-NOTES.md

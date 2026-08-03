@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-users-cog" style="color:rgba(255,255,255,0.6);"></i> Erweiterung 2 — Subagenten konfigurieren</title>
+    <!-- GENERIERT aus slides-src/ext-02-subagenten/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-users-cog" style="color:rgba(255,255,255,0.6);"></i> Erweiterung 2 &middot; Subagenten konfigurieren &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-users-cog" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-users-cog" style="color:rgba(255,255,255,0.6);"></i> Erweiterung 2</h1>
+                <h2>Subagenten konfigurieren</h2>
+                <p>Vertiefung zu Modul 8 · Kontext, Gedächtnis, Grenzen</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-start"><span class="num">1</span><span class="what"><strong>Was hineinkommt</strong> — und was garantiert nicht</span></a>
+                    <a class="step toc-link" href="#/s-wissen"><span class="num">2</span><span class="what"><strong>Wissen mitgeben</strong> — Skills vorladen, Gedächtnis</span></a>
+                    <a class="step toc-link" href="#/s-grenzen"><span class="num">3</span><span class="what"><strong>Grenzen setzen</strong> — Hooks, Lebenszyklus, Abschalten</span></a>
+                    <a class="step toc-link" href="#/s-zaehler"><span class="num">4</span><span class="what"><strong>Die Zähler</strong> — und was Verschachtelung kostet</span></a>
+                    <a class="step toc-link" href="#/s-entscheiden"><span class="num">5</span><span class="what"><strong>Fortsetzen und entscheiden</strong> — wann überhaupt ein Subagent</span></a>
+                    <a class="step toc-link gate" href="#/glossar"><span class="num"><i class="las la-book"></i></span><span class="what"><strong>Glossar</strong> — Begriffe zum Nachschlagen</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-code icon-large"></i> Ein Subagent ist eine Datei</h2>
+                <div class="lead"><p>Links der ganze <code>db-reader</code> aus dem Begleitprojekt &mdash; Frontmatter und Auftrag.<br>Rechts, was jede Zeile bewirkt.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c"># .claude/agents/db-reader.md</span><br>
+                    ---<br>
+                    <span class="k">name</span>: db-reader<br>
+                    <span class="k">description</span>: Beantwortet Fragen zum<br>
+                    &nbsp;&nbsp;Seminarbestand mit lesenden Abfragen.<br>
+                    <span class="k">tools</span>: Bash<br>
+                    <span class="k">hooks</span>:<br>
+                    &nbsp;&nbsp;PreToolUse:<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;- matcher: <span class="s">"Bash"</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;hooks:<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- type: command<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;command: <span class="s">"...validate.sh"</span><br>
+                    <span class="k">color</span>: cyan<br>
+                    ---<br>
+                    Du beantwortest Fragen zum Bestand.<br>
+                    Benutze <span class="hl">python3 data/seminars.py</span>.<br>
+                    Du darfst <span class="hl">nur lesen</span>.
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong><code>name</code></strong> &mdash; Hooks bekommen genau diesen Wert als Agententyp.</li>
+                            <li><strong><code>description</code></strong> &mdash; daran entscheidet Claude Code, ob delegiert wird.</li>
+                            <li><strong><code>tools: Bash</code></strong> &mdash; alles andere ist ihm genommen, auch Read und Edit.</li>
+                            <li><strong><code>hooks</code></strong> &mdash; ein Skript prüft jeden Befehl, <em>bevor</em> er läuft, und kann ihn blocken.</li>
+                            <li><strong>Der Rumpf ist sein System-Prompt.</strong> Nicht Anweisung an euch, sondern an ihn.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/sub-agents</div>
+            </section>
+
+            <section class="section-slide" id="s-start">
+                <h2><i class="las la-sign-in-alt"></i> Was hineinkommt</h2>
+                <p>Und was garantiert nicht</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-box-open icon-large"></i> Der Startkontext</h2>
+                <div class="lead"><p>Ein Subagent startet mit <strong>frischem Kontextfenster</strong> &mdash; er sieht euren Verlauf nicht, aber mehr, als die meisten annehmen.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c"># was beim Start in seinem Kontext liegt</span><br>
+                    <span class="k">+</span> sein eigener System-Prompt<br>
+                    <span class="k">+</span> die Auftragsnachricht<br>
+                    <span class="k">+</span> CLAUDE.md, ganze Hierarchie  <span class="hl">*</span><br>
+                    <span class="k">+</span> <span class="hl">Git-Status</span> -- Branch, geaenderte Dateien  <span class="hl">*</span><br>
+                    <span class="k">+</span> vorgeladene Skills, vollstaendig<br>
+                    <br>
+                    <span class="hl">-</span> euer Gespraechsverlauf<br>
+                    <span class="hl">-</span> euer Output Style<br>
+                    <span class="hl">-</span> das Auto-Memory der Sitzung<br>
+                    <span class="hl">-</span> die Fenstergroesse des Elternteils<br>
+                    &nbsp;&nbsp;<span class="k">model</span>: haiku  <span class="c"># = sein kleineres Fenster</span><br>
+                    <br>
+                    <span class="c">* nicht bei Explore und Plan — 2 von 3 Built-ins</span>
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Der Git-Status ist drin</strong> &mdash; ohne einen Befehl weiß der Subagent, auf welchem Branch ihr seid und was geändert ist. <em>Fehlt</em> ohne Git-Repository oder bei <code>includeGitInstructions: false</code>.</li>
+                            <li><strong>CLAUDE.md ist drin</strong> &mdash; auch Projektregeln und <code>CLAUDE.local.md</code>. „Der Agent kennt unsere Regeln nicht" stimmt meist nicht.</li>
+                            <li><strong>Der Verlauf ist es nicht.</strong> Was nur im Gespräch stand, muss in den Auftrag.</li>
+                            <li><strong>Der Output Style greift nicht</strong> &mdash; er läuft mit eigenem System-Prompt.</li>
+                            <li><strong>Kostenfallstrick:</strong> an ein kleineres Modell delegieren heißt auch, ein kleineres Fenster zu bekommen.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Der Git-Status ist eine <strong>Momentaufnahme vom Start eurer Sitzung</strong>, nicht vom Start des Subagenten &mdash; nach zwei Stunden Arbeit beschreibt er einen Baum, den es so nicht mehr gibt.</div>
+                <div class="stamp">checked am 2026-07-30 gegen docs/en/sub-agents</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-slash icon-large"></i> Explore und Plan sind anders</h2>
+                <div class="lead"><p>Die zwei eingebauten Recherche-Agenten lassen <strong>CLAUDE.md und den Git-Status weg</strong>, um klein zu bleiben.<br>Ändern lässt sich das nicht.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.45em;">
+                    <span class="c"># Fork-Skill mit Explore: sieht NUR</span><br>
+                    <span class="c"># den Skill-Inhalt, kein CLAUDE.md</span><br>
+                    ---<br>
+                    <span class="k">name</span>: finding-validations<br>
+                    <span class="k">context</span>: fork<br>
+                    <span class="k">agent</span>: <span class="hl">Explore</span><br>
+                    ---<br>
+                    Durchsuche das Repository nach ...<br>
+                    <span class="hl"># Regel muss HIER stehen:</span><br>
+                    Ignoriere das Verzeichnis vendor/.<br>
+                    <br>
+                    <span class="c"># in CLAUDE.md wuerde sie nicht ankommen</span>
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Kein Feld, keine Einstellung.</strong> Explore und Plan sind die einzigen mit dieser Ausnahme, und sie ist fest.</li>
+                            <li><strong>Sie laden auch keine Skills vor.</strong> Das gilt für alle eingebauten Agenten.</li>
+                            <li><strong>Meist kein Problem:</strong> die Hauptunterhaltung liest ihr Ergebnis mit vollem CLAUDE.md-Kontext.</li>
+                            <li><strong>Muss eine Regel doch hinein</strong>, gehört sie in den Auftragstext &mdash; wie im Beispiel.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Ein <strong>Fork</strong> ist die Gegenausnahme: er <em>erbt</em> die Elternunterhaltung samt Output Style und Werkzeugpool.<br>Alles auf dieser Folie gilt für ihn nicht.</div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/sub-agents</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-filter icon-large"></i> Zwei Werkzeugfilter, nicht einer</h2>
+                <div class="lead"><p>Der zweite Filter greift nur im Hintergrund &mdash; und Hintergrund ist die <strong>Vorgabe</strong>.<br>Dieselbe Datei kann verschiedene Werkzeuge haben.</p></div>
+                <div class="duo">
+<div class="dg-wrap">
+<div class="dg vert compact" style="gap:4px;margin:2px auto;">
+<div class="dg-data" style="font-size:0.36em;padding:6px 12px;"><span><b>tools:</b> Read, Grep, Glob, Bash,<br/>AskUserQuestion, Workflow</span></div>
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-proc" style="min-width:0;padding:6px 12px;font-size:0.38em;background:#e94560;">Filter 1 — gilt <b>immer</b><span class="sub">AskUserQuestion, Workflow raus</span></div>
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-proc" style="min-width:0;padding:6px 12px;font-size:0.38em;background:#e67e22;">Filter 2 — nur im Hintergrund<span class="sub">und Hintergrund ist die Vorgabe</span></div>
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-data out" style="font-size:0.36em;padding:6px 12px;"><span>was übrig bleibt —<br/>ohne Fehlermeldung</span></div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#e94560;border-radius:2px;"></span>immer</span><span><span class="sw" style="width:11px;height:11px;background:#e67e22;border-radius:2px;"></span>nur im Hintergrund</span></div>
+</div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Filter 1 gilt immer</strong> &mdash; auch für Werkzeuge, die ausdrücklich in <code>tools</code> stehen.</li>
+                            <li><strong>Filter 2 gilt im Hintergrund</strong>, also standardmäßig seit Version 2.1.198.</li>
+                            <li><strong>Ohne Fehlermeldung.</strong> Die Entfernung wird nicht gemeldet &mdash; außer die Liste löst danach auf nichts mehr auf.</li>
+                            <li><strong>Ein Fork überspringt beide Filter</strong> und bekommt den Pool der Hauptunterhaltung.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Wenn ein Subagent „nichts tut", ist das die <strong>erste Stelle zum Nachsehen</strong>: er läuft im Hintergrund, und das Werkzeug, das sein Ablauf braucht, wurde ihm stillschweigend genommen.</div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/sub-agents</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-clipboard-list icon-large"></i> Ein Wort Unterschied</h2>
+                <div class="lead"><p>Derselbe Aufbau, ein Werkzeug Unterschied &mdash; und daraus folgt der ganze Verwendungszweck.<br>Beide Dateien stehen im Begleitprojekt.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.45em;">
+                    <span class="c"># code-reviewer.md: darf NICHT aendern</span><br>
+                    <span class="k">tools</span>: Read, Grep, Glob, Bash<br>
+                    <span class="k">model</span>: inherit<br>
+                    <span class="k">memory</span>: project<br>
+                    <br>
+                    <span class="c"># debugger.md: MUSS aendern</span><br>
+                    <span class="k">tools</span>: Read, <span class="hl">Edit</span>, Bash, Grep, Glob<br>
+                    <br>
+                    <span class="c"># Beheben heisst aendern,</span><br>
+                    <span class="c"># Pruefen heisst es nicht.</span>
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Identität:</strong> <code>name</code>, <code>description</code> &mdash; die zwei Pflichtfelder.</li>
+                            <li><strong>Werkzeuge:</strong> <code>tools</code>, <code>disallowedTools</code>, <code>mcpServers</code>.</li>
+                            <li><strong>Ausstattung:</strong> <code>model</code>, <code>effort</code>, <code>maxTurns</code>, <code>permissionMode</code>.</li>
+                            <li><strong>Kontext:</strong> <code>skills</code>, <code>memory</code>.</li>
+                            <li><strong>Lauf:</strong> <code>hooks</code>, <code>background</code>, <code>isolation</code>, <code>color</code>.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Bei Subagenten heißt es <code>disallowedTools</code> in Binnenmajuskel, bei Skills <code>disallowed-tools</code> mit Bindestrich.<br>Ein verwechseltes Feld wird <strong>stillschweigend ignoriert</strong>.</div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/sub-agents</div>
+            </section>
+
+            <section class="section-slide" id="s-wissen">
+                <h2><i class="las la-brain"></i> Wissen mitgeben</h2>
+                <p>Skills vorladen und ein eigenes Gedächtnis</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-download icon-large"></i> Skills vorladen</h2>
+                <div class="lead"><p><code>skills:</code> setzt den <strong>vollen Inhalt</strong> der genannten Skills beim Start in den Kontext.<br>Der Agent muss sie nicht suchen.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.45em;">
+                    <span class="c"># .claude/agents/api-developer.md</span><br>
+                    ---<br>
+                    <span class="k">name</span>: api-developer<br>
+                    <span class="k">tools</span>: Read, Edit, Write, Grep, Glob<br>
+                    <span class="k">skills</span>:<br>
+                    &nbsp;&nbsp;- <span class="hl">java-conventions</span><br>
+                    ---<br>
+                    Die Konventionen sind dir beim Start<br>
+                    bereits vorgeladen — <span class="hl">suche sie nicht</span>,<br>
+                    sie stehen in deinem Kontext.<br>
+                    <br>
+                    <span class="c"># Beobachtung: kein Grep, kein Read</span><br>
+                    <span class="c"># auf den Skill -- er weiss es schon</span>
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Das Feld steuert nur das Vorladen</strong>, nicht die Erreichbarkeit: ohne es findet der Agent Skills weiterhin selbst.</li>
+                            <li><strong>Ganz unterbinden</strong> geht nur, indem <code>Skill</code> aus <code>tools</code> fehlt oder in <code>disallowedTools</code> steht.</li>
+                            <li><strong>Nicht vorladbar:</strong> Skills mit <code>disable-model-invocation</code> &mdash; auch die gebündelten <code>/verify</code> und <code>/code-review</code> nicht.</li>
+                            <li><strong>Fehlt ein Skill, startet der Agent trotzdem.</strong> Die Warnung landet nur im Debug-Log &mdash; ein Tippfehler fällt nie auf.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/sub-agents</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-exchange-alt icon-large"></i> Zwei Richtungen, ein Unterbau</h2>
+                <div class="lead"><p>Skill und Subagent greifen in <strong>beide Richtungen</strong> ineinander.<br>Die Frage ist nur, wer die Aufgabe trägt und wer den System-Prompt.</p></div>
+                <div class="duo">
+<div class="dg-wrap">
+<div style="display:flex;flex-direction:column;gap:9px;margin:2px auto;">
+<div style="display:flex;align-items:center;gap:7px;"><span class="dg-cap" style="min-width:14px;">A</span><div class="dg-proc" style="min-width:0;padding:6px 11px;font-size:0.38em;">Skill</div><div class="dg-col" style="gap:1px;"><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;">context: fork</span><i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.9em;"></i></div><div class="dg-proc" style="min-width:0;padding:6px 11px;font-size:0.38em;background:#6c5ce7;">läuft als Agententyp</div><div class="dg-data" style="font-size:0.34em;padding:5px 10px;"><span>Aufgabe = <b>Skill-Inhalt</b><br/>Prompt = vom Agententyp</span></div></div>
+<div style="display:flex;align-items:center;gap:7px;"><span class="dg-cap" style="min-width:14px;">B</span><div class="dg-proc" style="min-width:0;padding:6px 11px;font-size:0.38em;background:#6c5ce7;">Subagent</div><div class="dg-col" style="gap:1px;"><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;">skills: […]</span><i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.9em;"></i></div><div class="dg-proc" style="min-width:0;padding:6px 11px;font-size:0.38em;">zieht Skills mit</div><div class="dg-data" style="font-size:0.34em;padding:5px 10px;"><span>Aufgabe = <b>Auftragsnachricht</b><br/>Prompt = der Agent-Rumpf</span></div></div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:2px;"></span>Skill</span><span><span class="sw" style="width:11px;height:11px;background:#6c5ce7;border-radius:2px;"></span>Subagent</span></div>
+</div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Ist der <em>Ablauf</em> das Besondere</strong>, schreibt man einen Skill und schickt ihn mit <code>context: fork</code> weg. Beispiel: „durchsuche das Repo nach X".</li>
+                            <li><strong>Ist die <em>Rolle</em> das Besondere</strong>, schreibt man einen Subagenten und gibt ihm Skills mit. Beispiel: „du bist Reviewer und achtest immer auf Y".</li>
+                            <li><strong>Es ist derselbe Unterbau</strong> &mdash; deshalb fühlt sich die Wahl beliebig an, bis man die Frage so stellt.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/skills</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-database icon-large"></i> Persistentes Gedächtnis</h2>
+                <div class="lead"><p><code>memory:</code> gibt dem Agenten ein Verzeichnis, das Unterhaltungen überlebt.<br>Links die Konfiguration, rechts was daraus entsteht.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.43em;">
+                    <span class="c"># .claude/agents/code-reviewer.md</span><br>
+                    <span class="k">tools</span>: Read, Grep, Glob, Bash<br>
+                    <span class="k">memory</span>: <span class="hl">project</span><br>
+                    ---<br>
+                    Sieh vor der Arbeit in dein Gedaechtnis.<br>
+                    Halte danach fest, was du gelernt hast.<br>
+                    <br>
+                    <span class="c"># nach dem ERSTEN Lauf entsteht:</span><br>
+                    .claude/agent-memory/code-reviewer/<br>
+                    &nbsp;&nbsp;MEMORY.md<br>
+                    <br>
+                    <span class="c"># und darin zum Beispiel:</span><br>
+                    <span class="k">## Wiederkehrende Befunde</span><br>
+                    - Booking.java: Geld als double,<br>
+                    &nbsp;&nbsp;schon zweimal aufgefallen<br>
+                    - Resource-Klassen tragen Fachlogik
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong><code>project</code> ist die Empfehlung</strong> &mdash; das Wissen liegt im Repository und ist teilbar. <code>user</code> gilt überall, <code>local</code> bleibt ungeteilt.</li>
+                            <li><strong>Die ersten 200 Zeilen der MEMORY.md</strong> kommen in seinen System-Prompt, mit der Auflage, sie zu pflegen.</li>
+                            <li><strong>Der zweite Lauf kennt den ersten.</strong> Das ist der Beobachtungsweg: einmal laufen lassen, Datei ansehen, wieder laufen lassen.</li>
+                            <li><strong>Hängt an Auto-Memory.</strong> Ist das abgeschaltet, hat <code>memory</code> <em>keine</em> Wirkung.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> <code>memory</code> aktiviert <strong>Read, Write und Edit</strong> &mdash; auch bei einem Agenten, dessen <code>tools</code> keine Schreibwerkzeuge nennen.</div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/sub-agents</div>
+            </section>
+
+            <section class="section-slide" id="s-grenzen">
+                <h2><i class="las la-shield-alt"></i> Grenzen setzen</h2>
+                <p>Hooks im Frontmatter, Lebenszyklus, Abschalten</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-hand-paper icon-large"></i> Werkzeug erlaubt, Verwendung eingeschränkt</h2>
+                <div class="lead"><p>Eine Werkzeugliste kennt nur ganz oder gar nicht.<br>Wer <code>Bash</code> erlauben, aber schreibendes SQL (Structured Query Language) verbieten will, braucht einen <strong>Hook</strong>.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.43em;">
+                    <span class="c"># validate-readonly-query.sh</span><br>
+                    EINGABE=$(cat)<br>
+                    BEFEHL=$(printf <span class="s">'%s'</span> <span class="s">"$EINGABE"</span> \<br>
+                    &nbsp;&nbsp;| jq -r <span class="s">'.tool_input.command'</span>)<br>
+                    <br>
+                    printf <span class="s">'%s'</span> <span class="s">"$BEFEHL"</span> | grep -iqE \<br>
+                    &nbsp;&nbsp;<span class="s">'\b(INSERT|UPDATE|DELETE|DROP)\b'</span> \<br>
+                    &nbsp;&nbsp;&amp;&amp; { echo <span class="s">"Blockiert"</span> &gt;&amp;2; <span class="hl">exit 2</span>; }<br>
+                    exit 0<br>
+                    <br>
+                    <span class="c"># beobachtbar:</span><br>
+                    SELECT ... <span class="k">laeuft</span><br>
+                    UPDATE ... <span class="hl">Blockiert (exit 2)</span>
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Im Frontmatter definiert</strong>, laufen sie nur solange der Agent aktiv ist, und werden danach aufgeräumt.</li>
+                            <li><strong>Der Vertrag:</strong> Eingabe als JSON auf der Standardeingabe, <strong>Exit-Code 2 blockiert</strong>, die Meldung sieht der Agent.</li>
+                            <li><strong><code>Stop</code> wird zur Laufzeit zu <code>SubagentStop</code></strong>, wenn der Agent als Subagent läuft.</li>
+                            <li><strong>Ohne <code>chmod +x</code> scheitert der Hook</strong>, statt zu blockieren &mdash; das Gate wirkt dann nicht.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/sub-agents</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-plug icon-large"></i> Lebenszyklus im Projekt</h2>
+                <div class="lead"><p>Zwei Ereignisse in der <code>settings.json</code>: Aufbauen, wenn er beginnt, Aufräumen, wenn er fertig ist.<br>Verbindung auf, Verbindung zu.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c">// .claude/settings.json</span><br>
+                    <span class="k">"SubagentStart"</span>: [{<br>
+                    &nbsp;&nbsp;<span class="k">"matcher"</span>: <span class="s">"^db-reader$"</span>,<br>
+                    &nbsp;&nbsp;<span class="k">"hooks"</span>: [{ <span class="c">/* aufbauen */</span> }]<br>
+                    }],<br>
+                    <span class="k">"SubagentStop"</span>: [{<br>
+                    &nbsp;&nbsp;<span class="c">/* kein matcher = JEDER Agent */</span><br>
+                    &nbsp;&nbsp;<span class="k">"hooks"</span>: [{ <span class="c">/* aufraeumen */</span> }]<br>
+                    }]<br>
+                    <br>
+                    <span class="c"># und im Log entstehen zwei Zeilen:</span><br>
+                    2026-07-29T20:36:04Z  START  db-reader<br>
+                    2026-07-29T20:36:04Z  STOP   db-reader
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Mit Matcher gezielt, ohne Matcher für jeden</strong> &mdash; genau richtig fürs Aufräumen.</li>
+                            <li><strong>Der Matcher gehört verankert.</strong> Unverankert ist er ein regulärer Ausdruck: <code>db-agent</code> trifft dann auch <code>prod-db-agent</code>.</li>
+                            <li><strong>Der Beleg sind die zwei Zeilen</strong> im Log &mdash; ehrlicher als jede Behauptung über Lebenszyklus.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Diese Hooks werden <strong>nur aus dem aktuellen Arbeitsverzeichnis</strong> geladen, ohne Rückgriff nach oben.<br>Wer Claude Code im Repo-Wurzelverzeichnis startet, sieht nichts &mdash; und sucht am falschen Ende.</div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/sub-agents</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-power-off icon-large"></i> Einen Subagenten abschalten</h2>
+                <div class="lead"><p>Subagenten sind Werkzeuge und werden wie Werkzeuge verboten &mdash; über die Permissions.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.46em;">
+                    <span class="c">// .claude/settings.json</span><br>
+                    {<br>
+                    &nbsp;&nbsp;<span class="k">"permissions"</span>: {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"deny"</span>: [<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"Agent(Explore)"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"Agent(db-reader)"</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;]<br>
+                    &nbsp;&nbsp;}<br>
+                    }<br>
+                    <br>
+                    <span class="c"># fuer einen einzelnen Lauf:</span><br>
+                    claude --disallowedTools <span class="s">"Agent(Explore)"</span>
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Gilt für eingebaute und eigene</strong> gleichermaßen.</li>
+                            <li><strong>Ein <code>deny</code> auf irgendeiner Ebene gewinnt.</strong> Keine andere Ebene kann es zurücknehmen &mdash; auch kein Kommandozeilenargument.</li>
+                            <li><strong>Auch der Weg</strong>, einen Agenten aus einem Plugin abzuschalten, den man nicht selbst geschrieben hat.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/permissions</div>
+            </section>
+
+            <section class="section-slide" id="s-zaehler">
+                <h2><i class="las la-calculator"></i> Die Zähler</h2>
+                <p>Und was Verschachtelung wirklich kostet</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-calculator icon-large"></i> Zähler, die verwechselt werden</h2>
+                <div class="lead"><p>Drei getrennte Grenzen, jede mit eigener Umgebungsvariable und eigenem Fehlerbild.<br>Links, wie man sie setzt.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.42em;">
+                    <span class="c">// .claude/settings.json</span><br>
+                    <span class="k">"env"</span>: {<br>
+                    &nbsp;&nbsp;<span class="c">// pro Sitzung insgesamt, Vorgabe 200</span><br>
+                    &nbsp;&nbsp;<span class="k">"CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION"</span>:<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"400"</span>,<br>
+                    &nbsp;&nbsp;<span class="c">// gleichzeitig laufend, Vorgabe 20</span><br>
+                    &nbsp;&nbsp;<span class="k">"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS"</span>:<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"10"</span>,<br>
+                    &nbsp;&nbsp;<span class="c">// Verschachtelungstiefe, Vorgabe 3</span><br>
+                    &nbsp;&nbsp;<span class="k">"CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH"</span>:<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="s">"1"</span> <span class="c">// 1 = keine Verschachtelung</span><br>
+                    }<br>
+                    <br>
+                    <span class="c"># Fehlerbilder zum Wiedererkennen:</span><br>
+                    <span class="hl">Subagent spawn limit reached</span><br>
+                    <span class="hl">Concurrent subagent limit reached</span>
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Es gibt keinen Settings-Schlüssel dafür</strong> &mdash; nur diese drei Variablen, gesetzt im <code>env</code>-Block.</li>
+                            <li><strong>Ein fertiger Subagent zählt weiter</strong> beim Sitzungslimit. <code>/clear</code> setzt es zurück.</li>
+                            <li><strong>Das Fortsetzen eines Agenten</strong> belegt einen frischen Platz <em>ohne</em> Prüfung und kann die laufende Zahl über die Grenze schieben.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> <strong>Diese Zahlen sind die flüchtigsten im Kurs.</strong> Die Standardtiefe war in 2.1.172 bis 2.1.216 fünf, in 2.1.217 bis 2.1.218 eins, seit 2.1.219 drei &mdash; dreimal geändert in acht Versionen.<br>Vor dem Kurstag nachsehen.</div>
+                <div class="stamp">checked am 2026-07-29 gegen Claude Code 2.1.220</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-network-wired icon-large"></i> Verschachtelung</h2>
+                <div class="lead"><p>Ein Subagent darf selbst delegieren.<br>Der Gewinn ist nicht Geschwindigkeit, sondern dass die <strong>Zwischenergebnisse nie bei euch ankommen</strong>.</p></div>
+                <div class="duo">
+<div class="dg-wrap">
+<div class="dg compact" style="gap:6px;margin:2px auto;align-items:center;flex-wrap:nowrap;">
+<div class="dg-actor" style="font-size:0.44em;"><i class="las la-user"></i>ihr</div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-zone" style="gap:6px;padding:20px 9px 8px;">
+<span class="zone-badge" style="white-space:nowrap;">eigener Kontext</span>
+<div class="dg-proc" style="min-width:0;padding:5px 8px;font-size:0.34em;background:#6c5ce7;">Reviewer</div>
+<i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-col" style="gap:3px;"><div class="dg-proc" style="min-width:0;padding:3px 7px;font-size:0.3em;background:#6c5ce7;">Prüfer 1</div><div class="dg-proc" style="min-width:0;padding:3px 7px;font-size:0.3em;background:#6c5ce7;">Prüfer 2</div><div class="dg-proc" style="min-width:0;padding:3px 7px;font-size:0.3em;background:#6c5ce7;">Prüfer 3</div></div>
+</div>
+<div class="dg-col" style="gap:1px;"><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;">nur das</span><i class="las la-long-arrow-alt-left dg-arr"></i></div>
+<div class="dg-data out" style="font-size:0.32em;padding:6px 9px;"><span>eine<br/>Zusammenfassung</span></div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#6c5ce7;border-radius:2px;"></span>Subagent</span><span><span class="sw" style="width:11px;height:11px;background:#fbfcfd;border:1.5px solid #c3cddb;border-radius:2px;"></span>was ihr nie seht</span></div>
+</div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>An der Grenze wird <code>Agent</code> entzogen</strong>, und der Subagent macht die Arbeit selbst statt sie abzulehnen.</li>
+                            <li><strong>Einem einzelnen Agenten nimmt man es</strong> mit <code>disallowedTools: Agent</code> &mdash; oder indem <code>Agent</code> aus <code>tools</code> fehlt.</li>
+                            <li><strong>Die letzte Zeile im Beispiel ist der Trick:</strong> ein Agent ohne Delegation kürzt sonst still.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-alt icon-large"></i> Jeder Subagent schreibt sein eigenes Transkript</h2>
+                <div class="lead"><p>Jeder Subagent schreibt ein <strong>eigenes</strong> Transkript.<br>Das ist die beste Fehlersuche, die es gibt: man sieht, was er wirklich gesehen und getan hat.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c"># wo sie liegen</span><br>
+                    ~/.claude/projects/{projekt}/<br>
+                    &nbsp;&nbsp;{sitzung}/subagents/<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="hl">agent-{id}.jsonl</span><br>
+                    <br>
+                    <span class="c"># eine Zeile daraus</span><br>
+                    <span class="k">"subtype"</span>: <span class="s">"compact_boundary"</span>,<br>
+                    <span class="k">"trigger"</span>: <span class="s">"auto"</span>,<br>
+                    <span class="k">"preTokens"</span>: 167189<br>
+                    <br>
+                    <span class="c"># Aufraeumfrist</span><br>
+                    <span class="k">cleanupPeriodDays</span>: 30
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Eigene Dateien, eigenes Leben.</strong> Läuft <code>/compact</code> in der Hauptunterhaltung, bleiben sie unberührt.</li>
+                            <li><strong>Sie überleben einen Neustart</strong>, solange dieselbe Sitzung fortgesetzt wird.</li>
+                            <li><strong>Bei schlechtem Ergebnis hier nachsehen</strong>, statt zu raten &mdash; im Transkript steht der ganze Lauf.</li>
+                            <li><strong>Bei Kostenfragen ist <code>preTokens</code> der Anhaltspunkt:</strong> so viel war verbraucht, bevor gekürzt wurde.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Wie <code>/compact</code> selbst arbeitet und was es von Skills übrig lässt, steht in <strong>Erweiterung 1</strong> &mdash; hier zählt nur, dass die Transkripte davon <em>nicht</em> betroffen sind.</div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/sub-agents</div>
+            </section>
+
+            <section class="section-slide" id="s-entscheiden">
+                <h2><i class="las la-directions"></i> Fortsetzen und entscheiden</h2>
+                <p>Ketten, Wiederaufnehmen &mdash; und wann überhaupt ein Subagent</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-link icon-large"></i> Ketten und Fortsetzen</h2>
+                <div class="lead"><p>Jeder Aufruf erzeugt eine <strong>neue Instanz mit frischem Kontext</strong>.<br>Wer weitermachen will, muss fortsetzen &mdash; nicht neu beauftragen.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c"># ketten: nacheinander beauftragen</span><br>
+                    Nimm den code-reviewer fuer das<br>
+                    Auth-Modul, dann den debugger fuer<br>
+                    die Befunde.<br>
+                    <br>
+                    <span class="c"># fortsetzen: derselbe Agent, voller</span><br>
+                    <span class="c"># Verlauf -- nicht neu beauftragen</span><br>
+                    <span class="hl">Mach das Review weiter</span> und sieh dir<br>
+                    jetzt die Autorisierung an.<br>
+                    <br>
+                    <span class="c"># NICHT fortsetzbar, weil einmalig:</span><br>
+                    <span class="hl">Explore</span>, <span class="hl">Plan</span> — sie geben keine<br>
+                    Agent-Kennung zurueck
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Fortsetzen behält alles</strong> &mdash; Verlauf, Werkzeugaufrufe, Ergebnisse. Er macht dort weiter, wo er aufgehört hat.</li>
+                            <li><strong>Für Fortsetzbares</strong> braucht es <code>general-purpose</code> oder einen eigenen Agenten.</li>
+                            <li><strong>Ein selbst gestoppter Agent</strong> nimmt nichts wieder auf, bis man ihn selbst anspricht.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Zwei Grenzen gelten immer, egal wer schreibt: <strong>keine Nachricht eines Agenten zählt als Freigabe</strong> für eine offene Berechtigungsanfrage, und <strong>keine kann Rechte, CLAUDE.md oder Konfiguration</strong> eines Subagenten ändern.</div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/sub-agents</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-directions icon-large"></i> Subagent, Hauptunterhaltung oder Skill?</h2>
+                <div class="lead"><p>Ein Subagent ist nicht die bessere Wahl, sondern eine andere &mdash; und oft die falsche.<br>Drei Fälle, drei Antworten.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.43em;">
+                    <span class="c"># viel Ausgabe, die keiner mehr braucht</span><br>
+                    <span class="c">#  -&gt; SUBAGENT</span><br>
+                    Finde alle Stellen, an denen eine<br>
+                    Buchung geprueft wird.<br>
+                    <br>
+                    <span class="c"># kleine gezielte Aenderung, Hin und Her</span><br>
+                    <span class="c">#  -&gt; HAUPTUNTERHALTUNG</span><br>
+                    Zieh das Feld price auf BigDecimal.<br>
+                    <br>
+                    <span class="c"># wiederverwendbarer Ablauf im Kontext</span><br>
+                    <span class="c">#  -&gt; SKILL</span><br>
+                    /checking-conventions<br>
+                    <br>
+                    <span class="c"># Zwischenfrage zu etwas, das schon</span><br>
+                    <span class="c"># im Gespraech steht -&gt; /btw</span>
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Subagent</strong>, wenn viel Ausgabe entsteht, Grenzen durchgesetzt werden sollen, oder eine Zusammenfassung genügt.</li>
+                            <li><strong>Hauptunterhaltung</strong>, wenn es Hin und Her braucht, Phasen denselben Kontext teilen &mdash; oder <strong>Latenz zählt</strong>: Subagenten starten bei null.</li>
+                            <li><strong><code>/btw</code></strong> sieht den vollen Kontext, hat <em>keinen</em> Werkzeugzugriff, und die Antwort wird verworfen statt in den Verlauf aufgenommen.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen docs/en/sub-agents</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-flag-checkered icon-large"></i> Erweiterung 2 in fünf Sätzen</h2>
+                <div class="lead"><p>Was von diesem Deck hängenbleiben soll.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>CLAUDE.md ist drin, euer Verlauf nicht.</strong> Explore und Plan lassen auch CLAUDE.md weg &mdash; und das lässt sich nicht ändern.</li>
+                    <li><strong>Werkzeuge werden zweimal verengt.</strong> Im Hintergrund, also standardmäßig, fehlen eingebaute Werkzeuge ohne Fehlermeldung.</li>
+                    <li><strong>Wissen kommt über <code>skills</code>, Erfahrung über <code>memory</code></strong> &mdash; und <code>memory</code> schaltet stillschweigend Schreibrechte dazu.</li>
+                    <li><strong>Grenzen zieht ein Hook, nicht die Werkzeugliste</strong>, wenn das Werkzeug erlaubt und nur die Verwendung eingeschränkt sein soll. Exit-Code 2 blockiert.</li>
+                    <li><strong>Es gibt drei Zähler, nicht einen</strong> &mdash; Sitzung, Gleichzeitigkeit, Tiefe. Ihre Standardwerte ändern sich häufiger als alles andere im Kurs.</li>
+                </ol>
+            </section>
+
+            <section id="glossar">
+                <h2><i class="las la-book icon-large"></i> Glossar <i class="las la-book"></i> <span class="gl-badge"><i class="las la-book"></i> Glossar</span></h2>
+                <div class="glossar">
+                    <div class="gl-item" data-term="Subagent" data-quelle="&lt;i class=&quot;las la-users-cog&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 2">
+                        <span class="gl-term">Subagent</span>
+                        <span class="gl-def">Eine zweite Instanz mit <strong>eigenem Kontextfenster</strong>, eigenem System-Prompt und eigenen Werkzeugen. Sie erledigt eine abgegrenzte Aufgabe und gibt nur ihre Zusammenfassung zurück.</span>
+                    </div>
+                    <div class="gl-item" data-term="Fork (Kopie der Unterhaltung)" data-quelle="&lt;i class=&quot;las la-users-cog&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 2">
+                        <span class="gl-term">Fork (Kopie der Unterhaltung)</span>
+                        <span class="gl-def">Sonderfall eines Subagenten: er <em>erbt</em> die laufende Unterhaltung statt frisch zu starten, samt Output Style und Werkzeugpool. Die Filter für Subagenten gelten für ihn nicht.</span>
+                    </div>
+                    <div class="gl-item" data-term="Agent-Gedächtnis" data-quelle="&lt;i class=&quot;las la-users-cog&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 2">
+                        <span class="gl-term">Agent-Gedächtnis</span>
+                        <span class="gl-def">Ein Verzeichnis, das ein Subagent über Unterhaltungen hinweg behält. Gesteuert über das Feld <code>memory</code>; die Datei <code>MEMORY.md</code> darin kommt anteilig in seinen System-Prompt.</span>
+                    </div>
+                    <div class="gl-item" data-term="Agententyp" data-quelle="&lt;i class=&quot;las la-users-cog&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 2">
+                        <span class="gl-term">Agententyp</span>
+                        <span class="gl-def">Der Wert des Frontmatter-Feldes <code>name</code>. Hooks bekommen ihn als Kennung, und <code>SubagentStart</code>- und <code>SubagentStop</code>-Matcher treffen darauf.</span>
+                    </div>
+                    <div class="gl-item" data-term="SQL (Structured Query Language)" data-quelle="&lt;i class=&quot;las la-users-cog&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 2">
+                        <span class="gl-term">SQL (Structured Query Language)</span>
+                        <span class="gl-def">Abfragesprache für relationale Datenbanken. Lesende Befehle beginnen mit <code>SELECT</code>, schreibende mit <code>INSERT</code>, <code>UPDATE</code> oder <code>DELETE</code> &mdash; die Unterscheidung, die der Beispiel-Hook trifft.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Erweiterung 2 · Subagenten &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

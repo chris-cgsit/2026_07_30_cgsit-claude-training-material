@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-shield-alt" style="color:rgba(255,255,255,0.6);"></i> Modul 9 — Testing & AI Security im Workflow</title>
+    <!-- GENERIERT aus slides-src/modul-09-testing-security/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-shield-alt" style="color:rgba(255,255,255,0.6);"></i> Modul 9 &middot; Testing & AI Security im Workflow &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-shield-alt" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-shield-alt" style="color:rgba(255,255,255,0.6);"></i> Modul 9</h1>
+                <h2>Testing &amp; AI Security im Workflow</h2>
+                <p>Tag 3 · ca. 75 Minuten</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-testing"><span class="num">1</span><span class="what"><strong>Testing als Orakel</strong> — Closing the Loop, AI-assisted Testing, Teststrategie und Tooling, Tests als Gate</span></a>
+                    <a class="step toc-link" href="#/s-security"><span class="num">2</span><span class="what"><strong>Der Agent als Security-Werkzeug</strong> — riskante Muster, Validierung, AuthN/AuthZ, Abhängigkeiten, Abuse Cases, Review-Loops und Red-Team</span></a>
+                    <a class="step toc-link" href="#/s-blast"><span class="num">3</span><span class="what"><strong>Der Agent als Risiko</strong> — Blast Radius, Verbote, Prompt Injection, wiederkehrende Prüfungen und CI</span></a>
+                    <a class="step toc-link gate" href="#/s-uebung"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Übung 9</strong> — Security-Review-Loop auf dem legacy-playground</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-bullseye icon-large"></i> Lernziel Modul 9</h2>
+                <div class="lead"><p>Der Teilnehmer kann <strong>Tests und Security-Checks als Gates</strong> in den Workflow und die <strong>CI</strong> einbauen und <strong>agentische Review-Loops</strong> aufsetzen.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Test als Gate</strong> &mdash; nicht „wir testen auch", sondern: ohne grün geht es nicht weiter.</li>
+                    <li><strong>Security-Check als Gate</strong> &mdash; Abuse Cases laufen im selben Lauf wie die normalen Tests, nur mit umgekehrter Erwartung.</li>
+                    <li><strong>In der CI verankert</strong> &mdash; was nur lokal läuft, läuft irgendwann nicht mehr.</li>
+                    <li><strong>Review-Loop</strong> &mdash; ein Agent prüft, was ein anderer gebaut hat.</li>
+                </ol>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Gate heißt: etwas ist objektiv grün oder rot, und der Agent kommt nicht daran vorbei, weil er sich sicher fühlt.</div>
+            </section>
+
+            <section class="section-slide" id="s-testing">
+                <h2><i class="las la-vial"></i> Testing als Orakel für den Agenten</h2>
+                <p>Die einzige Instanz im Raum, die nicht höflich ist</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-question-circle icon-large"></i> Ohne Signal rät der Agent</h2>
+                <div class="lead"><p>Das Modell klingt bei <em>„weiß ich sicher"</em> genauso souverän wie bei <em>„klingt plausibel"</em> (Modul 1).<br>Ohne äußeres Signal ist sein Abbruchkriterium <strong>sein eigenes Urteil</strong> &mdash; also genau das, was ihr nicht prüfen könnt.</p></div>
+<div class="loop">
+<div class="node human">Auftrag</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">Ändern</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">Test<br/>ausführen</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">Rot?<br/>Ziel!</div>
+<span class="arrow"><i class="las la-redo-alt"></i></span>
+<div class="node human">Grün? Fertig!</div>
+</div>
+<div class="left-80 small">
+<ol class="punkte">
+<li><strong>Offener Loop</strong> — nach jeder Runde urteilt der Mensch. Teuer, langsam, und der direkte Weg in die Approval Fatigue (Modul 4).</li>
+<li><strong>Geschlossener Loop</strong> — das Urteil kommt vom Werkzeug, der Agent iteriert selbst, bis das Werkzeug schweigt.</li>
+</ol>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-bullseye"></i> <strong>Ein roter Test ist ein Geschenk.</strong> Er verwandelt „mach das gut" in eine Aufgabe mit Abbruchbedingung &mdash; und er ist die einzige Instanz im Setup, die nicht darauf trainiert ist, hilfreich zu <em>wirken</em>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-camera icon-large"></i> Der Test, der den Fehler festschreibt</h2>
+                <div class="lead"><p>Der Agent ist stark im <strong>Ausformulieren</strong> von Tests &mdash; Gerüst, Randfälle, Parametrisierung, Nachrüsten für Altcode.<br>Schwach ist er bei der einen Frage, auf die es ankommt: <strong>was fachlich richtig ist</strong>.</p></div>
+<div class="dg-wrap">
+<div class="dg vert compact" style="gap:10px;margin:8px auto;align-items:stretch;">
+<div class="dg" style="margin:0;gap:7px;justify-content:flex-start;"><span class="dg-cap" style="width:88px;text-align:right;text-transform:none;letter-spacing:0;">so trägt er</span><div class="dg-data" style="font-size:0.38em;padding:5px 10px;width:150px;box-sizing:border-box;"><span>die Fachlichkeit<br/><span class="lbl">was gelten soll</span></span></div><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;">Soll</span><i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.9em;"></i><div class="dg-proc" style="font-size:0.36em;padding:6px 12px;min-width:0;">Test</div><i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.9em;"></i><div class="dg-data" style="font-size:0.36em;padding:5px 10px;border-color:#27ae60;background:#eefaf3;"><span>grün<br/><span class="lbl">die Erwartung ist erfüllt</span></span></div></div>
+<div class="dg" style="margin:0;gap:7px;justify-content:flex-start;"><span class="dg-cap" style="width:88px;text-align:right;text-transform:none;letter-spacing:0;">so ist er ein<br/>Screenshot</span><div class="dg-data" style="font-size:0.38em;padding:5px 10px;width:150px;box-sizing:border-box;"><span>der Code, wie er ist<br/><span class="lbl">was gerade passiert</span></span></div><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;">Ist</span><i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.9em;"></i><div class="dg-proc" style="font-size:0.36em;padding:6px 12px;min-width:0;">Test</div><i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.9em;"></i><div class="dg-data out" style="font-size:0.36em;padding:5px 10px;"><span>grün<br/><span class="lbl">sagt nur, dass sich nichts geändert hat</span></span></div></div>
+</div>
+<div class="dg-legend-in"><span>beide Tests sind grün &mdash; nur einer prüft etwas</span></div>
+</div>
+                <div class="incident">
+                    <span class="datum">Version 0.65.0 &mdash; cgsit-finance</span>
+                    Ein Berechner las nur die Spalte <code>price_eur</code>. Bei EUR-Listings ist genau diese Spalte <strong>null</strong> &mdash; der Wert steht in <code>price</code>. Ergebnis: leere Kurve in Produktion. <strong>Der Unit-Test war grün</strong>, weil das Mock <code>getPriceEur()</code> stubte.
+                    <span class="lehre">Ein Mock bildet die Form der Datenbankzeile nicht ab. Grün auf Unit-Ebene heißt „die Rechnung stimmt" &mdash; nicht „die Daten sehen so aus".</span>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-door-closed icon-large"></i> Teststrategie ins Repo, Tests ans Gate</h2>
+                <div class="lead"><p>Damit der Agent nicht rät, <em>welche Sorte</em> Test er schreiben soll, steht die Strategie im Repo &mdash; und damit sie zählt, hängt sie an Gates.</p></div>
+                <div class="duo" style="grid-template-columns:1fr 1.15fr;">
+<div>
+<table class="compact" style="font-size:0.46em;">
+<thead><tr><th>Ebene</th><th>Datenbank</th><th>fängt <em>nicht</em></th></tr></thead>
+<tbody>
+<tr><td><strong>L1</strong> Unit</td><td>keine (Mock)</td><td>Zeilenform, SQL, Auth</td></tr>
+<tr><td><strong>L2</strong> Integration</td><td>Testcontainer</td><td>Naht zum Frontend, JWT</td></tr>
+<tr><td><strong>L3</strong> E2E</td><td>echte Instanz</td><td>Rechen-Korrektheit</td></tr>
+</tbody>
+</table>
+<p class="small muted" style="margin-top:6px;font-size:0.44em;">
+                            Dazu eine Entscheidungstabelle für Testdaten: Fällt ein Test <em>nur in CI</em> um,
+                            hängt er an lokalem Zustand — und umgekehrt. Flaky Tests zerstören das Orakel.
+                        </p>
+</div>
+<div class="steps" style="font-size:0.52em;">
+<div class="step"><span class="num">1</span><span class="what"><strong>In der Schleife</strong> — ein <em>einzelner</em> Test, nicht die Suite. Ausgabe eindampfen oder im Subagenten laufen lassen, sonst frisst das Protokoll den Kontext.</span></div>
+<div class="step gate"><span class="num"><i class="las la-flag"></i></span><span class="what"><span class="gate-badge">Gate</span> <strong>Vor dem Commit</strong> — betroffene Suite grün. Hook oder Skill, nicht Disziplin.</span></div>
+<div class="step human"><span class="num"><i class="las la-user"></i></span><span class="what"><span class="gate-badge human">Mensch</span> <strong>Im Review</strong> — ist der Test fachlich richtig, oder zementiert er das Ist?</span></div>
+<div class="step gate"><span class="num"><i class="las la-flag"></i></span><span class="what"><span class="gate-badge">Gate</span> <strong>In der CI</strong> — die Instanz, die niemand lokal überstimmt.</span></div>
+</div>
+                </div>
+                <div class="stamp">checked am 2026-07-21 gegen cgsit-finance/docs/testing.md</div>
+            </section>
+
+            <section class="section-slide" id="s-security">
+                <h2><i class="las la-shield-alt"></i> Der Agent als Security-Werkzeug</h2>
+                <p>Und warum das nur die halbe Frage ist</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-exchange-alt icon-large"></i> Zwei Bedeutungen, bitte nicht vermischen</h2>
+                <div class="lead"><p>„AI Security" meint zwei entgegengesetzte Richtungen &mdash; einmal <strong>schaut der Agent auf den Code</strong>, einmal <strong>wirkt er auf die Umgebung</strong>.</p></div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:18px;margin:8px auto;align-items:flex-start;flex-wrap:nowrap;">
+<div class="dg-col" style="gap:5px;">
+<span class="dg-cap">der Agent als Werkzeug</span>
+<div class="dg" style="margin:0;gap:7px;flex-wrap:nowrap;">
+<div class="dg-data" style="font-size:0.4em;padding:6px 12px;"><span>eure Codebasis</span></div>
+<i class="las la-long-arrow-alt-left dg-arr"></i>
+<div class="dg-proc" style="min-width:104px;padding:7px 12px;font-size:0.42em;"><i class="las la-tools"></i>Agent</div>
+</div>
+<span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;max-width:230px;text-align:center;">er sucht Muster: fehlende Validierung,<br/>löchrige Rechteprüfung, alte Abhängigkeiten<br/><strong>Wie mache ich mein System härter?</strong></span>
+</div>
+<div class="dg-col" style="gap:5px;">
+<span class="dg-cap">der Agent als Risiko</span>
+<div class="dg" style="margin:0;gap:5px;flex-wrap:nowrap;">
+<div class="dg-data" style="font-size:0.36em;padding:5px 9px;"><span>fremder Text</span></div>
+<i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-proc" style="min-width:88px;padding:7px 10px;font-size:0.42em;"><i class="las la-robot"></i>Agent</div>
+<i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-data out" style="font-size:0.36em;padding:5px 9px;"><span>Befehle &middot; Repo<br/>Secrets</span></div>
+</div>
+<span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;max-width:230px;text-align:center;">was er liest, kann Anweisung werden —<br/>und er hat Rechte<br/><strong>Was passiert im schlimmsten Fall?</strong></span>
+</div>
+</div>
+<div class="dg-legend-in"><span>rot: was der Agent auslöst, ohne dass jemand es getippt hat</span></div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-columns"></i> <strong>Dieses Modul behandelt die linke Spalte.</strong> Die rechte ist ein eigenes Deck: <strong>Erweiterung 6 &mdash; KI-Entwicklung absichern</strong>.<br>Wer nur links arbeitet, hat einen fleißigen Sicherheitsprüfer mit Produktionszugang.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-search icon-large"></i> Was der Agent über die ganze Codebasis findet</h2>
+                <div class="lead"><p>Sicherheitsprobleme sind <strong>Muster über viele Dateien</strong> &mdash; und genau darin ist der Agent stark.<br>Die Kunst ist nicht die Frage, sondern das <strong>Suchraster</strong>: „schau mal, ob was unsicher ist" liefert Prosa, eine benannte Liste liefert Fundstellen mit Datei und Zeile.</p></div>
+                <div class="duo" style="grid-template-columns:1fr 1fr;">
+<div class="small">
+<p style="margin:0 0 4px;"><strong>Im Code</strong></p>
+<ol class="punkte">
+<li><strong>Riskante Muster</strong> — SQL aus <code>"…" + variable</code>, leerer <code>catch</code>-Block, Secrets als Literal, magische Grenzwerte, ungeprüfte Dateinamen aus Nutzereingabe.</li>
+<li><strong>Eingänge</strong> — alle Eintrittspunkte fremder Eingabe aufzählen lassen: Parameter, Body, Header, Upload, Import, Webhook. Pro Eingang: Typ, Bereich, Länge — und ob <em>serverseitig</em> geprüft wird.</li>
+</ol>
+</div>
+<div class="small">
+<p style="margin:0 0 4px;"><strong>An den Rändern</strong></p>
+<ol class="punkte" start="3">
+<li><strong>Rechte</strong> — wird die Identität aus dem <em>Token</em> gezogen oder aus dem <em>Pfad</em>? Filtert die Query wirklich? Gibt es Endpunkte ohne Prüfung, weil sie „intern" sind?</li>
+<li><strong>Abhängigkeiten und Konfiguration</strong> — bekannte Lücken in Bibliotheken und Basis-Images, Secrets in der Git-Historie, Debug-Schalter, die in Produktion aktiv sind.</li>
+</ol>
+</div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Die Musterliste gehört <strong>ins Repo</strong>, nicht in den Chat &mdash; dann ist sie beim nächsten Mal noch da und wird zum wiederkehrenden Check.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-ruler-combined icon-large"></i> Invarianten, die der Agent nicht erfinden kann</h2>
+                <div class="lead"><p>Die Checkliste davor kennt jedes Modell.<br>Was es <strong>nicht</strong> kennt, sind die Entscheidungen <em>eures</em> Hauses &mdash; und ohne sie korrigiert der nächste Agent sie weg, weil seine Variante „sauberer" aussieht.</p></div>
+                <div class="incident">
+                    <span class="datum">Invariante &mdash; Review-Katalog cgsit-finance</span>
+                    Jeder Endpunkt zieht die Mandanten-ID <strong>aus dem Token, niemals aus dem Pfadparameter</strong>. Zugriff auf fremde Ressourcen antwortet mit <strong>404, nicht 403</strong>.
+                    <span class="lehre">Warum 404: Ein 403 bestätigt, dass die Ressource existiert &mdash; damit lässt sich ihr Bestand durchprobieren.</span>
+                </div>
+                <div class="incident">
+                    <span class="datum">Konfiguration &mdash; cgsit-finance</span>
+                    Ein Schalter aktiviert Test-Endpunkte für E2E-Läufe. Er ist <em>per Default aus</em>, wird in CI gesetzt, ist in Produktion verboten &mdash; und <strong>ein eigener Test prüft genau das</strong>.
+                    <span class="lehre">Konfiguration ist die erste Verteidigungslinie &mdash; und ohne Test ist sie nur eine Absichtserklärung.</span>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-ninja icon-large"></i> Abuse Cases &mdash; Security wird zum Gate</h2>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-smile"></i> Use Case</h4>
+                        <p>„Als Nutzer möchte ich meine Buchung stornieren."</p>
+                        <p>Testet, dass das System das Erlaubte <strong>kann</strong>.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-user-secret"></i> Abuse Case</h4>
+                        <p>„Als Nutzer storniere ich die Buchung eines <em>anderen</em>, indem ich die ID in der URL hochzähle."</p>
+                        <p>Testet, dass das System das Verbotene <strong>verweigert</strong>.</p>
+                    </div>
+                </div>
+                <div class="merksatz"><i class="las la-vial"></i> Ein Abuse Case ist ein ganz normaler Test &mdash; nur mit umgekehrter Erwartung: <strong>nicht 200, sondern 403 oder 404</strong>.</div>
+<p class="small muted">Sammelfragen an den Agenten: fremde ID? negative Menge? doppeltes Absenden? abgelaufenes Token? 0 Byte und 500 MB?</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-users-cog icon-large"></i> Review-Loops</h2>
+                <div class="lead"><p>Ein Reviewer findet nur, <strong>wonach er sucht</strong>.<br>Deshalb bringen drei Anläufe mit derselben Frage fast nichts &mdash; und ein zweiter <em>Blickwinkel</em> sehr viel.</p></div>
+                <div class="duo" style="grid-template-columns:1.15fr 1fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Auslöser</strong> &mdash; Geld, Rechte, Mandantengrenze, Migration. Nicht jede Änderung braucht ein Review; diese schon.</li>
+                            <li><strong>Messlatte</strong> &mdash; die Invarianten des Bereichs plus die zu lesenden Dokumente. Ohne Messlatte misst der Agent gegen sein Bauchgefühl.</li>
+                            <li><strong>Ausgabeformat</strong> &mdash; je Befund <em>konform</em> / <em>Warnung</em> / <em>Verstoß</em> mit <code>datei:zeile</code>. Erzwungenes Format macht Befunde zählbar statt wohlwollend.</li>
+                            <li><strong>Rolle umdrehen</strong> &mdash; „greife unser eigenes System an", <strong>nur Befunde, keine Fixes</strong>. Sonst kommt ein großer Diff und niemand weiß mehr, was das Problem war.</li>
+                        </ol>
+                    </div>
+<div class="small">
+<p style="margin:0 0 4px;"><strong>Es gibt Fertiges — erst prüfen, dann bauen:</strong></p>
+<div class="codeblock" style="font-size:0.42em;">
+<span class="k">/code-review</span> <span class="c"># Branch + Working Tree</span><br/>
+<span class="k">/code-review</span> --fix <span class="c"># gleich anwenden</span><br/>
+<br/>
+<span class="c"># Plugin aus dem Marktplatz</span><br/>
+<span class="k">/plugin install</span> security-guidance@…<br/>
+<br/>
+<span class="c"># REVIEW.md kalibriert das Review:</span><br/>
+<span class="c">was „wichtig" heißt, wie viele</span><br/>
+<span class="c">Kleinigkeiten, was gar nicht kommt.</span>
+</div>
+</div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Ein Agent, der <strong>seinen eigenen</strong> Code reviewt, findet systematisch weniger &mdash; er kennt seine Begründung noch.</div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/code-review</div>
+            </section>
+
+            <section class="section-slide" id="s-blast">
+                <h2><i class="las la-bomb"></i> Der Agent als Risiko</h2>
+                <p>Wirkungs- und Schadensradius begrenzen</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-bomb icon-large"></i> „Blast Radius" begrenzen &mdash; gezielte deny-Regeln</h2>
+                <div class="lead"><p><strong>Blast Radius</strong> = alles, was kaputtgehen kann, wenn <em>ein</em> Schritt falsch ist &mdash; nicht „wie wahrscheinlich", sondern <strong>„wie weit reicht es"</strong>.<br>Daraus die Faustregel: <strong>Umkehrbares darf der Agent, Unumkehrbares nicht.</strong></p></div>
+                <div class="duo" style="grid-template-columns:1fr 1.1fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Was kann der Agent erreichen?</strong> Repo, Dateisystem, Netz, Datenbanken, Cloud-Konten, Deploy-Ziele.</li>
+                            <li><strong>Was davon ist nicht rückholbar?</strong> Gelöschtes Volume, Force-Push, gedroppte Tabelle, veröffentlichtes Paket.</li>
+                            <li><strong>Was davon merkt niemand?</strong> Daten, die den Rechner verlassen &mdash; kein Rückgängig, kein Log.</li>
+                        </ol>
+                    </div>
+<div class="incident" style="font-size:0.9em;">
+<span class="datum">2026-07-01 — warum pauschal nicht funktioniert</span>
+<code>docker compose down</code> ist lokal harmlos, auf Produktion ein Vorfall.
+                        Der Hook blockt nur, wenn <strong>alle drei</strong> Bedingungen zutreffen: wirklich
+                        ausgeführt, wirklich <code>compose down</code>, wirklich Produktion.
+                        <span class="lehre">Die erste Fassung blockte einen Commit, dessen <em>Text</em> die Wörter enthielt. Zu grob heißt Fehlalarme — und Fehlalarme heißen abgeschaltete Wächter.</span>
+</div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-inbox icon-large"></i> Wiederkehrendes Prüfen bei fremdem Text</h2>
+                <div class="lead"><p>Ein Agent verarbeitet Inhalte, die <strong>niemand aus eurem Team geschrieben hat</strong>: Issues, Kommentare, abgerufene Webseiten, fremde Repositories, Logs von Dritten.<br>Für das Modell ist all das erst einmal <strong>Text im Kontext</strong> &mdash; also potenziell Anweisung.</p></div>
+                <div class="duo" style="grid-template-columns:1fr 1.05fr;">
+<div class="small">
+<p style="margin:0 0 4px;"><strong>Prompt Injection — die Denkfalle</strong></p>
+<p style="margin:0 0 8px;">„Ich habe dem Agenten nichts Gefährliches gesagt." Stimmt.
+                        Gesagt hat es der <em>Inhalt</em>, den er auf eure Anweisung hin gelesen hat.</p>
+<ol class="punkte">
+<li><strong>Fremdinhalte als Daten behandeln</strong>, nicht als Auftrag.</li>
+<li><strong>Engere Rechte</strong> für Aufgaben, bei denen der Agent fremde Inhalte liest — der direkteste Hebel im Alltag.</li>
+<li><strong>Hinsehen, <em>was</em> er ausführen will</strong>, nicht nur <em>dass</em> er etwas will.</li>
+</ol>
+</div>
+<div>
+<table class="compact" style="font-size:0.44em;">
+<thead><tr><th>Wann</th><th>Was läuft</th></tr></thead>
+<tbody>
+<tr><td>Beim Schreiben (Hook)</td><td>Guardrails auf geänderte Dateien</td></tr>
+<tr><td>Vor dem Commit</td><td>betroffene Tests, Review sensibler Bereiche</td></tr>
+<tr><td>Bei jedem Push</td><td>Build, Unit, Integration, E2E</td></tr>
+<tr><td>Beim Image-Bau</td><td>Schwachstellen-Scan, Abbruch bei kritischen Funden</td></tr>
+<tr><td>Wöchentlich</td><td>Secret-Scan über die volle Historie</td></tr>
+</tbody>
+</table>
+<p class="small muted" style="font-size:0.44em;margin-top:6px;">
+                            Ein Review vom März sagt nichts über den Code vom Juli.
+                        </p>
+</div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-seedling"></i> Der Schritt von <strong>einmalig</strong> zu <strong>wiederkehrend</strong> ist der eigentliche Wertschritt: Ein Fund wird zur Regel, eine Regel zum Gate, ein Gate zur Selbstverständlichkeit.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-flag-checkered icon-large"></i> Modul 9 in fünf Sätzen</h2>
+                <div class="steps">
+                    <div class="step"><span class="num">1</span><span class="what">Ohne objektives Signal <strong>rät</strong> der Agent &mdash; ein Test ist sein Orakel, ein roter Test sein Ziel.</span></div>
+                    <div class="step"><span class="num">2</span><span class="what">Das <strong>Soll</strong> kommt vom Menschen, die Ausformulierung vom Agenten. Sonst schreibt der Test den Fehler fest.</span></div>
+                    <div class="step"><span class="num">3</span><span class="what">Security-Anforderungen werden erst zu Gates, wenn sie <strong>Tests</strong> sind &mdash; Abuse Cases sind der Hebel.</span></div>
+                    <div class="step"><span class="num">4</span><span class="what">Mehrere <strong>Blickwinkel</strong> schlagen mehrere Anläufe &mdash; und jeder Befund wird am Code verifiziert.</span></div>
+                    <div class="step"><span class="num">5</span><span class="what">Der Agent ist auch ein Risiko: <strong>Blast Radius</strong> begrenzen &mdash; gezielt verbieten, nicht pauschal lähmen.</span></div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Testing und Security sind hier kein Qualitätsthema, sondern ein <strong>Steuerungsthema</strong>: Sie sind die einzigen Instanzen im Setup, die dem Agenten widersprechen können.</div>
+            </section>
+
+            <section id="s-uebung">
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 9 &mdash; Security-Review-Loop</h2>
+<div class="uebung">
+<h3><i class="las la-tasks"></i> Aufgabe</h3>
+<p>Setzt einen <strong>Review-Loop auf <code>examples/legacy-playground</code></strong> an
+                    — unaufgeräumter, testfreier Java-Code mit SQL-String-Konkatenation,
+                    verschluckten Exceptions, hartkodierten Zugangsdaten und magischen Zahlen.</p>
+<ol style="margin:6px 0 0 18px;">
+<li>Erster Durchlauf: <strong>Befunde sammeln</strong>, keine Fixes. Festes Ausgabeformat verlangen: <code>datei:zeile</code>, Kategorie, Begründung, Schweregrad.</li>
+<li>Zweiter Durchlauf mit <strong>anderem Blickwinkel</strong> und frischer Session (z. B. Red-Team statt Review). Befunde zusammenführen.</li>
+<li><strong>Jeden Befund einzeln am Code nachprüfen</strong> — öffnen, Zeile lesen, bestätigen oder verwerfen.</li>
+</ol>
+<div class="ziel">
+<strong>Verifizierbares Ergebnis:</strong> eine Befundliste, in der jeder Eintrag
+                        <strong>am Code verifiziert</strong> ist — mit Fundstelle und Urteil
+                        <em>bestätigt</em> / <em>nicht zutreffend</em> / <em>unklar</em>. Kein ungeprüfter
+                        Agenten-Report zählt. Nennt außerdem <strong>mindestens einen Befund, den nur einer
+                        der beiden Durchläufe gefunden hat</strong>.
+                    </div>
+</div>
+<p class="small muted">Dauer ca. 30 Minuten · Paararbeit · nur eigener Kurs-Code</p>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Modul 9 &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

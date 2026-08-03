@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-sitemap" style="color:rgba(255,255,255,0.6);"></i> Modul 7 — Codebase & Projektorganisation</title>
+    <!-- GENERIERT aus slides-src/modul-07-codebase/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-sitemap" style="color:rgba(255,255,255,0.6);"></i> Modul 7 &middot; Codebase & Projektorganisation &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-sitemap" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-sitemap" style="color:rgba(255,255,255,0.6);"></i> Modul 7</h1>
+                <h2>Codebase &amp; Projektorganisation</h2>
+                <p>Tag 3 · ca. 75 Minuten</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-agent-ready"><span class="num">1</span><span class="what"><strong>Agent-ready Codebases</strong> — was ein Agent am Repo braucht, Clean Codebase &amp; Project</span></a>
+                    <a class="step toc-link" href="#/s-claude-md"><span class="num">2</span><span class="what"><strong>CLAUDE.md &amp; Pitfalls</strong> — das wichtigste Dokument im Repo, pflegen, Same-Commit-Mandate</span></a>
+                    <a class="step toc-link" href="#/s-rfcs"><span class="num">3</span><span class="what"><strong>RFCs &amp; Tickets als Planungsartefakt</strong> — Warum und Wie, bevor Code entsteht</span></a>
+                    <a class="step toc-link" href="#/s-handoffs"><span class="num">4</span><span class="what"><strong>Context Resets &amp; Markdown Handoffs</strong> — Zwischenstand aufschreiben, bevor er weg ist</span></a>
+                    <a class="step toc-link" href="#/s-verifiable"><span class="num">5</span><span class="what"><strong>Verifiable Codebase &amp; Agent-ready CI/CD</strong> — der Agent braucht ein Orakel</span></a>
+                    <a class="step toc-link gate" href="#/s-uebung"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Übung 7</strong> — <code>seminar-api</code> agent-ready machen</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-bullseye icon-large"></i> Lernziel Modul 7</h2>
+                <div class="lead"><p>Der Teilnehmer kann eine Codebase <strong>„agent-ready"</strong> machen &mdash; <strong>navigierbar</strong>, <strong>verifizierbar</strong>, mit sauberen <strong>Handoff-Artefakten</strong>.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Navigierbar</strong> &mdash; Struktur, Befehle und Konventionen stehen im Repo, damit der Agent nicht raten muss.</li>
+                    <li><strong>Verifizierbar</strong> &mdash; es gibt ein Orakel, an dem der Agent selbst merkt, ob er danebenlag.</li>
+                    <li><strong>Handoff-Artefakt</strong> &mdash; der Zwischenstand überlebt den Context-Reset, weil er als Datei vorliegt.</li>
+                </ol>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Drei Worte, drei Folienstrecken &mdash; alles andere in diesem Modul ist Werkzeug für eines dieser drei Ziele.</div>
+            </section>
+
+            <section class="section-slide" id="s-agent-ready">
+                <h2><i class="las la-map-signs"></i> Agent-ready Codebases</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-question-circle icon-large"></i> Die Leitfrage des Moduls</h2>
+                <div class="merksatz lg"><i class="las la-quote-left"></i> Was macht eine Codebase für einen Agenten <strong>gut bearbeitbar</strong>?</div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Navigierbar</strong> &mdash; der Agent findet die richtige Stelle, ohne das halbe Repo zu lesen.</li>
+                    <li><strong>Verifizierbar</strong> &mdash; der Agent kann selbst feststellen, ob seine Änderung trägt.</li>
+                    <li><strong>Saubere Handoffs</strong> &mdash; der Stand überlebt das Ende einer Session.</li>
+                </ol>
+<p class="small muted">Die Antwort steht wörtlich im Lernziel. Mehr braucht es nicht.</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-check-double icon-large"></i> „Agent-ready" ganz konkret</h2>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-door-open"></i>Eindeutige Einstiegspunkte</h4><p>Ein Ort, an dem steht, was dieses Projekt ist und wo es anfängt.</p></div>
+                    <div class="card"><h4><i class="las la-tag"></i>Sprechende Namen</h4><p>Ordner, Module, Klassen, Tests. Der Agent sucht über Namen &mdash; wie ihr.</p></div>
+                    <div class="card"><h4><i class="las la-hammer"></i>Ein Befehl, der alles baut</h4><p>Nicht sieben Schritte aus dem Confluence-Artikel von 2023.</p></div>
+                    <div class="card"><h4><i class="las la-vial"></i>Ein Befehl, der alles testet</h4><p>Und der auf einem frisch geklonten Rechner grün ist.</p></div>
+                    <div class="card"><h4><i class="las la-stopwatch"></i>Schnelles Feedback</h4><p>Ein 40-Minuten-Build ist für einen iterierenden Agenten unbrauchbar.</p></div>
+                    <div class="card"><h4><i class="las la-user-secret"></i>Keine ungeschriebenen Regeln</h4><p>„Das machen wir hier immer so" steht nirgends &mdash; also gilt es nicht.</p></div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-plus icon-large"></i> Der Woche-1-Test</h2>
+                <div class="lead"><p>Beleg aus einem echten Projekt: <code>cgsit-finance</code> beginnt seine <code>CLAUDE.md</code> mit einer <strong>Quick-Reference-Tabelle</strong> &mdash; genau die Fragen der ersten Woche, in Befehlsform.</p></div>
+                <div class="merksatz lg"><i class="las la-key"></i> Was ein <strong>neuer Kollege in Woche 1</strong> fragt, muss im <strong>Repo</strong> beantwortet sein &mdash; nicht im Kopf des Seniors.</div>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>What</th>
+                <th>Command</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>Compile backend</td><td><code>mvn clean compile</code></td></tr>
+                <tr><td>Backend unit tests</td><td><code>mvn test</code></td></tr>
+                <tr><td>Frontend unit tests</td><td><code>npx ng test --watch=false</code></td></tr>
+                <tr><td>Local dev DB up / seed / reset</td><td><code>./scripts/dev-db.sh up | seed | reset</code></td></tr>
+                <tr><td>Prod version check</td><td><code>curl .../auth/version</code></td></tr>
+                </tbody>
+                </table>
+<p class="small muted">Dieselbe Tabelle versorgt Mensch und Agent.</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-broom icon-large"></i> Clean Codebase &amp; Project</h2>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Kostet den Agenten Kontext</h4>
+                        <p>Auskommentierte Code-Leichen und toter Code &mdash; der Agent liest sie als gültig.</p>
+                        <p>Drei Konfigurationswege für dasselbe, zwei davon veraltet.</p>
+                        <p>Generierte Artefakte im Repo, die bei jeder Suche mittreffen.</p>
+                        <p>Ordnernamen wie <code>utils2</code>, <code>new</code>, <code>tmp</code>.</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Spart dem Agenten Kontext</h4>
+                        <p>Eine Wahrheit pro Sache &mdash; ein Build, ein Testbefehl, ein Config-Ort.</p>
+                        <p>Löschen statt aufheben. Git erinnert sich, der Agent nicht.</p>
+                        <p>Konsistente Struktur: gleiche Schichtung in jedem Modul.</p>
+                        <p>Ein <code>.gitignore</code>, das Generiertes wirklich draußen hält.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-coins"></i> Jede Unordnung ist ab jetzt <strong>doppelt teuer</strong>: sie verwirrt Menschen <em>und</em> sie verbraucht Tokens (Modul 1).</div>
+            </section>
+
+            <section class="section-slide" id="s-claude-md">
+                <h2><i class="las la-file-code"></i> CLAUDE.md &amp; Pitfalls</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-code icon-large"></i> Warum diese Datei anders ist</h2>
+                <div class="lead"><p>Das Modell ist <strong>stateless</strong> (Modul 1) &mdash; <code>CLAUDE.md</code> ist das <strong>repo-verankerte Gedächtnis</strong>, das automatisch in jeden Aufruf gerät: Was hier steht, muss niemand mehr in den Chat tippen.</p></div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:20px;margin:8px auto;align-items:flex-start;">
+<div class="dg-col" style="gap:4px;"><span class="dg-cap" style="text-transform:none;letter-spacing:0;">Session am Montag</span><div class="dg-slots" style="min-width:150px;font-size:0.38em;"><div class="sh">Kontextfenster</div><div class="dg-slot sys"><span class="idx"></span>CLAUDE.md</div><div class="dg-slot hist"><span class="idx"></span>Bugfix im Import</div><div class="dg-slot free"><span class="idx"></span>frei</div></div></div>
+<div class="dg-col" style="gap:4px;"><span class="dg-cap" style="text-transform:none;letter-spacing:0;">Session am Dienstag</span><div class="dg-slots" style="min-width:150px;font-size:0.38em;"><div class="sh">Kontextfenster</div><div class="dg-slot sys"><span class="idx"></span>CLAUDE.md</div><div class="dg-slot hist"><span class="idx"></span>neuer Endpunkt</div><div class="dg-slot free"><span class="idx"></span>frei</div></div></div>
+<div class="dg-col" style="gap:4px;"><span class="dg-cap" style="text-transform:none;letter-spacing:0;">Session am Mittwoch</span><div class="dg-slots" style="min-width:150px;font-size:0.38em;"><div class="sh">Kontextfenster</div><div class="dg-slot sys"><span class="idx"></span>CLAUDE.md</div><div class="dg-slot hist"><span class="idx"></span>Doku aufräumen</div><div class="dg-slot free"><span class="idx"></span>frei</div></div></div>
+</div>
+<div class="dg-legend-in"><span>blau: dieselbe Datei, dreimal bezahlt &mdash; grau: der Rest der Sitzung</span></div>
+</div>
+                <div class="merksatz bodenkasten nogo"><i class="las la-ban"></i> Und genau deshalb ist jede Zeile <strong>Dauerkosten</strong>: sie wird in <em>jeder</em> Session mitbezahlt &mdash; auch in den 90 %, in denen sie nichts beiträgt.</div>
+                <div class="stamp">checked am 2026-07-21 gegen Doku</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-plus-circle icon-large"></i> Was hineingehört</h2>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-terminal"></i>Befehle</h4><p>Bauen, testen, starten, deployen &mdash; kopierfertig, nicht beschrieben.</p></div>
+                    <div class="card"><h4><i class="las la-project-diagram"></i>Grobarchitektur</h4><p>Welche Module gibt es, wer darf wen aufrufen, wo liegt was.</p></div>
+                    <div class="card"><h4><i class="las la-gavel"></i>Harte Regeln</h4><p>Was verboten ist und warum &mdash; besonders die teuer gelernten.</p></div>
+                    <div class="card"><h4><i class="las la-route"></i>Der Workflow</h4><p>In welcher Reihenfolge gearbeitet wird, wo die Gates sitzen.</p></div>
+                    <div class="card"><h4><i class="las la-link"></i>Verweise auf Details</h4><p>Zeiger nach <code>docs/</code> statt Volltext &mdash; der wichtigste Trick.</p></div>
+                    <div class="card"><h4><i class="las la-map-marked-alt"></i>Konventionen mit Ort</h4><p>Nicht „wir testen viel", sondern „Tests liegen hier, so benannt".</p></div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-minus-circle icon-large"></i> Was <em>nicht</em> hineingehört</h2>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-comment-dots"></i>Selbstverständlichkeiten</h4><p>„Schreibe guten, wartbaren Code" &mdash; steuert nichts, kostet Tokens.</p></div>
+                    <div class="card"><h4><i class="las la-copy"></i>Duplikate zu <code>docs/</code></h4><p>Zwei Wahrheiten driften auseinander. Verlinken statt kopieren.</p></div>
+                    <div class="card"><h4><i class="las la-key"></i>Geheimnisse</h4><p>Passwörter, Tokens, Prod-Zugänge. Die Datei ist im Repo &mdash; für alle.</p></div>
+                    <div class="card"><h4><i class="las la-book"></i>Tutorials</h4><p>Wie Spring/Quarkus funktioniert, weiß das Modell besser als euer Text.</p></div>
+                    <div class="card"><h4><i class="las la-history"></i>Projekthistorie</h4><p>Was 2022 mal war, gehört ins Changelog, nicht in den Systemkontext.</p></div>
+                    <div class="card"><h4><i class="las la-user"></i>Persönliche Notizen</h4><p>Session-Zustand und Privates gehören nicht in ein Team-Artefakt.</p></div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-bug icon-large"></i> Die typischen Pitfalls</h2>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Pitfall</th>
+                <th>Warum es weh tut</th>
+                <th>Gegenmittel</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><strong>Zu lang</strong></td><td>Niemand liest es &mdash; das Modell auch nicht wirklich. Bei voller Datei verlieren einzelne Regeln ihre Wirkung.</td><td>Kürzen, verlinken, auslagern</td></tr>
+                <tr><td><strong>Selbstverständlichkeiten</strong></td><td>Verwässert die echten Regeln, kostet in jeder Session Tokens</td><td>Streichen ohne Reue</td></tr>
+                <tr><td><strong>Veraltete Angaben</strong></td><td><em>Schlimmer als keine</em> &mdash; der Agent befolgt sie zuverlässig und läuft in die falsche Richtung</td><td>Same-Commit-Mandate (gleich)</td></tr>
+                <tr><td><strong>Duplikate zu <code>docs/</code></strong></td><td>Zwei Wahrheiten, eine driftet &mdash; und niemand merkt, welche</td><td>Verweis statt Volltext</td></tr>
+                <tr><td><strong>Geheimnisse</strong></td><td>Landet im Git-Verlauf, in Forks, in jedem Klon</td><td>Env-Vars, Secret-Store</td></tr>
+                <tr><td><strong>Wunschdenken</strong></td><td>Beschreibt, wie das Projekt sein sollte, nicht wie es ist</td><td>Ist-Zustand dokumentieren</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten"><i class="las la-skull-crossbones"></i> Der gefährlichste ist <strong>veraltet</strong>: eine fehlende Regel merkt man beim Review.<br>Eine falsche Regel wird <strong>befolgt</strong>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-microscope icon-large"></i> Ein echtes Exemplar</h2>
+                <div class="lead"><p><code>cgsit-finance/CLAUDE.md</code> &mdash; gewachsen über ein Jahr Projektarbeit, <strong>1246 Zeilen</strong>.<br>Was drinsteht:</p></div>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Abschnitt</th>
+                <th>Funktion</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>Quick Reference</td><td>Alle Befehle in einer Tabelle</td></tr>
+                <tr><td>Local Environment</td><td>Eine wiederkehrende Fehlannahme ein für alle Mal ausgeräumt</td></tr>
+                <tr><td>RFC Planning Discipline</td><td>Wann ein RFC entsteht, wie er zerlegt werden darf</td></tr>
+                <tr><td>Development Workflow</td><td>15 nummerierte Schritte, jeder mit Pflichtlektüre verlinkt</td></tr>
+                <tr><td>Same-Commit Documentation Mandates</td><td>Trigger-Tabelle Code <i class="las la-long-arrow-alt-right ar"></i> Doku</td></tr>
+                <tr><td>Project Documentation</td><td>Nur Verweise &mdash; ~30 Links nach <code>docs/</code></td></tr>
+                <tr><td>Auto-Loaded Rules / Skills</td><td>Was sich wann von selbst lädt, was man rufen muss</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten"><i class="las la-balance-scale"></i> Ehrliche Einordnung: <strong>1246 Zeilen sind an der Obergrenze des Sinnvollen.</strong> Genau deshalb arbeitet die Datei mit <strong>Verweisen statt Volltext</strong> &mdash; die Tiefe liegt in <code>docs/</code>, die Datei ist der Wegweiser dorthin.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-stethoscope icon-large"></i> <code>CLAUDE.md</code> pflegen</h2>
+                <div class="lead"><p>Die Datei verrottet wie jede Doku.<br>Für die Pflege gibt es ein <strong>Plugin von Anthropic</strong> aus dem offiziellen Marktplatz &mdash; zwei Werkzeuge, zwei Zeitpunkte.</p></div>
+                <div class="duo" style="grid-template-columns:1.3fr 1fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Prüfen:</strong> <code>claude-md-improver</code> findet <em>alle</em> <code>CLAUDE.md</code> im Repo, bewertet sie gegen eine Punkte-Rubrik, schreibt einen Bericht &mdash; und ändert <strong>erst nach eurer Freigabe</strong>.</li>
+                            <li><strong>Nachtragen:</strong> <code>revise-claude-md</code> geht die <em>laufende Session</em> nach Erkenntnissen durch (Befehle, Stolpersteine, Konventionen) und ergänzt sie.</li>
+                            <li><strong>Die Rubrik ist der eigentliche Wert:</strong> Befehle · Architektur-Klarheit · nicht-offensichtliche Muster · Knappheit · Aktualität · Umsetzbarkeit. Das ist eine Checkliste, auch ohne Werkzeug.</li>
+                            <li><strong>Freigabe bleibt bei euch:</strong> Der Skill darf schreiben &mdash; er fragt vorher. Genau die Grenze aus Modul 4.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.42em;">
+                    <span class="k">/plugin install</span> claude-md-management@claude-plugins-official<br>
+                    <span class="k">/reload-plugins</span><br>
+                    <br>
+                    <span class="c"># danach als namensraum-gebundene Befehle:</span><br>
+                    <span class="hl">/claude-md-management:claude-md-improver</span><br>
+                    <span class="hl">/claude-md-management:revise-claude-md</span><br>
+                    <br>
+                    <span class="c"># im Plugin steckt beides:</span><br>
+                    skills/claude-md-improver/SKILL.md  <span class="c">179 Zeilen</span><br>
+                    &nbsp;&nbsp;references/quality-criteria.md  <span class="c">die Rubrik</span><br>
+                    &nbsp;&nbsp;references/templates.md<br>
+                    &nbsp;&nbsp;references/update-guidelines.md<br>
+                    commands/revise-claude-md.md
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Nebenbei ein Musterbeispiel für Modul 8: ein <strong>Bündel</strong> aus Skill und Command, im Namensraum des Plugins &mdash; und das Referenzmaterial liegt <strong>neben</strong> der <code>SKILL.md</code>, lädt also erst bei Bedarf.</div>
+                <div class="stamp">checked am 2026-07-26 gegen claude-md-management v1.0.0 (claude-plugins-official)</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-copy icon-large"></i> Doc-Discipline: erweitern statt duplizieren</h2>
+                <div class="incident">
+                    <span class="datum">2026-05-18</span>
+                    Der Agent legte ein neues Dokument <code>docs/test-data-strategy.md</code> an &mdash; weil er den Verweis auf <code>docs/testing.md</code> in der <code>CLAUDE.md</code> zwar <em>sah</em>, die Datei aber nie <em>öffnete</em>. Die vorhandene 600-Zeilen-<code>testing.md</code> enthielt das Kapitel bereits. Ergebnis: ein verschwendeter Commit, danach zusammenführen und löschen.
+                    <span class="lehre">erst <code>grep</code> in <code>docs/</code>, dann das Inhaltsverzeichnis lesen &mdash; nicht nur den Dateinamen.</span>
+                </div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Grep first.</strong> Gibt es zum Thema schon etwas? Titel reicht nicht &mdash; Inhaltsverzeichnis öffnen.</li>
+                            <li><strong>Erweitern schlägt duplizieren.</strong> Ein neues 200-Zeilen-Dokument zersplittert die Auffindbarkeit.</li>
+                            <li><strong>Neues Dokument sofort verlinken.</strong> Im gleichen Commit an den Workflow-Schritt hängen, der es braucht.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg vert compact" style="gap:9px;margin:0 auto;align-items:stretch;">
+<div class="dg" style="margin:0;gap:7px;justify-content:flex-start;">
+<span class="dg-cap" style="width:96px;text-align:right;text-transform:none;letter-spacing:0;">so ging es schief</span>
+<div class="dg-data" style="font-size:0.38em;padding:5px 10px;"><span>Verweis gesehen,<br/>Datei nie geöffnet</span></div>
+<i class="las la-arrow-right dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-col" style="gap:3px;">
+<div class="dg-data" style="font-size:0.38em;padding:4px 9px;"><span>testing.md</span></div>
+<div class="dg-data out" style="font-size:0.38em;padding:4px 9px;"><span>test-data-strategy.md</span></div>
+</div>
+</div>
+<div class="dg" style="margin:0;gap:7px;justify-content:flex-start;">
+<span class="dg-cap" style="width:96px;text-align:right;text-transform:none;letter-spacing:0;">so geht es</span>
+<div class="dg-proc" style="font-size:0.36em;padding:6px 10px;min-width:0;"><i class="las la-search"></i>grep, dann<br/>Inhaltsverzeichnis</div>
+<i class="las la-arrow-right dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-data" style="font-size:0.38em;padding:4px 9px;"><span>testing.md<br/>Kapitel ergänzt</span></div>
+</div>
+</div>
+<div class="dg-legend-in"><span>rot: das Dokument, das es schon gab</span></div>
+</div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-exchange-alt icon-large"></i> Same-Commit Documentation Mandates</h2>
+                <div class="lead"><p>Eine Tabelle im Repo: <strong>„Änderst du X, aktualisierst du Doku Y im GLEICHEN Commit."</strong> Auszug aus <code>cgsit-finance</code>:</p></div>
+                <table class="compact" style="font-size:0.5em;">
+                <thead><tr>
+                <th>Wenn du änderst…</th>
+                <th>MUSST du im selben Commit aktualisieren</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><code>security*</code>-Tabellenschema</td><td><code>docs/securities-domain-model.md</code></td></tr>
+                <tr><td><code>portfolio*</code>-Tabellenschema</td><td><code>docs/portfolio-domain-model.md</code></td></tr>
+                <tr><td>Scheduler-Eintrag oder <code>@Scheduled</code></td><td><code>docs/schedulers.md</code> + Manifest-Builder</td></tr>
+                <tr><td>Neue Asset-Klasse</td><td><code>docs/asset-types.md</code> + <code>AssetTypeRegistry</code></td></tr>
+                <tr><td>Neue/gedroppte <code>CREATE TABLE</code>-Migration</td><td><code>docs/data-model-index.md</code></td></tr>
+                <tr><td>Neue Backend-Env-Variable</td><td><em>drei</em> Stellen: <code>.env.example</code> + <code>docker-compose.yml</code> + <code>docs/deployment.md</code></td></tr>
+                </tbody>
+                </table>
+                <div class="incident">
+                    <span class="datum">Begründung im Original</span>
+                    Kein „Follow-up-Doku-Pull-Request (PR)". Der Erfahrung nach <strong>passiert das Follow-up nie</strong> &mdash; und die Doku <strong>verrottet binnen Wochen</strong>. Genau das war die Ursache eines Datenfehlers im Mai 2026: das Domänenmodell-Dokument war veraltet, jemand handelte danach, der Fehler landete in Produktion.
+                    <span class="lehre">Doku-Schulden werden nie zurückgezahlt &mdash; also darf man sie gar nicht erst aufnehmen.</span>
+                </div>
+                <div class="merksatz bodenkasten tipp xs"><i class="las la-lightbulb"></i> Prüfbar gemacht: vor dem Commit <code>git diff --staged --name-only</code> gegen die Trigger-Spalte halten.<br>Treffer = Doku-Update <strong>jetzt</strong>.</div>
+            </section>
+
+            <section class="section-slide" id="s-rfcs">
+                <h2><i class="las la-drafting-compass"></i> RFCs &amp; Tickets als Planungsartefakt</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-drafting-compass icon-large"></i> Der RFC: Warum und Wie, vor dem Code</h2>
+                <div class="lead"><p>Ein <strong>RFC</strong> ist ein Markdown-Dokument im Repo &mdash; eine Datei pro Vorhaben, fortlaufend nummeriert, mit Index.<br>Pflichtfelder aus dem Template:</p></div>
+                <div class="cards" style="grid-template-columns:repeat(3,1fr);">
+                    <div class="card"><h4><i class="las la-tags"></i>RFC-Type</h4><p>Feature | Refactor | Migration | Cleanup &mdash; entscheidet, ob in Phasen geliefert werden darf.</p></div>
+                    <div class="card"><h4><i class="las la-flag-checkered"></i>Done-Definition</h4><p>Nicht „Checkliste abgehakt", sondern „die versprochene Eigenschaft existiert in Prod" &mdash; plus der Beweis.</p></div>
+                    <div class="card"><h4><i class="las la-exclamation-triangle"></i>Problem Statement</h4><p>Welches Problem &mdash; nicht welche Lösung.</p></div>
+                    <div class="card"><h4><i class="las la-random"></i>Alternatives Considered</h4><p>Was verworfen wurde und warum. Das ist der Teil, den man später sucht.</p></div>
+                    <div class="card"><h4><i class="las la-lock"></i>Design-Freigabe</h4><p>Ein Haken. Davor: null Zeilen Code.</p></div>
+                    <div class="card"><h4><i class="las la-tasks"></i>Implementation Checklist</h4><p>Der Arbeitsstand &mdash; und damit ein natürliches Handoff-Artefakt.</p></div>
+                </div>
+<p class="small muted">Status-Modell: <strong>Draft <i class="las la-long-arrow-alt-right ar"></i> Accepted <i class="las la-long-arrow-alt-right ar"></i> In Progress <i class="las la-long-arrow-alt-right ar"></i> Done</strong> — der Statuswechsel ist jeweils ein Gate.</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-code-branch icon-large"></i> RFC + Ticket oder nur Ticket?</h2>
+                <table class="compact" style="font-size:0.5em;">
+                <thead><tr>
+                <th>Situation</th>
+                <th>Artefakt(e)</th>
+                <th>Warum</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>Neues Feature, neues Modul, Architekturänderung</td><td><strong>RFC + Ticket</strong></td><td>Entscheidungen müssen dokumentiert und reviewbar sein</td></tr>
+                <tr><td>Mehrschrittige Umsetzung (&gt; 1 Tag, mehrere PRs)</td><td><strong>RFC + Sub-Tickets</strong></td><td>Ein RFC, mehrere Arbeitseinheiten</td></tr>
+                <tr><td>Übergreifendes Refactoring</td><td><strong>RFC + Ticket</strong></td><td>Viele Dateien betroffen, die Begründung zählt</td></tr>
+                <tr><td>Neuer Endpoint mit nicht-trivialem Kontrakt</td><td><strong>RFC + Ticket</strong></td><td>Kontrakt vor dem Code festhalten</td></tr>
+                <tr><td>DB-Migration mit Datenformänderung</td><td><strong>RFC + Ticket</strong></td><td>Migrationsplan muss reviewbar sein</td></tr>
+                <tr><td>Bugfix, klarer Scope, &lt; wenige Stunden</td><td>Nur Ticket</td><td>Titel + Beschreibung reichen</td></tr>
+                <tr><td>UI-Politur, Textänderung, kleiner CSS-Tweak</td><td>Nur Ticket</td><td>Kein Spec-Dokument wert</td></tr>
+                <tr><td>Reine Doku-Änderung</td><td>Kein Artefakt</td><td>Einfach committen</td></tr>
+                <tr><td>Hotfix im Incident</td><td>Nur Ticket</td><td>Tempo zuerst &mdash; RFC ggf. später nachziehen</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten xs"><i class="las la-balance-scale"></i> Im Zweifel <strong>RFC + Ticket</strong>: 30 Zeilen RFC sind billig &mdash; die Design-Absicht später aus der Commit-Historie zu rekonstruieren, ist teuer.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-ticket-alt icon-large"></i> Zwei Artefakte im Gleichschritt</h2>
+                <div class="lead"><p>Der RFC hält fest, <strong>warum und wie</strong>; das Ticket hält fest, <strong>wer und wann</strong>.<br>Getrennt gehalten, weil das eine mitversioniert wird und das andere nicht.</p></div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:14px;margin:8px auto;">
+<div class="dg-zone" style="flex-direction:column;gap:5px;padding:19px 12px 9px;justify-content:center;min-height:158px;">
+<span class="zone-badge" style="white-space:nowrap;">im Repo, mit dem Code versioniert</span>
+<div class="dg-data" style="font-size:0.42em;padding:6px 12px;"><span><span class="lbl">docs/rfcs/README.md</span>der Index: eine Zeile je RFC<br/>mit Status und Ticket-Link</span></div>
+<i class="las la-arrow-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-proc" style="font-size:0.44em;padding:8px 14px;"><i class="las la-file-alt"></i>RFC<span class="sub">welches Problem, welche Lösung,<br/>was verworfen wurde, wann fertig</span></div>
+</div>
+<div class="dg-col" style="gap:2px;">
+<i class="las la-arrows-alt-h dg-arr"></i>
+<span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;">verweisen<br/>aufeinander</span>
+</div>
+<div class="dg-zone" style="flex-direction:column;gap:5px;padding:19px 12px 9px;justify-content:center;min-height:158px;">
+<span class="zone-badge" style="white-space:nowrap;">außerhalb: GitHub, Jira</span>
+<div class="dg-proc" style="font-size:0.44em;padding:8px 14px;background:#5b6b85;"><i class="las la-tasks"></i>Ticket<span class="sub">wer macht es, wann,<br/>in welchem Zustand</span></div>
+</div>
+</div>
+<div class="dg-legend-in"><span>die Rahmen sind die Grenze: was mitversioniert wird und was nicht</span></div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-link"></i> Beide <strong>referenzieren einander</strong>.<br>Der <code>docs/rfcs/README.md</code> ist der Index: eine Zeile pro RFC mit Status, betroffenen Modulen und Ticket-Link &mdash; die <strong>Landkarte aller offenen Vorhaben</strong>, die der Agent lesen kann.</div>
+            </section>
+
+            <section class="section-slide" id="s-handoffs">
+                <h2><i class="las la-exchange-alt"></i> Context Resets &amp; Markdown Handoffs</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-eraser icon-large"></i> Der Agent vergisst planbar</h2>
+                <div class="lead"><p>Modul 1: <strong>stateless</strong>.<br>Modul 4: <code>/compact</code> und <code>/clear</code> sind Werkzeuge, keine Notbremsen &mdash; beides zusammen ergibt eine einfache Regel:</p></div>
+<div class="loop">
+<div class="node">Arbeiten</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node human">Handoff<br/>schreiben</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">Reset</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">Handoff<br/>lesen</div>
+<span class="arrow"><i class="las la-redo-alt"></i></span>
+<div class="node">Weiter</div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-pen"></i> Der Zwischenstand wird in eine <strong>Markdown-Datei</strong> geschrieben &mdash; <strong>bevor</strong> zurückgesetzt wird.<br>Danach ist er nicht mehr da, um geschrieben zu werden.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-clipboard-list icon-large"></i> Was in einen guten Handoff gehört</h2>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Ziel.</strong> Was soll am Ende wahr sein? Ein Satz, prüfbar formuliert.</li>
+                            <li><strong>Stand.</strong> Was ist fertig, was ist angefangen, welche Dateien sind angefasst, welcher Branch, welche Version.</li>
+                            <li><strong>Nächster Schritt.</strong> Genau einer, konkret &mdash; nicht „weitermachen".</li>
+                            <li><strong>Offene Entscheidungen.</strong> Was noch niemand entschieden hat &mdash; inklusive der Frage an den Menschen.</li>
+                            <li><strong>Fallstricke.</strong> Was in dieser Session schiefging und beim nächsten Anlauf wieder schiefgehen würde.</li>
+                        </ol>
+                    </div>
+<div class="prompt" style="margin-top:0;font-size:0.42em;">
+<span class="prompt-label">Handoff-Skelett — docs/handoff/2026-07-21-booking-cancel.md</span>
+# Ziel
+Stornierung einer Buchung gibt den Seminarplatz frei. Nachweis: BookingCancelTest gruen.
+
+# Stand
+- BookingResource.cancel() implementiert, kompiliert
+- SeminarService.releaseSeat() fehlt noch
+- Branch feature/booking-cancel, 3 Commits, nicht gepusht
+
+# Naechster Schritt
+releaseSeat() in SeminarService implementieren, dann `mvn test -Dtest=BookingCancelTest`
+
+# Offene Entscheidungen
+- Storno nach Seminarbeginn: erlaubt oder 409? -&gt; Fachbereich fragen
+
+# Fallstricke
+- Testcontainers braucht laufenden Docker-Daemon, sonst 3 Min Timeout ohne Fehlermeldung
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-compress-arrows-alt icon-large"></i> Vor <code>/compact</code> oder <code>/clear</code>: extrahieren</h2>
+                <div class="lead"><p>Nicht alles aus einer Session ist Zwischenstand &mdash; manches ist <strong>dauerhaftes Wissen</strong> und gehört an einen festen Platz:</p></div>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Art der Erkenntnis</th>
+                <th>Zielort</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>Projektweite Regel, Workflow, Policy</td><td><code>CLAUDE.md</code></td></tr>
+                <tr><td>Konvention für einen bestimmten Pfad</td><td><code>.claude/rules/&lt;thema&gt;.md</code></td></tr>
+                <tr><td>Architekturentscheidung, Begründung</td><td><code>docs/&lt;thema&gt;.md</code></td></tr>
+                <tr><td>Spezifikation, Arbeitsplan</td><td><code>docs/rfcs/NNN-*.md</code></td></tr>
+                <tr><td>Stolperstein aus einer Debug-Session</td><td><code>tasks/lessons.md</code></td></tr>
+                <tr><td>Reiner Arbeitsstand</td><td>Handoff-Datei</td></tr>
+                <tr><td>Geheimnisse, Zugangsdaten</td><td>Nicht ins Repo &mdash; Secret-Store</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten"><i class="las la-book-open"></i> <code>tasks/lessons.md</code> ist das <strong>Langzeitgedächtnis für Fallstricke</strong>: ein datierter Abschnitt pro Erkenntnis &mdash; was passierte, was die verallgemeinerte Lehre ist, was konkret zu tun ist.</div>
+            </section>
+
+            <section class="section-slide" id="s-verifiable">
+                <h2><i class="las la-vial"></i> Verifiable Codebase &amp; Agent-ready CI/CD</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-balance-scale icon-large"></i> Der Agent braucht ein Orakel</h2>
+                <div class="lead"><p>Modul 1: <em>„Der Compiler ist der beste Halluzinationsdetektor."</em> Verallgemeinert gilt das für alles, was <strong>objektiv grün oder rot</strong> ist.</p></div>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-cogs"></i>Compiler</h4><p>Erfundene Methoden und falsche Signaturen sterben sofort.</p></div>
+                    <div class="card"><h4><i class="las la-vial"></i>Tests</h4><p>Das einzige Werkzeug, das <em>fachliche</em> Korrektheit prüft.</p></div>
+                    <div class="card"><h4><i class="las la-ruler-combined"></i>Linter &amp; Formatter</h4><p>Konventionen, die man nicht mehr im Review erklären muss.</p></div>
+                    <div class="card"><h4><i class="las la-shield-alt"></i>Architektur-Tests</h4><p>„Modul A darf B nicht aufrufen" &mdash; als roter Test statt als Satz in der Doku.</p></div>
+                    <div class="card"><h4><i class="las la-robot"></i>CI</h4><p>Die unabhängige Zweitmeinung: sauberer Rechner, echte Umgebung.</p></div>
+                    <div class="card"><h4><i class="las la-play"></i>Laufende Anwendung</h4><p>Der Endpoint antwortet &mdash; oder eben nicht.</p></div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Ohne Orakel produziert der Agent etwas <strong>Plausibles</strong>.<br>Mit Orakel produziert der Agent etwas <strong>Richtiges</strong> &mdash; weil er selbst merkt, wann er danebenlag.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-cogs icon-large"></i> Agent-ready CI/CD</h2>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Agent-freundlich</h4>
+                        <p><strong>Lokal zuerst.</strong> Der schnelle Lauf am eigenen Rechner ist die Iterationsschleife, die CI ist das Sicherheitsnetz am Ende.</p>
+                        <p><strong>Kompakte Ausgabe.</strong> Am Ende steht, was rot ist &mdash; nicht 800 Zeilen Log davor.</p>
+                        <p><strong>Ein Befehl pro Absicht.</strong> Bauen, testen, deployen &mdash; je einer.</p>
+                        <p><strong>Ergebnis abfragbar.</strong> Der Agent kann den Zustand des letzten Laufs selbst nachsehen.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Agent-feindlich</h4>
+                        <p><strong>Nur in der CI testbar.</strong> Jede Iteration kostet einen Push und zehn Minuten Wartezeit.</p>
+                        <p><strong>Riesige Logs im Kontext.</strong> Ein Testlauf frisst mehr Fenster als die eigentliche Aufgabe (Modul 1).</p>
+                        <p><strong>Handgeschriebene Deploy-Schritte.</strong> Sieben Kommandos in der richtigen Reihenfolge, dokumentiert im Kopf.</p>
+                        <p><strong>Flaky Tests.</strong> Ein Orakel, das würfelt, ist kein Orakel.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp"><i class="las la-lightbulb"></i> Praktischer Trick: lange Läufe in einen <strong>Subagenten</strong> auslagern &mdash; er liest die 800 Zeilen, zurück kommt nur <em>„grün"</em> oder <em>„3 Fehler in X"</em>.<br>Umsetzung in Modul 8.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-flag-checkered icon-large"></i> Modul 7 in vier Sätzen</h2>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Navigierbar:</strong> Was ein neuer Kollege in Woche 1 fragt, steht im Repo &mdash; Befehle, Struktur, Regeln.</li>
+                    <li><strong>Verifizierbar:</strong> Ein Befehl baut, ein Befehl testet, das Ergebnis ist objektiv und kommt schnell.</li>
+                    <li><strong>Handoffs:</strong> RFC, Ticket, Handoff-Datei und <code>lessons.md</code> tragen den Stand über jeden Reset hinweg.</li>
+                    <li><strong>Gepflegt:</strong> Doku im gleichen Commit wie der Code &mdash; sonst ist sie in Wochen falsch, und falsch ist schlimmer als leer.</li>
+                </ol>
+                <div class="merksatz bodenkasten"><i class="las la-seedling"></i> Nichts davon ist AI-spezifisch.<br>Neu ist nur, dass es sich jetzt <strong>sofort und messbar</strong> auszahlt.</div>
+            </section>
+
+            <section id="s-uebung">
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 7 &mdash; <code>seminar-api</code> agent-ready machen</h2>
+<div class="uebung">
+<h3><i class="las la-tasks"></i> Aufgabe</h3>
+<p><strong>Schritt 0 — Messpunkt setzen:</strong> Stellt in einer <em>frischen</em> Session
+                    eine konkrete Aufgabe an <code>seminar-api</code>, z. B.
+                    <em>„Füge dem Buchungs-Endpoint eine Stornierung hinzu, inklusive Test."</em>
+                    Notiert: Wie viele Rückfragen? Welche falschen Annahmen? Wie oft musstet ihr eingreifen?</p>
+<p><strong>Schritt 1:</strong> Schreibt eine <code>CLAUDE.md</code> — Befehle, Struktur,
+                    Testkonventionen, die drei Regeln, die euch beim ersten Lauf gefehlt haben.
+                    Maximal <strong>60 Zeilen</strong>, keine Selbstverständlichkeiten.</p>
+<p><strong>Schritt 2:</strong> Lasst den Agenten am Ende eine <strong>Handoff-Datei</strong>
+                    schreiben (Ziel, Stand, nächster Schritt, offene Entscheidungen, Fallstricke) und prüft sie.</p>
+<p><strong>Schritt 3 — nachmessen:</strong> Dieselbe Aufgabe, wieder frische Session,
+                    jetzt mit <code>CLAUDE.md</code>.</p>
+<div class="ziel">
+<strong>Verifizierbares Ergebnis:</strong> <code>CLAUDE.md</code> und Handoff-Datei liegen
+                        im Repo — und ihr könnt die <strong>Wirkung konkret benennen</strong>:
+                        welche Rückfrage entfiel, welche falsche Annahme trat nicht mehr auf,
+                        welcher Eingriff war nicht mehr nötig.
+                    </div>
+</div>
+<p class="small muted">Dauer ca. 30 Minuten · Zweiergruppen</p>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Modul 7 &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

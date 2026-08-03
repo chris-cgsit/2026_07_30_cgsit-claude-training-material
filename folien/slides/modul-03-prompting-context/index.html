@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-keyboard" style="color:rgba(255,255,255,0.6);"></i> Modul 3 — Prompting & Context Engineering</title>
+    <!-- GENERIERT aus slides-src/modul-03-prompting-context/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+    <style>
+.windowbar { display:flex; width:88%; max-width:88%; align-self:center; margin:16px auto; height:34px; border:1px solid #cfd6dd; border-radius:5px; overflow:hidden; }
+        .windowbar div { display:flex; align-items:center; justify-content:center; font-size:0.42em; color:#fff; }
+        .windowbar .w-sys  { background:#34495e; }
+        .windowbar .w-md   { background:#6c5ce7; }
+        .windowbar .w-hist { background:#95a5a6; }
+        .windowbar .w-now  { background:#e94560; }
+        .windowbar .w-free { background:#ecf0f1; color:#7f8c8d; }
+        .attn { display:flex; align-items:flex-end; justify-content:center; gap:5px; width:80%; max-width:80%; align-self:center; margin:14px auto 4px auto; height:110px; }
+        .attn span { flex:1; background:#dfe4ea; border-radius:3px 3px 0 0; position:relative; }
+        .attn span.hi { background:var(--cc-accent); }
+        .attn-axis { width:80%; max-width:80%; align-self:center; margin:0 auto; display:flex; justify-content:space-between; font-size:0.38em; color:#7f8c8d; }
+        .barcap { width:88%; max-width:88%; align-self:center; margin:-10px auto 10px auto; display:flex; font-size:0.38em; color:#7f8c8d; }
+        .barcap span { text-align:center; }
+    </style>
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-keyboard" style="color:rgba(255,255,255,0.6);"></i> Modul 3 &middot; Prompting & Context Engineering &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-keyboard" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-keyboard" style="color:rgba(255,255,255,0.6);"></i> Modul 3</h1>
+                <h2>Prompting &amp; Context Engineering</h2>
+                <p>Tag 1 · ca. 105 Minuten</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-prompt"><span class="num">1</span><span class="what"><strong>Prompt-Strukturierung</strong> — vom Zuruf zum Auftrag</span></a>
+                    <a class="step toc-link" href="#/s-context"><span class="num">2</span><span class="what"><strong>Context Engineering &amp; Context Gathering</strong> — was im Fenster liegt, was hineindarf und was nicht</span></a>
+                    <a class="step toc-link" href="#/s-window"><span class="num">3</span><span class="what"><strong>Context Window &amp; Context Degradation</strong> — Lost in the Middle / „Context Rot“, Prompt-Caching</span></a>
+                    <a class="step toc-link" href="#/s-gaps"><span class="num">4</span><span class="what"><strong>LLM Knowledge Gaps &amp; Hallucinations</strong> — die Lücke, die selbstsicher klingt</span></a>
+                    <a class="step toc-link" href="#/s-autoregressiv"><span class="num">5</span><span class="what"><strong>Autoregressive Generierung</strong> — „Make the Next Token Obvious“</span></a>
+                    <a class="step toc-link" href="#/s-overshooting"><span class="num">6</span><span class="what"><strong>Instruktions-Überladung vermeiden</strong> — „Overshooting Prompts“</span></a>
+                    <a class="step toc-link" href="#/s-qrspi"><span class="num">7</span><span class="what"><strong>QRSPI-Prinzipien</strong> — Prompting als Haltung, nicht als Formel</span></a>
+                    <a class="step toc-link gate" href="#/s-uebung"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Übung 3</strong> — „Overshooting Prompt“ entschärfen</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-bullseye icon-large"></i> Lernziel Modul 3</h2>
+                <div class="lead"><p>Der Teilnehmer kann Prompts <strong>strukturieren</strong>, den Context bewusst <strong>kuratieren</strong> und <strong>Qualitätsverfall bei vollem Context-Window</strong> erkennen und vermeiden.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Prompts strukturieren</strong> &mdash; dem Auftrag Ziel, Kontext, Grenzen und Abnahmekriterium mitgeben, statt nur zuzurufen.</li>
+                    <li><strong>Kontext gezielt auswählen</strong> (das meint „kuratieren") &mdash; nur reingeben, was die Aufgabe braucht; nicht alles, was reinpasst.</li>
+                    <li><strong>Qualitätsverfall erkennen</strong> &mdash; merken, wenn ein volles Context-Window die Antworten verschlechtert, und rechtzeitig gegensteuern.</li>
+                </ol>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Das dritte Können ist das teuerste: ein volles Fenster ist ein <strong>Qualitäts</strong>-Problem, nicht nur ein Kostenproblem &mdash; und die meisten Teams lernen es nie.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-stream icon-large"></i> Prompt-Strukturierung</h2>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-bullseye"></i>Ziel</h4><p>Was soll am Ende anders sein? Ein Satz, im Ergebnis formuliert &mdash; nicht in Tätigkeiten.</p></div>
+                    <div class="card"><h4><i class="las la-map-marked-alt"></i>Kontext</h4><p>Wo im Projekt? Welche Dateien, welche Konvention, welches Vorwissen fehlt Claude Code?</p></div>
+                    <div class="card"><h4><i class="las la-ban"></i>Randbedingungen</h4><p>Was Claude Code <em>nicht</em> anfassen darf. Grenzen sind wertvoller als Wünsche.</p></div>
+                    <div class="card"><h4><i class="las la-check-double"></i>Abnahmekriterium</h4><p>Woran messen wir Erfolg? Test grün, Endpoint antwortet, Build läuft.</p></div>
+                    <div class="card"><h4><i class="las la-file-export"></i>Ergebnisform</h4><p>Diff? Plan? Antwort mit Belegstelle? Sag es, sonst rät das Modell.</p></div>
+                </div>
+                <div class="merksatz"><i class="las la-user-tie"></i> Prüffrage: <strong>Könnte ein neuer Kollege mit genau diesem Text loslegen, ohne zurückzufragen?</strong> Wenn nein, fehlt einer der fünf Bausteine.</div>
+<p class="small muted">Kopierfertiges Gerüst dieser fünf Bausteine: <a href="../99a-vorlagen/#/s-prompts">Anhang · Vorlagen · Prompt-Templates</a></p>
+            </section>
+
+            <section>
+                <h2><i class="las la-exchange-alt icon-large"></i> Paar 1 &mdash; vom Zuruf zum Auftrag</h2>
+                <div class="lead"><p>Derselbe Auftrag als Zuruf und als strukturierter Prompt &mdash; die <strong>fünf Bausteine</strong> machen aus „fix it" einen ausführbaren Auftrag.</p></div>
+<div class="prompt bad" style="font-size:0.46em;max-width:88%;margin:6px auto;">
+<span class="prompt-label"><i class="las la-times-circle"></i> Vorher</span>Something is wrong with the bookings, seats don't add up. Can you fix it?</div>
+<div class="prompt good" style="font-size:0.46em;max-width:88%;margin:6px auto;">
+<span class="prompt-label"><i class="las la-check-circle"></i> Nachher</span>Goal: a seminar must never be overbooked.
+Context: BookingResource -&gt; BookingService; capacity on Seminar.maxSeats; suspected race on the last seat.
+Constraints: keep the REST contract, no new dependencies, stay in the booking package.
+Acceptance: a new test that fails on main and passes after the fix; `mvn test` green.
+Output: short diagnosis first (max 10 lines, file:line), then wait for my OK.</div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Alle fünf Bausteine drin: <strong>Goal</strong>=Ziel · <strong>Context</strong>=Kontext · <strong>Constraints</strong>=Grenzen · <strong>Acceptance</strong>=Abnahme · <strong>Output</strong>=Ergebnisform.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-hourglass-half icon-large"></i> Der Prompt darf länger sein als die Aufgabe</h2>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Ergebnis vor Tätigkeit</strong> &mdash; „Ein Seminar darf nicht überbucht werden" schlägt „prüf mal die Kapazität".</li>
+                    <li><strong>Einstiegspunkt nennen</strong> &mdash; eine Klasse, ein Endpoint, ein Testname: das spart Claude Code zehn Suchläufe und euch die Tokens dafür.</li>
+                    <li><strong>Negative Grenzen setzen</strong> &mdash; „Nicht das Schema ändern" verhindert mehr Schaden als drei positive Wünsche.</li>
+                    <li><strong>Zwischenstopp einbauen</strong> &mdash; erst Diagnose, dann Code. Ein falscher Plan kostet 30 Sekunden, ein falscher Umbau eine Stunde.</li>
+                </ol>
+                <div class="merksatz bodenkasten"><i class="las la-stopwatch"></i> Zwei Minuten Prompt schreiben ist billiger als zwanzig Minuten Diff lesen, der in die falsche Richtung geht.</div>
+            </section>
+
+            <section class="section-slide" id="s-context">
+                <h2><i class="las la-box-open"></i> Context Engineering &amp; Context Gathering</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-layer-group icon-large"></i> Der Prompt ist nur ein Teil der Eingabe</h2>
+                <div class="lead"><p>Die aktuelle Eingabe der Benutzerin (der <strong>Prompt</strong>) ist nur ein Teil des Input-Context-Arrays.<br>Neben dem System-Prompt und dem Inhalt der <code>CLAUDE.md</code> werden die gesamte Chat-Historie sowie gelesene Dateien und Dokumente mitgesendet.</p></div>
+<div class="windowbar">
+<div class="w-sys" style="flex:1.1;">System</div>
+<div class="w-md" style="flex:1.2;">CLAUDE.md</div>
+<div class="w-hist" style="flex:3;">Gelesene Dateien, Tool-Ausgaben, Historie</div>
+<div class="w-now" style="flex:0.8;">Prompt</div>
+<div class="w-free" style="flex:2.4;">frei</div>
+</div>
+                <div class="merksatz bodenkasten tool"><i class="las la-tools"></i> <strong>Prompt Engineering</strong> ist das Formulieren einer Nachricht.<br><strong>Context Engineering</strong> ist die Entscheidung, was überhaupt im Fenster liegt &mdash; und was rausbleibt.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-boxes icon-large"></i> Was wirklich im Kontextfenster liegt</h2>
+                <div class="lead"><p>System-Prompt und <code>CLAUDE.md</code> sind nur der Anfang: <strong>sieben Blöcke laden automatisch</strong>, bevor ihr das erste Wort tippt &mdash; und der Rest wächst beim Arbeiten dazu.</p></div>
+                <div class="duo">
+<div class="dg-slots" style="font-size:0.42em;">
+<div class="sh">beim Start — automatisch</div>
+<div class="dg-slot sys">System-Prompt + Werkzeug-Definitionen</div>
+<div class="dg-slot hist">Umgebung: Verzeichnis, OS, Shell, Git-Branch</div>
+<div class="dg-slot hist"><strong>Skill-Katalog</strong> — je Skill eine Zeile</div>
+<div class="dg-slot hist"><strong>MCP-Werkzeuge</strong> — nur die Namen, Schemas auf Abruf</div>
+<div class="dg-slot hist">Projekt-<code>CLAUDE.md</code></div>
+<div class="dg-slot hist">persönliche <code>~/.claude/CLAUDE.md</code></div>
+<div class="dg-slot hist">Auto-Memory: Notizen aus früheren Sessions</div>
+</div>
+<div class="dg-slots" style="font-size:0.42em;">
+<div class="sh">während der Arbeit — wächst</div>
+<div class="dg-slot inp">euer Prompt</div>
+<div class="dg-slot hist">gelesene Dateien, Grep-Treffer</div>
+<div class="dg-slot hist">Tool-Ausgaben: Tests, Builds, Logs</div>
+<div class="dg-slot hist">Regeln, die beim Anfassen einer Datei laden</div>
+<div class="dg-slot hist">Hook-Ausgaben</div>
+<div class="dg-slot hist">Ergebnis eines Subagenten — nur dessen Zusammenfassung</div>
+<div class="dg-slot free">frei</div>
+</div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Nicht schätzen &mdash; nachsehen: <code>/context</code> zeigt die aktuelle Aufteilung als farbiges Raster, inklusive der Frage, welche <code>CLAUDE.md</code>-Dateien tatsächlich geladen wurden.</div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/context-window</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-hand-holding icon-large"></i> Wie Kontext hineinkommt</h2>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-user"></i>Ihr liefert</h4><p>Dateien nennen, Ausschnitte einfügen, Fehlermeldung reinkopieren. Präzise, aber Handarbeit.</p></div>
+                    <div class="card"><h4><i class="las la-search"></i>Claude Code sucht selbst</h4><p>Grep, Dateibaum, Lesen. Bequem &mdash; und die häufigste Quelle für unbemerkt vollgelaufene Fenster.</p></div>
+                    <div class="card"><h4><i class="las la-terminal"></i>Werkzeuge liefern</h4><p>Build-, Test- und Git-Ausgaben. Ein einziger roter Build kann tausende Tokens bedeuten.</p></div>
+                    <div class="card"><h4><i class="las la-file-alt"></i>Das Repo liefert</h4><p><code>CLAUDE.md</code> fährt bei jedem Aufruf mit &mdash; der einzige Kontext, der nie vergessen wird (Modul 7).</p></div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-filter"></i> Kuratieren heißt: das <strong>Wenigste</strong> hineingeben, mit dem die Aufgabe lösbar ist &mdash; nicht das Meiste, das hineinpasst.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-exchange-alt icon-large"></i> Paar 2 &mdash; Kontext einsammeln lassen</h2>
+<div class="prompt bad">
+<span class="prompt-label"><i class="las la-times-circle"></i> Vorher</span>Read the whole project and explain how the booking flow works.</div>
+<div class="prompt good">
+<span class="prompt-label"><i class="las la-check-circle"></i> Nachher</span>Question: what happens between POST /bookings and the row
+being written to the database?
+
+Start at BookingResource. Follow only the call chain, do not
+read tests, do not read the frontend module.
+
+Answer in at most 12 lines, one line per hop, each with
+file:line as evidence. If a hop is unclear, say so instead
+of guessing.</div>
+                <div class="merksatz bodenkasten"><i class="las la-map-signs"></i> Nicht „lies alles" &mdash; sondern <strong>Startpunkt, Suchrichtung, Abbruchkriterium und Antwortlänge</strong>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-exchange-alt icon-large"></i> Paar 3 &mdash; was das Repo schon weiß</h2>
+                <div class="lead"><p>Derselbe Auftrag an <code>seminar-api</code> &mdash; einmal in einem Repo ohne <code>CLAUDE.md</code>, einmal mit.<br>Der Unterschied ist genau das <strong>Dauerwissen</strong>.</p></div>
+<div class="prompt bad" style="font-size:0.42em;width:600px;max-width:92%;margin:5px auto;">
+<span class="prompt-label"><i class="las la-times-circle"></i> ohne <code>CLAUDE.md</code></span>Goal: GET /api/kunden?firma=&lt;name&gt; filters customers by company.
+Build and test with mvn test. Java 21, Quarkus.
+REST classes live in at.cgs.training.seminar.api, DTOs are records in api/dto.
+Every query is bound to the tenant from the X-Mandant header (default cgs).
+Go through KundeRepository, never the EntityManager.
+A record of another tenant answers 404, not 403.
+Errors go through an ExceptionMapper, not a raw 500.
+Tests are @QuarkusTest with RestAssured, one class per resource.
+Acceptance: mvn test green, including a test for the tenant case.</div>
+<div class="prompt good" style="font-size:0.42em;width:600px;max-width:92%;margin:5px auto;">
+<span class="prompt-label"><i class="las la-check-circle"></i> mit <code>CLAUDE.md</code> und Skill im Repo</span>Goal: GET /api/kunden?firma=&lt;name&gt; filters customers by company.
+Constraint: the filter must not widen the tenant scope.
+Acceptance: a test proving a customer of another tenant is not returned.</div>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Was im Repo steht, muss nicht mehr in den Prompt &mdash; übrig bleibt, was <strong>nur für diese eine Aufgabe</strong> gilt: Auftrag, Randbedingung, Abnahmekriterium.</div>
+            </section>
+
+            <section class="section-slide" id="s-window">
+                <h2><i class="las la-compress-arrows-alt"></i> Context Window &amp; Context Degradation</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-window-maximize icon-large"></i> Das Fenster ist eine Obergrenze &mdash; kein Ziel</h2>
+                <div class="lead"><p>Jedes Modell hat ein maximales Fenster in Tokens &mdash; und dazu sind zwei Missverständnisse weit verbreitet:</p></div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Mythos</h4>
+                        <p>„Großes Fenster = ich kann alles reinkippen."</p>
+                        <p>„Solange nichts abgeschnitten wird, ist alles gleich gut nutzbar."</p>
+                        <p>„Volles Fenster ist nur ein Kostenproblem."</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Realität</h4>
+                        <p>Die Aufmerksamkeit verteilt sich über <strong>alles</strong>, was drin liegt.</p>
+                        <p>Je mehr Irrelevantes, desto mehr Konkurrenz für das Relevante.</p>
+                        <p>Volles Fenster ist ein <strong>Qualitätsproblem</strong> &mdash; die Rechnung ist nur der sichtbare Teil.</p>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-21 gegen Doku</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-arrow-down icon-large"></i> Lost in the Middle / „Context Rot"</h2>
+                <div class="lead"><p>Information am <strong>Anfang</strong> und am <strong>Ende</strong> des Kontexts wird zuverlässiger verwertet als Information in der <strong>Mitte</strong> &mdash; der Effekt heißt <strong>Lost in the Middle</strong>.</p></div>
+<div class="attn">
+<span class="hi" style="height:92%"></span>
+<span class="hi" style="height:78%"></span>
+<span style="height:52%"></span>
+<span style="height:36%"></span>
+<span style="height:30%"></span>
+<span style="height:33%"></span>
+<span style="height:41%"></span>
+<span style="height:60%"></span>
+<span class="hi" style="height:84%"></span>
+<span class="hi" style="height:95%"></span>
+</div>
+<div class="attn-axis"><span>Anfang des Kontexts</span><span>Mitte</span><span>Ende</span></div>
+                <div class="merksatz bodenkasten"><i class="las la-seedling"></i> <strong>„Context Rot"</strong>: Je voller und je länger eine Session läuft, desto mehr verrottet der Kontext &mdash; Vorgaben aus der Mitte verlieren ihre Wirkung, ohne dass irgendetwas sichtbar abgeschnitten wird.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-stethoscope icon-large"></i> Woran ihr „Context Rot" erkennt</h2>
+                <div class="cards" style="grid-template-columns:repeat(3,1fr);">
+                    <div class="card"><h4><i class="las la-redo"></i>Wiederholungen</h4><p>Claude Code erklärt dieselbe Sache nochmal, schlägt eine bereits verworfene Lösung erneut vor, dreht sich im Kreis.</p></div>
+                    <div class="card"><h4><i class="las la-user-slash"></i>Vergessene Vorgaben</h4><p>Die Regel von vor einer Stunde („keine neuen Dependencies") gilt plötzlich nicht mehr.</p></div>
+                    <div class="card"><h4><i class="las la-history"></i>Alte Dateiversionen</h4><p>Das System argumentiert mit einem Stand, den ihr längst geändert habt &mdash; die alte Fassung liegt noch im Kontext.</p></div>
+                    <div class="card"><h4><i class="las la-ghost"></i>Erfindungen</h4><p>Methoden und Felder, die es im Projekt nicht gibt. Je voller das Fenster, desto häufiger.</p></div>
+                    <div class="card"><h4><i class="las la-tachometer-alt"></i>Zähe Antworten</h4><p>Längere Wartezeiten bei kleiner werdenden Fortschritten.</p></div>
+                    <div class="card"><h4><i class="las la-compass"></i>Themendrift</h4><p>Claude Code beantwortet eine Frage von vor zehn Schritten statt der aktuellen.</p></div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-bell"></i> Zwei dieser Symptome hintereinander sind <strong>kein Prompt-Problem</strong> &mdash; sie sind das Signal, die Session zu schneiden.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-shield-alt icon-large"></i> Kontext-Hygiene</h2>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Kurze Sessions pro Aufgabe</strong> &mdash; eine Aufgabe, eine Session. Neu anfangen ist ein Werkzeug, kein Scheitern.</li>
+                    <li><strong>Wichtiges nach vorn oder nach hinten</strong> &mdash; dauerhafte Regeln ins Repo (fahren immer am Anfang mit), aktuelle Vorgaben in den letzten Prompt wiederholen.</li>
+                    <li><strong>Große Ausgaben draußen halten</strong> &mdash; volle Testläufe und Logs gehören gefiltert in die Session, oder in einen Subagenten (Modul 8).</li>
+                    <li><strong>Erst schreiben, dann schneiden</strong> &mdash; was in einer Datei steht, muss der Verlauf nicht mehr tragen. Das Artefakt macht den Reset <strong>verlustfrei</strong> (Modul 5 und 6).</li>
+                </ol>
+                <div class="merksatz bodenkasten tool"><i class="las la-tools"></i> Die Werkzeuge dafür &mdash; <code>/compact</code>, <code>/clear</code>, <code>--continue</code>, <code>--resume</code> &mdash; behandelt <strong>Modul 4</strong> im Detail.<br>Hier zählt die Diagnose, dort die Bedienung.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-recycle icon-large"></i> Jeder Turn schickt alles mit &mdash; bezahlt wird das Neue</h2>
+                <div class="lead"><p>Die Schnittstelle ist <strong>zustandslos</strong>: bei jedem Schritt geht die komplette Eingabe erneut ans Modell.<br>Neu <em>verarbeitet</em> wird trotzdem nur, was sich seit dem letzten Schritt geändert hat.</p></div>
+<div class="windowbar">
+<div class="w-sys" style="flex:1.1;">System &amp; Tools</div>
+<div class="w-md" style="flex:1.2;">CLAUDE.md</div>
+<div class="w-hist" style="flex:3;">Verlauf bisher</div>
+<div class="w-now" style="flex:1;">neuer Prompt</div>
+</div>
+<div class="barcap"><span style="flex:5.3;">aus dem Cache gelesen — rund 90 % günstiger</span><span style="flex:1;">neu</span></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li>Verglichen wird der <strong>Anfang</strong> der Anfrage &mdash; das <strong>Präfix</strong>. Stimmt es mit dem zuletzt Verarbeiteten überein, wird es aus dem Cache gelesen statt neu berechnet.</li>
+                    <li>Der Vergleich ist <strong>exakt und von vorne</strong>: eine Änderung weit vorne entwertet alles, was dahinter liegt.</li>
+                    <li>Deshalb ordnet Claude Code die Eingabe nach <strong>Änderungshäufigkeit</strong>: selten Wechselndes zuerst, der neue Prompt zuletzt.</li>
+                    <li>Es gibt <strong>kein</strong> Caching pro Datei oder pro Abschnitt &mdash; nur diese eine Präfix-Übereinstimmung zählt.</li>
+                </ol>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Das ist der technische Grund für <strong>„Stabiles nach vorn"</strong>: Dauerhaftes gehört ins Repo (CLAUDE.md, Regeln), nicht in die Mitte einer Session &mdash; sonst wird es in jedem Schritt neu bezahlt.</div>
+                <div class="stamp">checked am 2026-07-25 gegen code.claude.com/docs/prompt-caching</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-cut icon-large"></i> Was den Cache zerreißt</h2>
+                <div class="lead"><p>Alles, was am <strong>Anfang</strong> der Anfrage etwas ändert, macht den nächsten Schritt einmalig langsam und teuer.<br>Alles, was nur <strong>hinten anhängt</strong>, kostet nichts extra.</p></div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Zerreißt das Präfix</h4>
+                        <p><code>/model</code> &mdash; jedes Modell hat einen eigenen Cache.</p>
+                        <p>Andere Aufwandsstufe (<code>/effort</code>), Fast Mode einschalten.</p>
+                        <p>MCP-Server verbinden oder trennen (bei fest geladenen Werkzeugen).</p>
+                        <p>Ein <strong>ganzes</strong> Werkzeug per deny-Regel sperren.</p>
+                        <p><code>/compact</code> und ein Update von Claude Code.</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Hängt nur hinten an</h4>
+                        <p>Dateien im Projekt bearbeiten &mdash; Claude Code liest bei Bedarf neu.</p>
+                        <p>Skills und Commands aufrufen, Plan Mode, Permission-Modus wechseln.</p>
+                        <p><code>/rewind</code> &mdash; springt auf ein Präfix zurück, das schon im Cache liegt.</p>
+                        <p><code>CLAUDE.md</code> bearbeiten &mdash; wirkt dafür erst nach Neustart oder <code>/clear</code>.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Praxisregel: <strong>Modell und Aufwandsstufe am Anfang festlegen</strong>, <code>/compact</code> an der Aufgabengrenze &mdash; nicht mitten in der Arbeit.</div>
+                <div class="stamp">checked am 2026-07-25 gegen code.claude.com/docs/prompt-caching</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-hourglass-half icon-large"></i> Wie lange der Cache hält</h2>
+                <div class="lead"><p>Der Cache verfällt nur durch <strong>Untätigkeit</strong>.<br>Jeder Treffer setzt die Uhr zurück &mdash; teuer ist immer nur die erste Nachricht nach einer Pause.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li>Wie lang die Pause sein darf, hängt am Zugang: im <strong>Abo</strong> fordert Claude Code automatisch <strong>eine Stunde</strong> an, mit <strong>API-Key</strong> oder bei Cloud-Anbietern sind es <strong>fünf Minuten</strong>.</li>
+                            <li>Umstellbar über Umgebungsvariablen &mdash; auch organisationsweit über die verwalteten Einstellungen.</li>
+                            <li>Ob es funktioniert, zeigen zwei Zahlen je Antwort: viel <strong>gelesen</strong> und wenig <strong>geschrieben</strong> ist gut. Dauerhaft hohes Schreiben heißt: vorne ändert sich ständig etwas.</li>
+                            <li>Sichtbar machen: eigene Statusleiste oder <code>/usage</code>.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c"># Lebensdauer erzwingen (settings.json, env)</span><br>
+                    <span class="k">ENABLE_PROMPT_CACHING_1H</span>=1  <span class="c"># 1 Stunde</span><br>
+                    <span class="k">FORCE_PROMPT_CACHING_5M</span>=1   <span class="c"># 5 Minuten</span><br>
+                    <br>
+                    <span class="c"># Kennzahlen je Antwort</span><br>
+                    <span class="k">cache_read_input_tokens</span>      <span class="c"># aus dem Cache</span><br>
+                    <span class="k">cache_creation_input_tokens</span> <span class="c"># neu geschrieben</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Ein Subagent baut seinen <strong>eigenen</strong> Cache auf und belastet euren nicht &mdash; noch ein Argument, große Wühlarbeit dorthin auszulagern (Modul 8).</div>
+                <div class="stamp">checked am 2026-07-25 gegen code.claude.com/docs/prompt-caching</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-ghost icon-large"></i> LLM Knowledge Gaps &amp; Hallucinations</h2>
+                <div class="lead"><p>Drei verschiedene Lücken erzeugen ein und dasselbe Symptom.</p></div>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-calendar-times"></i>Zeitliche Lücke</h4><p>Alles nach dem Trainingsstichtag: neue Library-Versionen, geänderte APIs (Modul 1).</p></div>
+                    <div class="card"><h4><i class="las la-lock"></i>Private Lücke</h4><p>Euer Repo, eure Konventionen, eure Entscheidungen. Nie im Training gewesen.</p></div>
+                    <div class="card"><h4><i class="las la-eye-slash"></i>Situative Lücke</h4><p>Was in dieser Session nicht im Kontext liegt, existiert für das Modell nicht &mdash; auch wenn es im Projekt steht.</p></div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-mask"></i> Alle drei Lücken produzieren dasselbe Symptom: eine <strong>flüssige, selbstsichere, plausible und falsche Antwort</strong>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-exchange-alt icon-large"></i> Paar 4 &mdash; Verifikation erzwingen</h2>
+<div class="prompt bad" style="font-size:0.46em;">
+<span class="prompt-label"><i class="las la-times-circle"></i> Vorher</span>Add rate limiting to POST /bookings. Use the Quarkus
+annotation for it.</div>
+<div class="prompt good" style="font-size:0.46em;">
+<span class="prompt-label"><i class="las la-check-circle"></i> Nachher</span>Goal: limit POST /bookings to 10 requests per minute
+per client.
+
+Step 1: check what is actually available in this project.
+Read pom.xml and list the extensions we already have.
+Do not assume an annotation exists - name the source
+(dependency, config key or docs page) for whatever you
+propose.
+
+Step 2: if nothing suitable is present, say so and give me
+two options with their cost, instead of inventing an API.
+
+Only after my decision: implement, plus a test that proves
+the 11th request within a minute is rejected.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-forward icon-large"></i> Autoregressive Generierung verstehen</h2>
+                <div class="lead"><p><strong>Autoregressiv</strong> heißt: das Modell erzeugt <strong>ein Token</strong> nach dem anderen &mdash; und die eigene Ausgabe wird sofort wieder zur Eingabe.</p></div>
+<div class="loop">
+<div class="node">Kontext</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">Verteilung über<br/>nächstes Token</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">Token ziehen</div>
+<span class="arrow"><i class="las la-redo-alt"></i></span>
+<div class="node human">anhängen</div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-code-branch"></i> Zwei Konsequenzen: Ein früh gezogenes falsches Token <strong>bleibt stehen</strong> und beeinflusst alles Weitere &mdash; und ihr könnt die Verteilung <strong>nur über den Kontext</strong> beeinflussen.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-magnet icon-large"></i> „Make the Next Token Obvious"</h2>
+                <div class="lead"><p>Wenn ihr die Fortsetzung nicht erzwingen könnt, macht sie <strong>naheliegend</strong> &mdash; gebt dem Modell etwas, das nur noch fortgesetzt werden muss:</p></div>
+<div class="prompt bad" style="font-size:0.46em;">
+<span class="prompt-label"><i class="las la-times-circle"></i> Vorher — Prosa lässt alles offen</span>Write a method that checks whether a seminar still has
+free seats. Make it clean and add a test.</div>
+<div class="prompt good" style="font-size:0.44em;">
+<span class="prompt-label"><i class="las la-check-circle"></i> Nachher — Anker statt Prosa</span>Implement exactly this method in BookingService:
+
+    boolean hasFreeSeats(Long seminarId)
+
+Follow the style of the existing method cancelBooking:
+same transaction handling, same logging, same exception
+type for "seminar not found".
+
+Write the test first, in BookingServiceTest, named
+hasFreeSeats_returnsFalse_whenSeminarIsFull.</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-anchor"></i> Jeder Anker &mdash; <strong>Signatur, Nachbarklasse als Muster, Testname</strong> &mdash; halbiert den Raum der plausiblen Fortsetzungen.</div>
+            </section>
+
+            <section class="section-slide" id="s-overshooting">
+                <h2><i class="las la-weight-hanging"></i> Instruktions-Überladung vermeiden</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-weight-hanging icon-large"></i> „Overshooting Prompts"</h2>
+                <div class="lead"><p>Der Reflex nach den ersten guten Erfahrungen &mdash; <em>„Wenn Kontext hilft, hilft mehr Kontext mehr"</em> &mdash; packt 15 Anweisungen in einen Prompt.<br>Was tatsächlich passiert:</p></div>
+<ul class="punkte">
+<li><strong>Anweisung 1–3</strong> — die <strong>ersten</strong> werden erfüllt: sie stehen ganz oben.</li>
+<li><strong>Anweisung 4–12</strong> — die <strong>Mitte</strong> verwässert: teilweise erfüllt, teilweise stillschweigend übergangen. Niemand meldet das.</li>
+<li><strong>Anweisung 13–15</strong> — die <strong>letzten</strong> werden erfüllt: sie stehen direkt vor der Generierung.</li>
+</ul>
+                <div class="merksatz bodenkasten"><i class="las la-link"></i> Das ist <strong>Lost in the Middle im Kleinen</strong> &mdash; derselbe Effekt wie beim vollen Fenster, nur innerhalb einer einzigen Nachricht.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-cut icon-large"></i> Overshooting entschärfen</h2>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Zerlegen</strong> &mdash; fünfzehn Anweisungen sind meistens drei Aufgaben. Drei Prompts nacheinander schlagen einen Prompt mit fünfzehn Punkten.</li>
+                    <li><strong>Verlagern</strong> &mdash; was in <em>jedem</em> Prompt steht, ist keine Anweisung, sondern eine Konvention: ab damit ins Repo (<code>CLAUDE.md</code>, Modul 7).</li>
+                    <li><strong>Sortieren</strong> &mdash; was übrig bleibt: das Unverzichtbare an den Anfang <em>und</em> als kurze Abnahmeliste ans Ende. Die Mitte trägt nur Details.</li>
+                </ol>
+                <div class="merksatz bodenkasten tipp"><i class="las la-lightbulb"></i> Faustregel: <strong>Was nicht im Abnahmekriterium steht, wird vermutlich nicht geprüft &mdash; weder vom Modell noch von euch.</strong></div>
+            </section>
+
+            <section class="section-slide" id="s-qrspi">
+                <h2><i class="las la-route"></i> QRSPI-Prinzipien als Prompting-Haltung</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-route icon-large"></i> QRSPI &mdash; die Phasenkette</h2>
+                <div class="steps">
+                    <div class="step"><span class="num">Q</span><span class="what"><strong>Frage</strong> &mdash; Was ist eigentlich das Problem? Offene Punkte klären, bevor irgendetwas gebaut wird.</span></div>
+                    <div class="step"><span class="num">R</span><span class="what"><strong>Recherche</strong> &mdash; Wie ist es heute im Code gelöst? Belegstellen sammeln statt aus dem Gedächtnis argumentieren.</span></div>
+                    <div class="step"><span class="num">S</span><span class="what"><strong>Structure</strong> &mdash; Was genau soll gelten? Abnahmekriterien und Struktur schriftlich, bevor es Code gibt.</span></div>
+                    <div class="step"><span class="num">P</span><span class="what"><strong>Plan</strong> &mdash; In welchen Schritten? Reviewbar, bevor eine Zeile geändert wird.</span></div>
+                    <div class="step"><span class="num">I</span><span class="what"><strong>Implement</strong> &mdash; Erst jetzt Code, gegen eine Struktur, die schon steht.</span></div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-quote-left"></i> <strong>Questions <i class="las la-long-arrow-alt-right ar"></i> Research <i class="las la-long-arrow-alt-right ar"></i> Structure <i class="las la-long-arrow-alt-right ar"></i> Plan <i class="las la-long-arrow-alt-right ar"></i> Implement.</strong> Modul 6 ordnet QRSPI im Vergleich zu BMAD und OpenSpec ein &mdash; mit derselben Auflösung.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-project-diagram icon-large"></i> QRSPI: vom Prompt zum Workflow</h2>
+                <div class="lead"><p>QRSPI (ein offener <strong>Community-Workflow</strong>) verlässt den einzelnen Prompt: es ist ein <strong>Workflow über mehrere Prompts</strong> &mdash; jede Phase hält ihr Zwischenergebnis als <strong>Markdown-Artefakt</strong> fest.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Mehrere Prompts statt einem Mega-Prompt:</strong> Q, R, S, P, I sind eigene Schritte, oft eigene Sessions &mdash; „control flow, not prompts".</li>
+                            <li><strong>Artefakt pro Phase:</strong> das Zwischenergebnis wird als Markdown gespeichert (z. B. <code>research.md</code>, <code>spec.md</code>, <code>plan.md</code>) &mdash; die nächste Phase startet <em>daraus</em>, nicht aus einem vollen Fenster.</li>
+                            <li><strong>Das wirkt gegen „Context Rot":</strong> statt alles in ein wachsendes Kontextfenster zu stopfen, hält jede Phase nur, was sie braucht &mdash; die direkte Antwort auf den Context-Window-Teil dieses Moduls.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.48em;">
+                    <span class="c"># jede Phase -&gt; ein Artefakt</span><br>
+                    Q  questions.md<br>
+                    R  research.md  <span class="c">(Subagent)</span><br>
+                    S  spec.md  <span class="hl">(Design-Gate: 0 Code)</span><br>
+                    P  plan.md<br>
+                    I  Code + Tests<br>
+                    <span class="c"># Start je Phase aus dem Artefakt,</span><br>
+                    <span class="c"># nicht aus vollem Kontext</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> In Claude Code: <strong>Plan Mode</strong> + Recherche im <strong>Subagenten</strong> (sauberer Kontext).<br><strong>Modul 5</strong> baut daraus den vollen Gate-Workflow, <strong>Modul 6</strong> vergleicht QRSPI mit BMAD und OpenSpec.</div>
+                <div class="stamp">checked am 2026-07-24 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-compass icon-large"></i> Haltung, nicht Formular</h2>
+                <div class="lead"><p>QRSPI ist an dieser Stelle <strong>kein Prozess</strong>, den man abarbeitet &mdash; sondern die Frage, die man sich vor jedem Prompt stellt: <em>„In welcher Phase bin ich gerade?"</em></p></div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Phasen vermischt</h4>
+                        <p>„Finde raus, warum das langsam ist, und mach es schneller."</p>
+                        <p>Recherche und Umsetzung in einem Zug &mdash; Claude Code baut um, bevor irgendwer die Ursache kennt.</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Phasen getrennt</h4>
+                        <p>„Finde die drei wahrscheinlichsten Ursachen mit Belegstelle. Kein Code."</p>
+                        <p>Danach entscheidet <strong>ihr</strong>, was spezifiziert und umgesetzt wird.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp"><i class="las la-lightbulb"></i> Der wirksamste Satz in eurem Prompt-Repertoire lautet: <strong>„Kein Code, bevor wir uns einig sind."</strong></div>
+            </section>
+
+            <section>
+                <h2><i class="las la-flag-checkered icon-large"></i> Modul 3 in fünf Sätzen</h2>
+                <ol class="punkte" style="max-width:88%;">
+                    <li>Ein Prompt braucht <strong>Ziel, Kontext, Grenzen, Abnahmekriterium und Ergebnisform</strong> &mdash; nicht Höflichkeit.</li>
+                    <li><strong>Context Engineering</strong> schlägt Prompt-Formulierung: der getippte Text ist der kleinste Teil der Eingabe &mdash; und diese Eingabe fährt bei <em>jedem</em> Schritt komplett mit.</li>
+                    <li><strong>Lost in the Middle / „Context Rot"</strong> ist erkennbar &mdash; an Wiederholungen, vergessenen Vorgaben, alten Dateiständen und Erfindungen.</li>
+                    <li>Autoregressiv heißt: <strong>„Make the Next Token Obvious"</strong> &mdash; Signatur, Muster und Testfall wirken stärker als Prosa.</li>
+                    <li><strong>„Overshooting Prompts"</strong> zerlegen, Dauerregeln ins Repo verlagern, den Rest an Anfang und Ende sortieren.</li>
+                </ol>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Alles in diesem Modul folgt aus einem Satz: <strong>Das Modell arbeitet mit dem, was im Fenster liegt &mdash; und mit sonst gar nichts.</strong></div>
+            </section>
+
+            <section id="s-uebung">
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 3 &mdash; „Overshooting Prompt" entschärfen</h2>
+<div class="prompt bad" style="font-size:0.44em;">
+<span class="prompt-label"><i class="las la-bomb"></i> Ausgangsprompt (absichtlich überladen)</span>Please refactor the booking feature in seminar-api. Use constructor
+injection everywhere. Also add validation. Rename BookingDto to
+BookingRequest. Make sure a seminar cannot be overbooked. Add
+javadoc to all public methods. Use records where possible. Also
+switch the logging to structured logging. Write tests for
+everything. Update the OpenAPI description. Make sure the code
+is clean and readable. Don't break anything. Also check if the
+repository queries are efficient. Add a cancellation endpoint.
+Use English for all identifiers. And finally update the README.</div>
+<div class="uebung">
+<h3><i class="las la-tasks"></i> Aufgabe</h3>
+<p><strong>1.</strong> Lasst den Prompt <em>einmal so</em> in einer frischen Session laufen
+                    und protokolliert, welche der Anweisungen tatsächlich umgesetzt wurden.<br/>
+<strong>2.</strong> Baut ihn um: zerlegen, Dauerregeln verlagern, sortieren, Abnahmekriterium ergänzen.<br/>
+<strong>3.</strong> Lasst die umgebaute Fassung in einer <em>zweiten frischen Session</em> laufen.</p>
+<div class="ziel">
+<strong>Verifizierbares Ergebnis:</strong> Eine Gegenüberstellung mit
+                        <strong>Erfüllungsquote vorher/nachher</strong> plus eine schriftliche Begründung,
+                        <strong>was ihr entfernt, verlagert oder umgestellt habt — und warum</strong>.
+                    </div>
+</div>
+<p class="small muted">Dauer ca. 30 Minuten · Paararbeit</p>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Modul 3 &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

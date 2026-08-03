@@ -1,0 +1,727 @@
+[
+  {
+    "id": "ccb-001",
+    "chapter": "basis",
+    "question": "Was ist der Zweck einer `CLAUDE.md` im Projekt?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Sie protokolliert zur Nachvollziehbarkeit, welche Dateien Claude Code in der Sitzung gelesen und geändert hat."
+      },
+      {
+        "key": "B",
+        "text": "Sie legt fest, welche Werkzeuge Claude Code ohne Rückfrage benutzen darf."
+      },
+      {
+        "key": "C",
+        "text": "Sie muss zu Beginn jeder Sitzung von Hand in den Kontext geladen werden."
+      },
+      {
+        "key": "D",
+        "text": "Sie enthält Projektwissen und Regeln, die bei jedem Sitzungsstart geladen werden."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Die LLM ist zustandslos — CLAUDE.md ist das repo-verankerte Gedächtnis, das automatisch in jeden Aufruf gerät: Build-Befehle, Grobarchitektur, Konventionen, der Workflow. Was dort steht, muss niemand mehr in den Chat tippen. Zu C: Die Datei im Wurzelverzeichnis ist bei jedem Start dabei, ohne dass jemand sie erwähnen muss. Bedarfsgesteuert laden nur CLAUDE.md-Dateien in Unterverzeichnissen und Regeldateien mit Pfadangabe. Werkzeugrechte regeln die Permissions.",
+    "difficulty": "easy",
+    "lernziel": "CLAUDE.md",
+    "beleg": "https://code.claude.com/docs/en/memory"
+  },
+  {
+    "id": "ccb-002",
+    "chapter": "basis",
+    "question": "Ein Abschnitt in CLAUDE.md ist zu einer siebenschrittigen Release-Anleitung angewachsen. Was ist die empfohlene Konsequenz?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Den Abschnitt in CLAUDE.md lassen und an das Dateiende verschieben, damit er zuletzt gelesen wird."
+      },
+      {
+        "key": "B",
+        "text": "Ihn als Skill auslagern, dessen Rumpf erst beim Aufruf in den Kontext kommt."
+      },
+      {
+        "key": "C",
+        "text": "Ihn in eine zweite CLAUDE.md in einem Unterverzeichnis kopieren."
+      },
+      {
+        "key": "D",
+        "text": "Ihn in die Berechtigungsdatei übernehmen, damit die Schritte erzwungen werden."
+      }
+    ],
+    "answer": "B",
+    "explanation": "CLAUDE.md wird in jeder Sitzung vollständig geladen; jede Zeile ist Dauerkosten, auch in den Sitzungen, in denen sie nichts beiträgt. Die Dokumentation nennt genau diesen Fall: Ist aus einem Abschnitt eine Prozedur geworden statt eines Fakts, gehört er in einen Skill. Dessen Rumpf kostet nichts, solange ihn niemand braucht.",
+    "difficulty": "medium",
+    "lernziel": "CLAUDE.md",
+    "beleg": "https://code.claude.com/docs/en/memory"
+  },
+  {
+    "id": "ccb-003",
+    "chapter": "basis",
+    "question": "In CLAUDE.md steht: „Führe niemals `git push --force` aus.\" Was leistet dieser Satz?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Er verhindert den Befehl technisch, weil Claude Code die Anweisungen aus CLAUDE.md als verbindliches Regelwerk durchsetzt."
+      },
+      {
+        "key": "B",
+        "text": "Er wirkt erst, wenn er zusätzlich als Regeldatei unter `.claude/rules/` liegt."
+      },
+      {
+        "key": "C",
+        "text": "Er beeinflusst, was Claude Code versucht — verhindern kann ihn nur eine deny-Regel."
+      },
+      {
+        "key": "D",
+        "text": "Er wird beim Sitzungsstart automatisch in eine Berechtigungsregel übersetzt."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Die Dokumentation ist an dieser Stelle eindeutig: Berechtigungsregeln werden von Claude Code durchgesetzt, nicht vom Modell. Anweisungen im Prompt oder in CLAUDE.md formen, was Claude Code versucht — nicht, was erlaubt ist. Ein Verbot, das nur in CLAUDE.md steht, ist eine Bitte; ein deny ist ein Zaun.",
+    "difficulty": "medium",
+    "lernziel": "CLAUDE.md",
+    "beleg": "https://code.claude.com/docs/en/permissions"
+  },
+  {
+    "id": "ccb-004",
+    "chapter": "basis",
+    "question": "Wozu dient das Verzeichnis `.claude/rules/`?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Es speichert die Antworten auf frühere Berechtigungsabfragen."
+      },
+      {
+        "key": "B",
+        "text": "Es zerlegt die Projektanweisungen in thematische Dateien, die neben CLAUDE.md geladen werden."
+      },
+      {
+        "key": "C",
+        "text": "Es enthält Prüfprogramme, die Claude Code vor jedem Werkzeugaufruf ausführt, um Verstöße zu blockieren."
+      },
+      {
+        "key": "D",
+        "text": "Es hält die Definitionen der Subagenten des Projekts."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Regeln sind derselbe Anweisungstyp wie CLAUDE.md, nur modular: eine Datei je Thema, mit sprechendem Dateinamen. Prüfprogramme vor Werkzeugaufrufen sind Hooks, Subagenten liegen unter `.claude/agents/`. Der Sinn der Aufteilung ist Wartbarkeit im Team — und die Möglichkeit, Regeln an Pfade zu binden.",
+    "difficulty": "easy",
+    "lernziel": "Rules",
+    "beleg": "https://code.claude.com/docs/en/memory"
+  },
+  {
+    "id": "ccb-005",
+    "chapter": "basis",
+    "question": "Welchen Vorteil hat eine Regel, die auf bestimmte Dateipfade eingeschränkt ist?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Sie erreicht auch Subagenten in deren eigenem Kontextfenster, während CLAUDE.md dort nicht ankommt."
+      },
+      {
+        "key": "B",
+        "text": "Sie kann Werkzeugaufrufe blockieren, die auf diese Pfade zielen."
+      },
+      {
+        "key": "C",
+        "text": "Sie hat Vorrang vor allen anderen Anweisungen im Projekt."
+      },
+      {
+        "key": "D",
+        "text": "Sie kommt nur dann in den Kontext, wenn Claude Code mit passenden Dateien arbeitet."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Eine Regel ohne Pfadangabe wird bei jedem Start geladen, eine pfadgebundene erst bei Bedarf. So lässt sich Spezialwissen vorhalten — Frontend-Konventionen, Migrationsregeln — ohne jede Sitzung damit zu belasten. Blockieren kann eine Regel nichts: Das ist die Aufgabe von Berechtigungen und Hooks.",
+    "difficulty": "medium",
+    "lernziel": "Rules",
+    "beleg": "https://code.claude.com/docs/en/memory"
+  },
+  {
+    "id": "ccb-006",
+    "chapter": "basis",
+    "question": "Was unterscheidet den Inhalt eines Skills von Inhalt in CLAUDE.md?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Ein Skill darf nur ausführbare Befehle enthalten, CLAUDE.md nur Prosa."
+      },
+      {
+        "key": "B",
+        "text": "Ein Skill gilt nur für die Person, die ihn geschrieben hat, während CLAUDE.md für das ganze Team im Repository liegt."
+      },
+      {
+        "key": "C",
+        "text": "Ein Skill wird nach jeder Änderung erst nach einem Neustart von Claude Code wirksam."
+      },
+      {
+        "key": "D",
+        "text": "Der Rumpf eines Skills wird erst beim Benutzen geladen, CLAUDE.md bei jedem Start."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Genau darum gehören lange Verfahrensbeschreibungen in einen Skill: Im Ruhezustand liegt nur die Beschreibung im Kontext, der Rumpf kostet nichts. Zu C: Claude Code beobachtet die Skill-Verzeichnisse und übernimmt Änderungen innerhalb der laufenden Sitzung.",
+    "difficulty": "easy",
+    "lernziel": "Skills",
+    "beleg": "https://code.claude.com/docs/en/skills"
+  },
+  {
+    "id": "ccb-007",
+    "chapter": "basis",
+    "question": "Ein selbst gebauter Skill wird von Claude Code nie von sich aus geladen, obwohl er zur Aufgabe passen würde. Wo liegt der Hebel?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "In der Beschreibung — sie ist neben dem Namen alles, was vorab im Kontext liegt."
+      },
+      {
+        "key": "B",
+        "text": "In der Länge des Skills: Ein Skill oberhalb einer bestimmten Zeilenzahl wird beim Auswählen übersprungen."
+      },
+      {
+        "key": "C",
+        "text": "In der Reihenfolge der Dateien innerhalb des Skill-Verzeichnisses."
+      },
+      {
+        "key": "D",
+        "text": "In den Berechtigungen: Ohne passende allow-Regel bleibt ein Skill unsichtbar."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Vorab sieht Claude Code nur Name und Beschreibung; die Beschreibung ist damit der Suchindex. Sie muss beides sagen: was der Skill tut und wann er anzuwenden ist. Eine Beschreibung, die nur den Inhalt nennt, macht auch einen guten Skill unauffindbar. Zieht ein Skill nicht, liegt es an der Beschreibung — nicht am Inhalt, nicht am Modell.",
+    "difficulty": "medium",
+    "lernziel": "Skills",
+    "beleg": "slides/ext-01-skills/"
+  },
+  {
+    "id": "ccb-008",
+    "chapter": "basis",
+    "question": "Für welche Art von Skill ist es sinnvoll, dass nur ein Mensch ihn auslösen kann und Claude Code nicht?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Für Skills, deren Rumpf besonders viel Text enthält."
+      },
+      {
+        "key": "B",
+        "text": "Für Skills, die ausschließlich lesende Werkzeuge benötigen."
+      },
+      {
+        "key": "C",
+        "text": "Für Skills mit Außenwirkung: Deployment, Commit, Nachricht verschicken."
+      },
+      {
+        "key": "D",
+        "text": "Für Skills, die in mehreren Projekten gleichzeitig benutzt werden."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Die Dokumentation nennt genau diese Fälle: `/commit`, `/deploy`, `/send-slack-message`. Bei Abläufen mit Nebenwirkungen ist der Zeitpunkt eine menschliche Entscheidung — man will nicht, dass Claude Code deployt, weil der Code fertig aussieht. Angenehmer Nebeneffekt: Solche Skills halten auch ihre Beschreibung aus dem Kontext heraus und kosten im Ruhezustand nichts.",
+    "difficulty": "advanced",
+    "lernziel": "Skills",
+    "beleg": "https://code.claude.com/docs/en/skills"
+  },
+  {
+    "id": "ccb-009",
+    "chapter": "basis",
+    "question": "Eine Datei `.claude/commands/deploy.md` und ein Skill `.claude/skills/deploy/SKILL.md` erzeugen beide den Aufruf `/deploy`. Was kann nur die Skill-Variante?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Argumente aus der Eingabezeile übernehmen."
+      },
+      {
+        "key": "B",
+        "text": "In das Repository eingecheckt und damit an jede Person im Team weitergegeben werden."
+      },
+      {
+        "key": "C",
+        "text": "Von Hand durch Eintippen von `/deploy` aufgerufen werden."
+      },
+      {
+        "key": "D",
+        "text": "Von Claude Code selbst geladen werden, wenn die Beschreibung zur Aufgabe passt."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Die Dokumentation sagt wörtlich, dass eigene Commands in Skills aufgegangen sind: Beide Ablagen erzeugen `/deploy` und funktionieren gleich. Der Skill bringt zusätzlich ein eigenes Verzeichnis für Hilfsdateien, Frontmatter zur Steuerung, wer auslösen darf, und die Möglichkeit, dass Claude Code ihn bei passender Gelegenheit selbst zieht. Neues gehört deshalb in `skills/`; `commands/` ist Altbestand, der weiterläuft.",
+    "difficulty": "medium",
+    "lernziel": "Commands",
+    "beleg": "https://code.claude.com/docs/en/skills"
+  },
+  {
+    "id": "ccb-010",
+    "chapter": "basis",
+    "question": "Wodurch unterscheidet sich ein eigener `/`-Befehl im Projekt von einer Anweisung, die man jedes Mal in den Chat tippt?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Er wird schneller ausgeführt, weil er das Modell überspringt."
+      },
+      {
+        "key": "B",
+        "text": "Er läuft grundsätzlich in einem eigenen, abgetrennten Kontextfenster."
+      },
+      {
+        "key": "C",
+        "text": "Er ist eine eingecheckte Datei und damit für alle im Team gleich reproduzierbar."
+      },
+      {
+        "key": "D",
+        "text": "Er umgeht die Berechtigungsabfragen, weil ein Mensch ihn ausdrücklich ausgelöst hat."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Ein eigener Befehl ist im Kern eine abgelegte, versionierte Prompt-Vorlage: derselbe Ablauf, gleich formuliert, für jede Person im Team — statt in zwölf Varianten in zwölf Köpfen. Ein eigenes Kontextfenster hätte er nur, wenn man ihn ausdrücklich in einem Subagenten laufen lässt. Berechtigungen umgeht er nie.",
+    "difficulty": "medium",
+    "lernziel": "Commands",
+    "beleg": "https://code.claude.com/docs/en/skills"
+  },
+  {
+    "id": "ccb-011",
+    "chapter": "basis",
+    "question": "Was ist ein Hook in Claude Code?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Ein selbst geschriebener Befehl, den Claude Code an festen Punkten selbst ausführt."
+      },
+      {
+        "key": "B",
+        "text": "Eine Anweisung in CLAUDE.md, die vor jedem Werkzeugaufruf wiederholt wird."
+      },
+      {
+        "key": "C",
+        "text": "Ein Werkzeug, das das Modell aufruft, wenn es an dieser Stelle eine Prüfung für nötig hält."
+      },
+      {
+        "key": "D",
+        "text": "Eine Markierung, die eine Berechtigungsabfrage auslöst."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Hooks sind vom Benutzer definierte Befehle, die Claude Code an bestimmten Punkten seines Lebenszyklus ausführt. Genau darin liegt ihr Wert: Sie geben deterministische Kontrolle. Etwas passiert immer — statt davon abzuhängen, dass die LLM sich in der vierzigsten Runde noch dafür entscheidet.",
+    "difficulty": "easy",
+    "lernziel": "Hooks",
+    "beleg": "https://code.claude.com/docs/en/hooks-guide"
+  },
+  {
+    "id": "ccb-012",
+    "chapter": "basis",
+    "question": "Wann muss ein Hook vor dem Werkzeugaufruf greifen statt danach?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Wenn die Prüfung länger als ein paar Sekunden dauert."
+      },
+      {
+        "key": "B",
+        "text": "Wenn das Ergebnis der Prüfung protokolliert werden soll."
+      },
+      {
+        "key": "C",
+        "text": "Wenn mehrere verschiedene Werkzeuge betroffen sind."
+      },
+      {
+        "key": "D",
+        "text": "Wenn die Aktion selbst den Schaden anrichtet und nachträgliches Melden zu spät wäre."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Ein Hook vor dem Aufruf kann diesen blockieren, ein Hook danach kann ihn nur noch kommentieren. Automatisch formatieren nach dem Schreiben ist ein Fall für „danach\"; ein zerstörender Shell-Befehl ist ein Fall für „davor\", weil die Datei sonst schon weg ist.",
+    "difficulty": "medium",
+    "lernziel": "Hooks",
+    "beleg": "https://code.claude.com/docs/en/hooks"
+  },
+  {
+    "id": "ccb-013",
+    "chapter": "basis",
+    "question": "Warum ist ein Hook der Anweisung „formatiere nach jeder Änderung\" in CLAUDE.md überlegen?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Weil er auch dann läuft, wenn das Modell die Anweisung übersieht oder anders priorisiert."
+      },
+      {
+        "key": "B",
+        "text": "Weil er die Anweisung in CLAUDE.md überschreibt und damit Widersprüche auflöst."
+      },
+      {
+        "key": "C",
+        "text": "Weil Anweisungen aus CLAUDE.md nur in der ersten Runde einer Sitzung gelten."
+      },
+      {
+        "key": "D",
+        "text": "Weil ein Hook vom Modell gelesen und deshalb stärker gewichtet wird als CLAUDE.md."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Eine Anweisung ist eine Bitte an ein Modell, das abwägt; ein Hook ist Programmcode, den Claude Code ausführt. Das ist die Achse Verbindlichkeit: Skill, Rule und CLAUDE.md bitten, der Hook garantiert. Beides zusammen, nicht das eine statt des anderen — Regeln skalieren auf tausend Situationen, ein Hook nur auf die, die man vorher kannte.",
+    "difficulty": "advanced",
+    "lernziel": "Hooks",
+    "beleg": "slides/modul-08-skills-tools/"
+  },
+  {
+    "id": "ccb-014",
+    "chapter": "basis",
+    "question": "Was ist der Hauptgrund, eine Teilaufgabe an einen Subagenten zu geben?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Subagenten arbeiten grundsätzlich mit einem stärkeren Modell als die Hauptsitzung."
+      },
+      {
+        "key": "B",
+        "text": "Subagenten unterliegen den Berechtigungsregeln des Projekts nicht."
+      },
+      {
+        "key": "C",
+        "text": "Sie arbeiten in einem eigenen Kontextfenster und geben nur das Ergebnis zurück."
+      },
+      {
+        "key": "D",
+        "text": "Sie sind schneller, weil sie ohne Systemprompt starten."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Der Suchlauf, das Testprotokoll, die dreißig gelesenen Dateien bleiben im Kontextfenster des Subagenten; in der Hauptsitzung landet die Zusammenfassung. Zu A und D: Das Modell wird standardmäßig von der Hauptsitzung geerbt, und einen Systemprompt hat der Subagent auch — nämlich seinen eigenen. Zu B: Die Berechtigungsregeln gelten weiter; ein abweichender Berechtigungsmodus ist eine bewusste Einstellung, kein Wesenszug.",
+    "difficulty": "easy",
+    "lernziel": "Subagenten",
+    "beleg": "https://code.claude.com/docs/en/sub-agents"
+  },
+  {
+    "id": "ccb-015",
+    "chapter": "basis",
+    "question": "Was liegt im Kontext eines gerade gestarteten, selbst definierten Subagenten?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Der vollständige Gesprächsverlauf der Hauptsitzung samt dem bisherigen Verlauf der Aufgabe."
+      },
+      {
+        "key": "B",
+        "text": "Die Auftragsbeschreibung, sein eigener Systemprompt und die CLAUDE.md-Dateien."
+      },
+      {
+        "key": "C",
+        "text": "Alle Dateien, die die Hauptsitzung im Verlauf bereits gelesen und bearbeitet hat."
+      },
+      {
+        "key": "D",
+        "text": "Nichts vom Projekt — auch die Projektanweisungen bleiben außen vor."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Ein Subagent startet mit frischem, abgetrenntem Kontextfenster: kein Gesprächsverlauf, keine bereits gelesenen Dateien. Die CLAUDE.md-Hierarchie wird dagegen geladen, weshalb „der Agent kennt unsere Regeln nicht\" meist nicht stimmt — Ausnahme sind die eingebauten Agenten Explore und Plan, die sie überspringen. Eine Einschränkung, die wirklich ankommen muss, gehört in den Auftragstext.",
+    "difficulty": "medium",
+    "lernziel": "Subagenten",
+    "beleg": "https://code.claude.com/docs/en/sub-agents"
+  },
+  {
+    "id": "ccb-016",
+    "chapter": "basis",
+    "question": "Welche Aufgabe gehört eher in die Hauptsitzung als in einen Subagenten?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Einen Fehler eingrenzen, wobei mehrere hundert Zeilen Logausgabe anfallen."
+      },
+      {
+        "key": "B",
+        "text": "Eine Änderung, die in mehreren Runden mit der Person am Rechner abgestimmt wird."
+      },
+      {
+        "key": "C",
+        "text": "Ein unbekanntes Repository nach allen Aufrufern einer Methode durchsuchen."
+      },
+      {
+        "key": "D",
+        "text": "Ein Testlauf, von dem nur die Namen der fehlgeschlagenen Tests interessieren."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Ein Subagent liefert ein Ergebnis, keinen Dialog. Rückfragen, Zwischenentscheidungen und iteratives Nachjustieren brauchen die Hauptsitzung — dort steht der gemeinsame Kontext, und die Latenz eines Neustarts entfällt. Die anderen drei Fälle sind Musterbeispiele für Auslagerung: viel Ausgabe hinein, wenig Ergebnis heraus.",
+    "difficulty": "advanced",
+    "lernziel": "Subagenten",
+    "beleg": "slides/ext-02-subagenten/"
+  },
+  {
+    "id": "ccb-017",
+    "chapter": "basis",
+    "question": "Wofür steht die Abkürzung MCP, und was leistet es?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Model Context Protocol — ein offener Standard, über den Claude Code externe Werkzeuge und Datenquellen anbindet."
+      },
+      {
+        "key": "B",
+        "text": "Managed Context Pipeline — ein Verfahren, das den Kontext einer langen Sitzung automatisch kürzt."
+      },
+      {
+        "key": "C",
+        "text": "Multi Command Processor — die Ausführungsschicht, die eigene `/`-Befehle im Projekt auflöst."
+      },
+      {
+        "key": "D",
+        "text": "Model Configuration Profile — die Konfigurationsdatei, in der Modell, Grenzwerte und Kontextgröße einer Sitzung stehen."
+      }
+    ],
+    "answer": "A",
+    "explanation": "MCP steht für Model Context Protocol, einen offenen Standard für die Anbindung von Werkzeugen an KI-Anwendungen. Ein MCP-Server gibt Claude Code Zugriff auf ein System — Ticketsystem, Datenbank, Monitoring — statt dass Daten von dort in den Chat kopiert werden. Es ist ein Protokoll, kein Produkt.",
+    "difficulty": "easy",
+    "lernziel": "MCP",
+    "beleg": "https://code.claude.com/docs/en/mcp"
+  },
+  {
+    "id": "ccb-018",
+    "chapter": "basis",
+    "question": "Im Team wird vorgeschlagen, einen fremden MCP-Server aus dem Netz einzubinden. Was ist der wesentliche Einwand?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "MCP-Server funktionieren nur als lokale Prozesse auf dem eigenen Rechner, nicht über das Netz."
+      },
+      {
+        "key": "B",
+        "text": "Ein MCP-Server bringt Inhalte in den Kontext, die Anweisungen enthalten können."
+      },
+      {
+        "key": "C",
+        "text": "Jeder angebundene Server belegt ein eigenes Kontextfenster."
+      },
+      {
+        "key": "D",
+        "text": "MCP-Server lassen sich nicht projektweit im Repository teilen."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Die Dokumentation warnt ausdrücklich: Man muss jedem Server vertrauen, den man anbindet, denn Server, die externe Inhalte holen, öffnen die Tür für Prompt Injection. Zu A und D: Ein Server läuft entweder lokal als Prozess oder entfernt über HTTP, und ein projektweit geteilter Server steht in einer eingecheckten Konfigurationsdatei.",
+    "difficulty": "medium",
+    "lernziel": "MCP",
+    "beleg": "https://code.claude.com/docs/en/mcp"
+  },
+  {
+    "id": "ccb-019",
+    "chapter": "basis",
+    "question": "Was kann ein Claude-Code-Plugin bündeln?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Ausschließlich eigene `/`-Befehle."
+      },
+      {
+        "key": "B",
+        "text": "Ausschließlich Konfigurationen für MCP-Server."
+      },
+      {
+        "key": "C",
+        "text": "Skills, Subagenten, Hooks und MCP-Server in einem Paket."
+      },
+      {
+        "key": "D",
+        "text": "Ausschließlich Berechtigungsregeln, die für ein Projekt gelten sollen."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Ein Plugin ist ein in sich geschlossenes Verzeichnis aus Komponenten und damit das Verteilformat für Erweiterungen: Skills, Agenten, Hooks und MCP-Server reisen als eine Einheit mit einer Version. Die Einstellungsdatei eines Plugins kennt derzeit nur die Schlüssel `agent` und `subagentStatusLine` — Rechte verteilt ein Plugin also nicht, es verteilt Fähigkeiten.",
+    "difficulty": "easy",
+    "lernziel": "Plugins",
+    "beleg": "https://code.claude.com/docs/en/plugins"
+  },
+  {
+    "id": "ccb-020",
+    "chapter": "basis",
+    "question": "Wann lohnt sich ein Plugin gegenüber der Konfiguration direkt in `.claude/`?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Wenn die Konfiguration in genau einem Projekt gebraucht wird."
+      },
+      {
+        "key": "B",
+        "text": "Wenn man beim Experimentieren schnell etwas ausprobieren will."
+      },
+      {
+        "key": "C",
+        "text": "Wenn kurze Aufrufnamen ohne vorangestelltes Präfix gewünscht sind, also `/deploy` statt `/team:deploy`."
+      },
+      {
+        "key": "D",
+        "text": "Wenn dieselben Skills und Agenten in mehreren Projekten und im Team gelten sollen."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Die Dokumentation trennt das klar: `.claude/` für Projektspezifisches und Experimente, mit kurzen Namen wie `/deploy`. Plugins für Weitergabe, Versionierung und Mehrfachnutzung — dort heißt derselbe Skill dann `/plugin-name:deploy`, und dieser Namensraum verhindert Kollisionen zwischen Plugins. Faustregel: Ein Plugin lohnt ab dem zweiten Repository, nicht ab der zweiten Datei.",
+    "difficulty": "medium",
+    "lernziel": "Plugins",
+    "beleg": "https://code.claude.com/docs/en/plugins"
+  },
+  {
+    "id": "ccb-021",
+    "chapter": "basis",
+    "question": "Was bewirkt eine `ask`-Regel in den Berechtigungen?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Claude Code fragt bei jedem passenden Werkzeugaufruf nach Bestätigung."
+      },
+      {
+        "key": "B",
+        "text": "Claude Code erlaubt den Aufruf, protokolliert ihn aber zusätzlich."
+      },
+      {
+        "key": "C",
+        "text": "Claude Code fragt einmal je Sitzung und merkt sich die Antwort dauerhaft."
+      },
+      {
+        "key": "D",
+        "text": "Claude Code fragt das Modell selbst, ob der Aufruf angemessen ist."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Es gibt drei Regelarten: `allow` erlaubt ohne Rückfrage, `ask` fragt bei jeder passenden Verwendung nach, `deny` verhindert sie. Ein `ask` ist damit das Zustimmungs-Gate für Aktionen, deren Zeitpunkt ein Mensch entscheiden soll. Zu C: Ein `ask` wird bei jeder passenden Verwendung ausgewertet, nicht einmal je Sitzung.",
+    "difficulty": "easy",
+    "lernziel": "Permissions",
+    "beleg": "https://code.claude.com/docs/en/permissions"
+  },
+  {
+    "id": "ccb-022",
+    "chapter": "basis",
+    "question": "In den Einstellungen steht `Bash(aws *)` unter deny und `Bash(aws s3 ls)` unter allow. Was passiert bei `aws s3 ls`?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Der Aufruf läuft, weil die spezifischere Regel gewinnt."
+      },
+      {
+        "key": "B",
+        "text": "Der Aufruf wird verhindert, weil deny vor ask und allow ausgewertet wird."
+      },
+      {
+        "key": "C",
+        "text": "Claude Code fragt nach, weil sich die beiden Regeln widersprechen."
+      },
+      {
+        "key": "D",
+        "text": "Die Regel gewinnt, die in der Datei weiter unten steht."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Die Auswertung läuft in fester Reihenfolge: deny, dann ask, dann allow. Der erste Treffer entscheidet, und die Spezifität einer Regel ändert daran nichts. Eine breite deny-Regel kann deshalb keine Ausnahmen tragen — wer Ausnahmen braucht, formuliert das deny enger.",
+    "difficulty": "advanced",
+    "lernziel": "Permissions",
+    "beleg": "https://code.claude.com/docs/en/permissions"
+  },
+  {
+    "id": "ccb-023",
+    "chapter": "basis",
+    "question": "Welche Aussage über Berechtigungsregeln ist richtig?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Sie werden vom Modell durchgesetzt, das sie im Systemprompt liest."
+      },
+      {
+        "key": "B",
+        "text": "Sie stehen ausschließlich in der persönlichen Konfigurationsdatei und gelten deshalb für alle Projekte gleich."
+      },
+      {
+        "key": "C",
+        "text": "Sie werden von Claude Code durchgesetzt; ein Hook mit „allow\" hebt ein deny nicht auf."
+      },
+      {
+        "key": "D",
+        "text": "Sie lassen sich durch eine Anweisung in CLAUDE.md nachträglich ausweiten."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Die Regeln sind eine Eigenschaft des Werkzeugs, nicht des Modells. Deshalb hebt auch ein Hook vor dem Werkzeugaufruf mit der Entscheidung „allow\" eine passende deny- oder ask-Regel nicht auf; die beiden werden unabhängig vom Hook-Ergebnis ausgewertet. Regeln liegen außerdem auf mehreren Ebenen — persönlich, Projekt, lokal, verwaltet.",
+    "difficulty": "advanced",
+    "lernziel": "Permissions",
+    "beleg": "https://code.claude.com/docs/en/permissions"
+  },
+  {
+    "id": "ccb-024",
+    "chapter": "basis",
+    "question": "Was ändert ein Output Style?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "Welche Werkzeuge Claude Code benutzen darf."
+      },
+      {
+        "key": "B",
+        "text": "Welches Modell die Sitzung verwendet."
+      },
+      {
+        "key": "C",
+        "text": "Wie Claude Code antwortet: Rolle, Ton und Ausgabeformat."
+      },
+      {
+        "key": "D",
+        "text": "Welche Dateien beim Sitzungsstart in den Kontext geladen werden."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Ein Output Style verändert den Systemprompt und damit die Art der Antwort — nicht das Wissen und nicht die Rechte. Für Aussagen über Projekt, Konventionen und Codebasis ist CLAUDE.md zuständig; das sagt die Dokumentation ausdrücklich.",
+    "difficulty": "easy",
+    "lernziel": "Output Styles",
+    "beleg": "https://code.claude.com/docs/en/output-styles"
+  },
+  {
+    "id": "ccb-025",
+    "chapter": "basis",
+    "question": "„Antworte immer mit einem kurzen Diagramm vor dem Code.\" Wohin gehört diese Vorgabe?",
+    "type": "single-choice",
+    "options": [
+      {
+        "key": "A",
+        "text": "In einen Output Style, weil sie die Form der Antwort betrifft."
+      },
+      {
+        "key": "B",
+        "text": "In CLAUDE.md, weil sie in jeder Sitzung gelten soll."
+      },
+      {
+        "key": "C",
+        "text": "In eine Regeldatei mit Pfadangabe, damit sie greift, sobald Code-Dateien im Spiel sind."
+      },
+      {
+        "key": "D",
+        "text": "In einen Hook, weil sie bei jeder Antwort greifen soll."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Die Grenze verläuft zwischen Form und Inhalt: Rolle, Ton und Antwortformat gehören in einen Output Style, fachliche Regeln und Verfahren in CLAUDE.md oder eine Regeldatei. Ein Hook könnte das ohnehin nicht leisten — er führt Programme aus, er formuliert keine Antworten.",
+    "difficulty": "medium",
+    "lernziel": "Output Styles",
+    "beleg": "https://code.claude.com/docs/en/output-styles"
+  }
+]

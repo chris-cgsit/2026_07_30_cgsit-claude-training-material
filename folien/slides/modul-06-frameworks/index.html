@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-sitemap" style="color:rgba(255,255,255,0.6);"></i> Modul 6 — Workflow-Frameworks im Vergleich</title>
+    <!-- GENERIERT aus slides-src/modul-06-frameworks/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-sitemap" style="color:rgba(255,255,255,0.6);"></i> Modul 6 &middot; Workflow-Frameworks im Vergleich &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-sitemap" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-sitemap" style="color:rgba(255,255,255,0.6);"></i> Modul 6</h1>
+                <h2>Workflow-Frameworks im Vergleich</h2>
+                <p>Tag 2 · ca. 90 Minuten</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-teilen"><span class="num">1</span><span class="what"><strong>Teile und herrsche</strong> — die Schnitte und die Ebenen dazu</span></a>
+                    <a class="step toc-link" href="#/s-dna"><span class="num">2</span><span class="what"><strong>Gemeinsame DNA</strong> — Alignment, Artefakte, isolierter Context</span></a>
+                    <a class="step toc-link" href="#/s-leitideen"><span class="num">3</span><span class="what"><strong>Die Leitideen</strong> — Phasen (QRSPI/RPI), Rollen (BMAD), Artefakte (OpenSpec) · dazu GitHub Spec Kit</span></a>
+                    <a class="step toc-link" href="#/s-matrix"><span class="num">4</span><span class="what"><strong>Vergleichsmatrix</strong> — Achsen statt Glaubensfragen, und warum das Artefakt der Schnitt ist</span></a>
+                    <a class="step toc-link" href="#/s-workflow"><span class="num">5</span><span class="what"><strong>Der eigene Workflow</strong> — 16–20 Schritte aus der Praxis</span></a>
+                    <a class="step toc-link" href="#/s-zeremonie"><span class="num">6</span><span class="what"><strong>Zeremonie-Falle</strong> — Prozess-Overhead &amp; Adoptionsrisiko</span></a>
+                    <a class="step toc-link gate" href="#/s-uebung"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Übung 6</strong> — begründet entscheiden</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-bullseye icon-large"></i> Lernziel Modul 6</h2>
+                <div class="lead"><p>Der Teilnehmer kann <strong>QRSPI</strong>, <strong>BMAD</strong> und <strong>OpenSpec</strong> nach <strong>Philosophie</strong> einordnen und begründet ein Framework für einen gegebenen <strong>Projekttyp</strong> wählen.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Die Leitidee benennen</strong> &mdash; QRSPI ordnet nach Phasen, BMAD nach Rollen, OpenSpec nach Artefakten.</li>
+                    <li><strong>Nach Philosophie einordnen</strong> &mdash; nicht die Kommandos vergleichen, sondern die Stelle, an der ein Framework Alignment erzeugt.</li>
+                    <li><strong>Begründet wählen</strong> &mdash; zu einem gegebenen Projekttyp sagen können, welches passt und was es an Aufwand kostet.</li>
+                </ol>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Einordnen heißt die Leitidee benennen können, nicht die Kommandos auswendig können.</div>
+            </section>
+
+            <section class="section-slide" id="s-teilen">
+                <h2><i class="las la-cut"></i> Teile und herrsche</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-history icon-large"></i> Arbeitsteilung ist nicht neu &mdash; der Zuschnitt schon</h2>
+                <div class="lead"><p>Workflow-Frameworks bilden <strong>Softwareprozesse</strong> ab.<br>Und die teilen Arbeit, seit es sie gibt &mdash; nur unterschiedlich fein.</p></div>
+                <div class="duo" style="grid-template-columns:1.35fr 1fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Wasserfall</strong> teilt nach <strong>Phasen</strong> und Rollen: Analyse, Design, Bau, Test &mdash; jede mit eigener Abnahme.</li>
+                            <li><strong>Agil</strong> teilt nach <strong>Inkrementen</strong>: Story, Sprint. Kleiner geschnitten, aber dieselbe Idee.</li>
+                            <li><strong>Mit einem Agenten</strong> kommt eine harte Grenze dazu: das Arbeitspaket muss <strong>in einen Kontext passen</strong> (Modul 3).</li>
+                            <li><strong>Deshalb</strong> sind agentische Workflows kein neues Paradigma &mdash; sie sind <em>derselbe Schnitt, feiner</em>, mit einem prüfbaren Artefakt an jeder Naht.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c"># Größe des Arbeitspakets</span><br>
+                    <span class="k">Wasserfall</span>  Phase     <span class="c">Wochen bis Monate</span><br>
+                    <span class="k">Agil</span>        Story     <span class="c">Tage</span><br>
+                    <span class="hl">Agentisch</span>   Schritt   <span class="c">passt in einen Kontext</span><br>
+                    <br>
+                    <span class="c"># und an jeder Naht dasselbe:</span><br>
+                    <span class="c">ein Artefakt + eine Abnahme</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Neu ist nicht die Arbeitsteilung, sondern die <strong>Größe des Pakets</strong> &mdash; und dass jedes Paket ein <strong>Abnahmekriterium</strong> braucht, weil niemand mehr über die Schulter schaut.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-layer-group icon-large"></i> Schnitte, die man nicht vermischt</h2>
+                <div class="lead"><p>Neben dem Prozess gibt es zwei weitere Trennungen &mdash; und sie sind <strong>genauso streng</strong>, auch wenn niemand ein Framework dafür verkauft.</p></div>
+                <table class="compact" style="font-size:0.5em;">
+                <thead><tr>
+                <th>Schnitt</th>
+                <th>Was dazugehört</th>
+                <th>Warum getrennt</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><strong>1 · Prozess</strong></td><td>Phasen, Rollen, Inkremente, Gates</td><td>darum geht es in diesem Modul</td></tr>
+                <tr><td><strong>2 · Technisches Fundament</strong></td><td>Basis-Frameworks (Batch, CRUD, REST-Gerüst), Architektur, Infrastruktur</td><td>anderes Tempo, andere Risiken &mdash; ein Fehler im Fundament trifft <em>alle</em> Use Cases</td></tr>
+                <tr><td><strong>3 · Werkzeug</strong></td><td><code>CLAUDE.md</code>, Rules, Skills, Hooks, Agenten</td><td>eigenes Arbeitsgebiet mit eigener Abnahme &mdash; nicht „nebenbei"</td></tr>
+                </tbody>
+                </table>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Fundament ist ein eigenes Projekt</strong>, kein Vorspann zum Feature: eigener Auftrag, eigene Spec, eigene Abnahme &mdash; sonst wandert Fachlichkeit ins Gerüst und ist dort nicht mehr zu finden.</li>
+                    <li><strong>Die Firmengröße bestimmt nur die Träger, nicht die Trennung:</strong> große Häuser haben ein Framework- und ein Test-Team; kleine haben dieselben drei Schnitte &mdash; als getrennte Sessions und getrennte Commits.</li>
+                </ol>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Wer die Skill- und Rule-Landschaft <em>beim Codieren nebenbei</em> mitbaut, bekommt beides halb: mittelmäßigen Code und Werkzeuge, die niemand geprüft hat.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-mountain icon-large"></i> Jede Ebene hat ihre eigene Abnahme</h2>
+                <div class="lead"><p>Jede Ebene ist ein <strong>eigenes Vorhaben</strong> mit eigenen Werkzeugen und eigener Abnahme &mdash; links steht, <strong>womit</strong> gebaut wird, rechts, <strong>woran</strong> man Fertig erkennt.</p></div>
+<div class="layers pyra" style="width:94%;">
+<div class="tool"><code>feature-rules</code> · <code>/test</code> <i class="las la-long-arrow-alt-right"></i></div>
+<div class="lay" style="width:44%;"><b>Fachliche Module</b><span>ein Use Case</span></div>
+<div class="acc"><i class="las la-long-arrow-alt-right"></i> Feature-Test</div>
+<div class="tool"><code>framework-rules</code> · <code>architecture-reviewer</code> <i class="las la-long-arrow-alt-right"></i></div>
+<div class="lay" style="width:64%;"><b>Technisches Fundament</b><span>trägt viele Use Cases</span></div>
+<div class="acc"><i class="las la-long-arrow-alt-right"></i> Contract-Test</div>
+<div class="tool"><code>/deploy</code> · Hooks · deny-Regeln <i class="las la-long-arrow-alt-right"></i></div>
+<div class="lay" style="width:82%;"><b>Infrastruktur</b><span>trägt alles Technische</span></div>
+<div class="acc"><i class="las la-long-arrow-alt-right"></i> Smoke-Test in Produktion</div>
+<div class="tool"><code>CLAUDE.md</code> · globale Rules · Gate-Hooks <i class="las la-long-arrow-alt-right"></i></div>
+<div class="lay" style="width:100%;"><b>Firma &amp; Prozess</b><span>trägt alle Projekte — Konventionen, Rollen, Gates</span></div>
+<div class="acc"><i class="las la-long-arrow-alt-right"></i> Gate greift nachweislich</div>
+</div>
+<p class="small muted" style="font-size:0.44em;text-align:center;margin:4px auto 6px;">
+                    nach unten: <strong>seltener geändert</strong>, <strong>breiterer Schaden</strong>
+                     ·  <strong>Test ist keine Ebene, sondern eine Spalte</strong> — jede Ebene prüft anders (Modul 9)
+                </p>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Die Werkzeugschicht ist <strong>kein Zusatz</strong>, sondern die Abbildung dieser Pyramide &mdash; und sie erbt ihre Statik: ein Skill weiter oben <strong>setzt alles darunter voraus</strong>.</div>
+            </section>
+
+            <section class="section-slide" id="s-dna">
+                <h2><i class="las la-dna"></i> Gemeinsame DNA</h2>
+                <p>Warum es diese Frameworks überhaupt gibt</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-project-diagram icon-large"></i> Alle lösen dasselbe Problem</h2>
+                <div class="lead"><p>Die Frameworks sehen unterschiedlich aus, aber sie sind Antworten auf <strong>zwei Eigenschaften aus Modul 1</strong>:</p></div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-eraser"></i> stateless</h4>
+                        <p>Das Modell behält nichts. Alles, was es beim nächsten Schritt wissen muss, muss <strong>irgendwo stehen</strong> &mdash; und wieder mitgeschickt werden.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-dice"></i> nicht-deterministisch</h4>
+                        <p>Der Weg variiert. Verlassen kann man sich nur auf ein <strong>vorher vereinbartes Ziel</strong>, nie auf Wiederholbarkeit.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Diese Frameworks sind keine Methodik-Mode.<br>Sie sind <strong>Werkzeugkunde für ein Werkzeug, das vergisst</strong> &mdash; jedes ein Vorschlag, wie die fehlende Struktur von außen aussieht.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-dna icon-large"></i> Die gemeinsame DNA</h2>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Alignment vor Arbeit</strong> &mdash; bevor Code entsteht, wird Einigkeit über Problem und Lösung hergestellt, und zwar schriftlich. Der teure Denkfehler soll passieren, solange er noch nichts kostet.</li>
+                    <li><strong>Artefakte statt Gedächtnis</strong> &mdash; das Einvernehmen liegt in einer Datei im Repo, nicht in einer Chat-Historie. Eine frische Session muss daraus weiterarbeiten können.</li>
+                    <li><strong>Isolierter Context statt Riesensession</strong> &mdash; jeder Schritt bekommt genau den Kontext, den er braucht, nicht die gesamte Projektgeschichte.</li>
+                </ol>
+                <div class="merksatz bodenkasten"><i class="las la-handshake"></i> Wer diese drei sieht, muss sich zwischen den Frameworks nicht <strong>entscheiden wie zwischen Religionen</strong> &mdash; sondern nur fragen, welche Ausprägung zum eigenen Projekt passt.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-compass icon-large"></i> Die Einordnungsachse dieses Moduls</h2>
+                <div class="lead"><p>Die drei unterscheiden sich nicht im Anspruch, sondern in der <strong>Form</strong>, die die Struktur annimmt.</p></div>
+<div class="dg-wrap">
+<div class="topo">
+<div class="tp"><div class="tp-pic">
+<div class="row"><div class="nd">1</div><i class="las la-long-arrow-alt-right ar"></i><div class="nd">2</div><i class="las la-long-arrow-alt-right ar"></i><div class="nd">3</div></div>
+</div><div class="tp-name">Phasen &middot; QRSPI</div><div class="tp-say">Die Struktur ist die <strong>Reihenfolge</strong>.<br/>Stufen mit Gates dazwischen.</div></div>
+<div class="tp"><div class="tp-pic">
+<div class="row"><div class="nd lead">PM</div><div class="nd lead">Arch</div></div>
+<div class="row"><i class="las la-long-arrow-alt-down ar"></i><i class="las la-long-arrow-alt-down ar"></i></div>
+<div class="row"><div class="nd">Dev</div><div class="nd">QS</div></div>
+</div><div class="tp-name">Rollen &middot; BMAD</div><div class="tp-say">Die Struktur ist die <strong>Arbeitsteilung</strong>.<br/>Spezialisten und ihre Übergaben.</div></div>
+<div class="tp"><div class="tp-pic">
+<div class="row"><div class="nd">A</div><div class="nd">B</div><div class="nd">C</div></div>
+<div class="row"><i class="las la-long-arrow-alt-down ar"></i><i class="las la-long-arrow-alt-down ar"></i><i class="las la-long-arrow-alt-down ar"></i></div>
+<div class="row"><div class="dg-data" style="font-size:0.34em;padding:4px 12px;"><span>spec.md</span></div></div>
+</div><div class="tp-name">Artefakte &middot; OpenSpec</div><div class="tp-say">Die Struktur ist das <strong>Dokument</strong>.<br/>Eine gepflegte Wahrheit, Deltas dagegen.</div></div>
+</div>
+<div class="dg-legend-in"><span>drei Formen derselben Sache: Kette, Übergabe, gemeinsame Wahrheit</span></div>
+</div>
+                <div class="merksatz bodenkasten tipp"><i class="las la-lightbulb"></i> Keine der drei Leitideen schließt die anderen aus.<br>Jedes Framework <strong>betont</strong> eine davon &mdash; und erbt die anderen implizit.</div>
+            </section>
+
+            <section class="section-slide" id="s-leitideen">
+                <h2><i class="las la-compass"></i> Die Leitideen im Einzelnen</h2>
+                <p>Phasen · Rollen · Artefakte &mdash; und ein vierter, den wir nicht geprüft haben</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-stream icon-large"></i> Phasen &mdash; die Pipeline als Leitidee</h2>
+                <div class="lead"><p><strong>QRSPI</strong> steht für <em>Questions <i class="las la-long-arrow-alt-right ar"></i> Research <i class="las la-long-arrow-alt-right ar"></i> Structure <i class="las la-long-arrow-alt-right ar"></i> Plan <i class="las la-long-arrow-alt-right ar"></i> Implement</em> &mdash; der Ablauf ist die Struktur: jede Stufe hat einen eigenen Output, und zwischen den Stufen sitzen Gates.</p></div>
+<div class="loop">
+<div class="node human">Questions</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">Research</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">Structure</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">Plan</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node human">Implement</div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-hand-paper"></i> Kern der Idee: <strong>Pflicht-Gates</strong> nach dem Design und nach der Aufgabenzerlegung.<br>Der Mensch gibt frei, bevor die nächste Stufe beginnt.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-brain icon-large"></i> Prinzipien, die es wert sind</h2>
+                <div class="lead"><p>Drei Sätze aus dem Framework-Vergleich, die auch ohne das jeweilige Werkzeug tragen.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Context-Isolation gegen „completion bleed"</strong> &mdash; in Research und Structure wird das Ticket-Framing <em>bewusst weggelassen</em>. Sonst baut der Agent die naheliegende Lösung, bevor er das System verstanden hat.</li>
+                            <li><strong>„Brain Surgery Moment"</strong> &mdash; Design fertig, null Zeilen Code: genau hier ist eine Korrektur fast gratis. Danach wird sie teuer.</li>
+                            <li><strong>„control flow, not prompts"</strong> &mdash; verlass dich nicht darauf, dass das Modell sich an eine Regel erinnert; baue den Ablauf so, dass der falsche Schritt gar nicht möglich ist.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="layers pyra" style="width:99%;grid-template-columns:1fr 62% 1fr;gap:4px 8px;">
+<div class="tool">Design fertig,<br/>0 Zeilen Code</div>
+<div class="lay" style="width:26%;padding:5px 8px;"><b>fast gratis</b></div>
+<div class="acc">Absatz umschreiben</div>
+<div class="tool">erste Umsetzung<br/>steht</div>
+<div class="lay" style="width:50%;padding:5px 8px;"><b>spürbar</b></div>
+<div class="acc">Code wegwerfen</div>
+<div class="tool">Tests grün,<br/>Review durch</div>
+<div class="lay" style="width:74%;padding:5px 8px;"><b>teuer</b></div>
+<div class="acc">Tests ziehen mit</div>
+<div class="tool">in Produktion</div>
+<div class="lay" style="width:100%;padding:5px 8px;background:#c0392b;"><b>Migration</b></div>
+<div class="acc" style="color:#7a2233;">Daten sind schon da</div>
+</div>
+<div class="dg-legend-in"><span>die Breite ist der Preis derselben Korrektur</span></div>
+</div>
+                </div>
+                <div class="stamp">checked am 2026-07-21 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-users icon-large"></i> Rollen &mdash; das Team als Leitidee</h2>
+                <div class="lead"><p><strong>BMAD-METHOD</strong> &mdash; „Breakthrough Method for Agile AI-Driven Development" &mdash; baut eine <strong>Produktorganisation nach</strong>: Analyst, Produktmanagement, Nutzerführung, Architektur, Entwicklung, Qualitätssicherung.<br>Struktur entsteht nicht durch Stufen, sondern durch <strong>Übergaben zwischen Rollen</strong>.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Rollen statt Prompts</strong> &mdash; jede Rolle ist ein eigener Agent mit eigenem Auftrag und eigenem Ergebnisdokument. Version 6 bringt <strong>12+ Rollen</strong> und <strong>34+ vorgefertigte Abläufe</strong>.</li>
+                            <li><strong>Dokumente tragen den Kontext, nicht der Verlauf</strong> &mdash; jede Phase erzeugt ein Dokument, das die nächste liest. Die Rollen teilen sich <em>keine</em> Unterhaltung.</li>
+                            <li><strong>Konvention, keine Engine</strong> &mdash; der Ablauf ist dokument- und prompt-getrieben. Nichts erzwingt ihn technisch; wer eine Phase überspringt, wird nicht aufgehalten.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:6px;margin:2px auto;align-items:flex-start;"><div class="dg-col" style="gap:3px;"><div class="dg-proc" style="font-size:0.34em;padding:6px 9px;min-width:92px;background:#6c5ce7;">Produkt&shy;management</div><i class="las la-arrow-down dg-arr" style="font-size:0.8em;"></i><div class="dg-data" style="font-size:0.32em;padding:4px 8px;width:92px;"><span>prd.md</span></div></div><i class="las la-long-arrow-alt-right dg-arr" style="font-size:1em;margin-top:34px;"></i><div class="dg-col" style="gap:3px;"><div class="dg-proc" style="font-size:0.34em;padding:6px 9px;min-width:92px;background:#6c5ce7;">Architektur</div><i class="las la-arrow-down dg-arr" style="font-size:0.8em;"></i><div class="dg-data" style="font-size:0.32em;padding:4px 8px;width:92px;"><span>architecture.md</span></div></div><i class="las la-long-arrow-alt-right dg-arr" style="font-size:1em;margin-top:34px;"></i><div class="dg-col" style="gap:3px;"><div class="dg-proc" style="font-size:0.34em;padding:6px 9px;min-width:92px;background:#6c5ce7;">Entwicklung</div><i class="las la-arrow-down dg-arr" style="font-size:0.8em;"></i><div class="dg-data" style="font-size:0.32em;padding:4px 8px;width:92px;"><span>Stories</span></div></div></div>
+<div class="dg-loop-back" style="font-size:0.38em;margin-top:6px;color:#5b6b85;"><i class="las la-long-arrow-alt-right"></i>jede Rolle liest das Dokument der vorigen &mdash; nie deren Verlauf</div>
+<div class="dg-legend-in"><span>lila: eigener Agent, eigener Kontext</span></div>
+</div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-user-tie"></i> Der Mensch <strong>führt, statt mitzutippen</strong>: Er entscheidet zwischen den Rollen &mdash; und wird damit zum Engpass, sobald es zu viele werden.</div>
+                <div class="stamp">checked am 2026-07-29 gegen github.com/bmad-code-org/BMAD-METHOD (V6)</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-project-diagram icon-large"></i> BMAD im Ablauf</h2>
+                <div class="lead"><p>Jede Phase hat ihre <strong>Rolle</strong>, ihre <strong>Abläufe</strong> und ihr <strong>Ergebnisdokument</strong>.<br>Das Dokument ist die Übergabe an die nächste Phase.</p></div>
+                <table class="compact" style="font-size:0.46em;">
+                <thead><tr>
+                <th>Phase</th>
+                <th>Rolle</th>
+                <th>Abläufe (Auswahl)</th>
+                <th>Ergebnis</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><strong>1 Analysis</strong> <em>(optional)</em></td><td>Analyst</td><td><code>bmad-brainstorming</code> · <code>bmad-deep-recon</code> · <code>bmad-product-brief</code></td><td>Recherche, Produkt-Kurzbeschreibung</td></tr>
+                <tr><td><strong>2 Planning</strong></td><td>Produktmanagement, Nutzerführung</td><td><code>bmad-prd</code> · <code>bmad-ux</code> · <code>bmad-spec</code></td><td><code>prd.md</code>, Entwürfe, Spezifikation</td></tr>
+                <tr><td><strong>3 Solutioning</strong></td><td>Architektur</td><td><code>bmad-architecture</code> · <code>bmad-create-epics-and-stories</code> · <code>bmad-check-implementation-readiness</code></td><td>Architektur, Epics und Stories, Reifebericht</td></tr>
+                <tr><td><strong>4 Implementation</strong></td><td>Entwicklung</td><td><code>bmad-sprint-planning</code> · <code>bmad-quick-dev</code> · <code>bmad-code-review</code> · <code>bmad-retrospective</code></td><td><code>sprint-status.yaml</code>, Code, Review-Berichte</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten"><i class="las la-hand-paper"></i> Der Übergang <strong>3 nach 4</strong> ist BMADs Fassung des Design-Gates: Architektur und Story-Zerlegung müssen <strong>fertig</strong> sein, bevor implementiert wird &mdash; geprüft von <code>bmad-check-implementation-readiness</code>.</div>
+                <div class="stamp">checked am 2026-07-29 gegen docs.bmad-method.org (V6)</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-clipboard-check icon-large"></i> BMAD Stärken und Kosten</h2>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Stark</h4>
+                        <p><strong>Self-contained Story-Files</strong> &mdash; der umsetzende Agent braucht nichts sonst. Kein Nachlesen der Architektur, keine Abhängigkeit vom Chat-Gedächtnis. Das eliminiert Context-Loss zwischen Handoffs.</p>
+                        <p><strong>Quality-Gates</strong> mit abgestuftem Ergebnis (<code>PASS</code> / <code>CONCERNS</code> / <code>FAIL</code> / <code>WAIVED</code>) statt binärem „passt schon".</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Teuer</h4>
+                        <p>Eine <strong>Rollen-Armada</strong> (12+ Rollen, 34+ Abläufe in V6) plus Gerüstwerk will gepflegt werden.</p>
+                        <p>„<strong>Agenten prüfen Agenten</strong>" &mdash; wenn früh ein Fehler entsteht, kann er durch die ganze Rollenkette propagieren, ohne dass ein Mensch ihn je sieht.</p>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-21 gegen Doku</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-contract icon-large"></i> Artefakte &mdash; die Spezifikation als Leitidee</h2>
+                <div class="lead"><p><strong>OpenSpec</strong> ist eine <strong>leichtgewichtige Planungsschicht</strong>, die <em>über</em> beliebigen KI-Coding-Agenten liegt: Sie hält die fachlichen Anforderungen als lebende Dokumentation neben dem Code &mdash; und trennt dabei strikt <strong>Wahrheit</strong> von <strong>Änderung</strong>.</p></div>
+<div class="small">
+<ol class="punkte">
+<li><strong>Zwei Ordner, ein Prinzip</strong> — <code>specs/</code> ist der Ist-Zustand, <code>changes/&lt;id&gt;/</code> die vorgeschlagene Änderung.</li>
+<li><strong>Delta statt Vollbild</strong> — eine Änderung beschreibt <code>ADDED</code>, <code>MODIFIED</code>, <code>REMOVED</code>, nicht das Gesamtsystem. Genau das macht es für <em>Bestandscode</em> brauchbar.</li>
+<li><strong>Verhaltensverträge statt Umsetzungspläne</strong> — Anforderungen als <code>MUST</code>/<code>SHOULD</code> plus <em>Given/When/Then</em>.</li>
+<li><strong>Bewusst ohne harte Gates</strong> — das Review ist menschengetrieben, die erklärte Haltung lautet „fluid over rigid".</li>
+</ol>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-sync-alt"></i> Der <strong>Merge-back</strong> ist der eigentliche Trick: Nach dem Abschluss beschreibt die Spezifikation wieder den <strong>Ist-Zustand</strong> &mdash; die eingebaute Antwort auf Doku-Drift.</div>
+                <div class="stamp">checked am 2026-07-29 gegen openspec.dev und docs/concepts.md</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-stream icon-large"></i> OpenSpec im Ablauf &mdash; eine Änderung von Anfang bis Archiv</h2>
+                <div class="lead"><p>Fünf Stationen.<br>Jede erzeugt ein Artefakt, das die nächste als Kontext liest &mdash; <em>„each artifact provides context for the next"</em>.</p></div>
+                <div class="duo" style="grid-template-columns:1.25fr 1fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Vorschlagen</strong> &mdash; ein Ordner <code>changes/&lt;id&gt;/</code> entsteht.</li>
+                            <li><strong>Artefakte erzeugen</strong>, in dieser Reihenfolge: <code>proposal.md</code> (Absicht und Umfang), <code>specs/</code> (das Delta), <code>design.md</code> (technischer Weg), <code>tasks.md</code> (Umsetzungsliste).</li>
+                            <li><strong>Umsetzen</strong> &mdash; <code>tasks.md</code> abarbeiten und abhaken. Zeigt die Umsetzung etwas Neues, werden die Artefakte nachgezogen.</li>
+                            <li><strong>Prüfen</strong> &mdash; stimmt das Gebaute mit den Verhaltensverträgen überein?</li>
+                            <li><strong>Archivieren</strong> &mdash; <code>ADDED</code> anfügen, <code>MODIFIED</code> ersetzen, <code>REMOVED</code> löschen; dann wandert der Ordner nach <code>changes/archive/</code>.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.4em;">
+                    <span class="k">openspec/</span><br>
+                    <span class="c">├─ </span><span class="k">specs/</span> <span class="c">Wahrheit</span><br>
+                    <span class="c">│  ├─ auth/spec.md</span><br>
+                    <span class="c">│  └─ payments/spec.md</span><br>
+                    <span class="c">└─ </span><span class="k">changes/</span><br>
+                    &nbsp;&nbsp;&nbsp;<span class="c">├─ </span><span class="hl">add-dark-mode/</span><br>
+                    &nbsp;&nbsp;&nbsp;<span class="c">│  ├─ proposal.md</span><br>
+                    &nbsp;&nbsp;&nbsp;<span class="c">│  ├─ design.md</span><br>
+                    &nbsp;&nbsp;&nbsp;<span class="c">│  ├─ tasks.md</span><br>
+                    &nbsp;&nbsp;&nbsp;<span class="c">│  └─ specs/ui/spec.md</span><br>
+                    &nbsp;&nbsp;&nbsp;<span class="c">└─ </span><span class="k">archive/</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c">└─ 2026-01-24-add-2fa/</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Das <strong>Archivieren ist die Doku-Pflege</strong> &mdash; es gibt keinen Schritt „Doku nachziehen", den jemand vergessen könnte.</div>
+                <div class="stamp">checked am 2026-07-29 gegen github.com/Fission-AI/OpenSpec docs/concepts.md</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-signature icon-large"></i> Spec als Vertrag, nicht als Plan</h2>
+                <div class="lead"><p>Die Spezifikation beschreibt <strong>zugesichertes Verhalten</strong>, nicht den Weg dorthin &mdash; und eine Änderung wird als Delta dagegen geschrieben, nicht als neues Vollbild.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Behavior-Contracts</strong> statt Implementierungspläne &mdash; Anforderungen in <code>MUST</code>/<code>SHOULD</code>-Form plus <code>GIVEN … WHEN … THEN</code>-Szenarien.</li>
+                            <li><strong>Delta statt Vollbild</strong> &mdash; eine Änderung wird als <code>ADDED</code> / <code>MODIFIED</code> / <code>REMOVED</code> gegen die Truth beschrieben, nicht als neue Gesamtspezifikation.</li>
+                            <li><strong>Bewusst gate-frei</strong> &mdash; Reviews sind menschengetrieben, es gibt keine erzwingende Zustandsmaschine. Die erklärte Haltung ist „fluid over rigid".</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:10px;margin:4px auto;">
+<div class="dg-col" style="gap:4px;">
+<span class="dg-cap">die Wahrheit</span>
+<div class="dg-data" style="font-size:0.4em;padding:8px 12px;"><span><span class="lbl">specs/</span>was heute gilt</span></div>
+</div>
+<div class="dg-col" style="gap:1px;">
+<span class="dg-cap" style="text-transform:none;letter-spacing:0;font-size:0.36em;"><code>ADDED</code> <code>MODIFIED</code> <code>REMOVED</code></span>
+<i class="las la-long-arrow-alt-right dg-arr" style="font-size:1.5em;"></i>
+<i class="las la-long-arrow-alt-left dg-arr" style="font-size:1.5em;color:#6c5ce7;"></i>
+<span class="dg-cap" style="text-transform:none;letter-spacing:0;font-size:0.36em;color:#6c5ce7;">beim Archivieren zurück</span>
+</div>
+<div class="dg-col" style="gap:4px;">
+<span class="dg-cap">die Änderung</span>
+<div class="dg-data out" style="font-size:0.4em;padding:8px 12px;"><span><span class="lbl">changes/&lt;id&gt;/</span>nur das Delta</span></div>
+</div>
+</div>
+<div class="dg-legend-in"><span>rot: was nur für diese eine Änderung existiert &mdash; lila: der Rückweg</span></div>
+</div>
+                </div>
+                <div class="stamp">checked am 2026-07-21 gegen Doku</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-github icon-large"></i> GitHub Spec Kit</h2>
+                <div class="lead"><p>Ein weiterer Vertreter der <strong>artefakt-orientierten</strong> Familie: Spec-Driven Development, bei dem die Spezifikation der führende Gegenstand ist und der Code daraus abgeleitet wird.</p></div>
+                <div class="merksatz bodenkasten neutral"><i class="las la-exclamation-circle"></i> Ehrlichkeitshalber: Spec Kit ist in unserem eigenen Framework-Benchmark ausdrücklich als <strong>noch offen</strong> geführt.<br>Wir haben es <strong>nicht</strong> geprüft &mdash; also behaupten wir hier nichts darüber.</div>
+                <div class="stamp">checked am 2026-07-21 gegen Doku</div>
+            </section>
+
+            <section class="section-slide" id="s-matrix">
+                <h2><i class="las la-table"></i> Vergleichsmatrix</h2>
+                <p>Sechs Achsen statt Glaubensfragen</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-table icon-large"></i> Vergleichsmatrix statt Glaubensfragen</h2>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Achse</th>
+                <th>QRSPI / RPI</th>
+                <th>BMAD</th>
+                <th>OpenSpec</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><strong>Leitidee</strong></td><td>Phasen</td><td>Rollen</td><td>Artefakte</td></tr>
+                <tr><td><strong>Wo entsteht Alignment?</strong></td><td>Am Gate zwischen zwei Phasen &mdash; „Design fertig, 0 Code"</td><td>Im Handoff zwischen den Rollen &mdash; Planning vor Development</td><td>In der Spec-Review vor dem Merge des Deltas</td></tr>
+                <tr><td><strong>Zentrales Artefakt</strong></td><td>Der Output der jeweiligen Stufe (Research, Struktur, Plan)</td><td>Das self-contained Story-File</td><td>Die Truth-Spec plus das Delta dagegen</td></tr>
+                <tr><td><strong>Wie wird Context isoliert?</strong></td><td>Ticket-Framing in frühen Phasen bewusst weglassen</td><td>Story-File trägt allen nötigen Kontext eingebettet mit</td><td>Delta statt Vollbild &mdash; nur die Änderung ist im Blick</td></tr>
+                <tr><td><strong>Härte der Freigabe</strong></td><td>Erzwungene Gates</td><td>Abgestufte Quality-Gates (PASS / CONCERNS / FAIL / WAIVED)</td><td>Bewusst gate-frei, menschengetrieben („fluid over rigid")</td></tr>
+                <tr><td><strong>Overhead sitzt bei…</strong></td><td>…der Zahl der Stufen</td><td>…der Zahl der Rollen und Dokumente</td><td>…der Pflege der Truth-Specs</td></tr>
+                </tbody>
+                </table>
+            </section>
+
+            <section>
+                <h2><i class="las la-info-circle icon-large"></i> Wie diese Matrix zu lesen ist</h2>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Belegt</h4>
+                        <p>Zeilen 1&ndash;5 fassen zusammen, was im CGS-Benchmark zu OpenSpec, QRSPI und BMAD dokumentiert ist (RFC-223, 2026-07-01 und 2026-07-07).</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-user-edit"></i> Einschätzung</h4>
+                        <p>Zeile 6 („Overhead sitzt bei…") ist eine <strong>Ableitung aus der Leitidee</strong>, keine Aussage der Frameworks über sich selbst. Als solche kennzeichnen.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-balance-scale"></i> Bewusst <strong>nicht</strong> in der Matrix: Versionen, Kommandos, Community-Größe, „welches ist das beste".<br>Solche Zeilen veralten schneller, als man sie pflegen kann.</div>
+                <div class="stamp">checked am 2026-07-21 gegen Doku</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-cut icon-large"></i> Das Artefakt ist der Schnitt</h2>
+                <div class="lead"><p>Die drei streiten über die <strong>Form</strong> des Artefakts &mdash; aber alle benutzen es für dasselbe: den Punkt zu markieren, <strong>ab dem der bisherige Verlauf entbehrlich ist</strong>.</p></div>
+                <table class="compact" style="font-size:0.56em;">
+                <thead><tr>
+                <th>Ansatz</th>
+                <th>Zentrales Artefakt</th>
+                <th>Ab wann der Verlauf entbehrlich ist</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><strong>QRSPI</strong></td><td>Output der jeweiligen Stufe</td><td>nach jeder Stufe</td></tr>
+                <tr><td><strong>BMAD</strong></td><td><em>self-contained</em> Story-File</td><td>nach dem Handoff an die Umsetzung</td></tr>
+                <tr><td><strong>OpenSpec</strong></td><td>Truth-Spec + Delta</td><td>nach dem Merge des Deltas</td></tr>
+                <tr><td><strong>CGS</strong> &mdash; und eure Übung aus Modul 5</td><td>RFC + Ticket</td><td>nach dem Analyse-Review und nach dem Design-Gate</td></tr>
+                </tbody>
+                </table>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>„Self-contained" ist keine Stilfrage</strong>, sondern eine Kontext-Aussage: Das Story-File ist genau deshalb vollständig, damit die Umsetzung bei null anfangen kann.</li>
+                    <li><strong>Dasselbe beim Delta:</strong> es ist klein, <em>damit</em> niemand das Vollbild mitschleppen muss.</li>
+                </ol>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Wer ein Artefakt schreibt, kauft sich einen <strong>sauberen Neustart</strong>.</div>
+            </section>
+
+            <section class="section-slide" id="s-workflow">
+                <h2><i class="las la-cogs"></i> Der eigene 16&ndash;20-Schritte-Workflow</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-hard-hat icon-large"></i> Ein echter Workflow, kein Lehrbeispiel</h2>
+                <div class="lead"><p>Der tatsächlich gelebte Entwicklungs-Lebenszyklus aus einem produktiven CGS-Projekt, wörtlich aus dessen <code>CLAUDE.md</code>: <strong>15 Hauptschritte</strong> &mdash; und dazwischen <strong>acht eingeschobene</strong>.</p></div>
+                <div class="merksatz"><i class="las la-band-aid"></i> <strong>1b · 2a · 3a · 6a · 6b · 7b · 14a · 15a</strong> &mdash; das sind keine geplanten Schritte, das sind <strong>Narben</strong>.<br>Die Buchstaben verraten es: jeder markiert eine Stelle, an der etwas schiefgegangen ist und danach ein Schritt <em>dazwischen</em> musste.</div>
+<p class="small muted" style="margin-top:14px;">
+<strong>Legende für die nächsten drei Folien:</strong>
+                     <span class="gate-badge">Gate</span> Freigabe-Punkt — solange er offen ist, wird nicht weitergearbeitet.
+                     · <span class="gate-badge human">Mensch</span> ein Mensch muss ausdrücklich bestätigen; kein Agent entscheidet das.
+                </p>
+            </section>
+
+            <section>
+                <h2><i class="las la-drafting-compass icon-large"></i> Planen und designen (1&ndash;3a)</h2>
+<div class="steps">
+<div class="step"><span class="num">1</span><span class="what"><strong>Plan / Clarify</strong> — bei unklarem Scope wird nachgefragt, nicht geraten.</span></div>
+<div class="step gate"><span class="num">1b</span><span class="what"><strong>Understanding-Loop</strong> bei Eingaben ohne RFC: „Verstanden…" + „Plan…" schreiben und auf OK warten. Ersetzt die fehlende formale Abnahme.</span></div>
+<div class="step"><span class="num">2</span><span class="what"><strong>RFC oder Ticket</strong> — neue Funktion oder Architekturänderung bekommt einen RFC, ein kleiner Fix nur ein Ticket.</span></div>
+<div class="step gate"><span class="num">2a</span><span class="what"><strong>Analyse-Review + Accept</strong> (Draft <i class="las la-long-arrow-alt-right ar"></i> Accepted) — richtiges Problem? Done-Definition verifizierbar? Test-Strategie und Testdaten je Layer vorgesehen?</span></div>
+<div class="step"><span class="num">3</span><span class="what"><strong>Spec / Concept</strong> — erst die Architektur- und Domänen-Dokumente lesen, dann das Topic-Doc schreiben oder erweitern.</span></div>
+<div class="step gate"><span class="num">3a</span><span class="what"><strong>Design-Gate + Design-Review</strong> (Accepted <i class="las la-long-arrow-alt-right ar"></i> In Progress) — Design-Freigabe setzen, <strong>0 Code davor</strong>. Ohne Haken warnt das Werkzeug.</span></div>
+</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-code icon-large"></i> Bauen und prüfen (4&ndash;7b)</h2>
+<div class="steps">
+<div class="step"><span class="num">4</span><span class="what"><strong>Implement code + tests</strong> — vorher das Test-Layer-Modell und die Regeln lesen. Neue zustands-, security-, geld- oder compliance-relevante Aktion? Dann Event mitdenken.</span></div>
+<div class="step"><span class="num">5</span><span class="what"><strong>Local verify</strong> — Tests vom Repo-Root, Frontend-Tests, Compile, Build.</span></div>
+<div class="step"><span class="num">6</span><span class="what"><strong>RFC-Checkliste nachziehen</strong> — erledigte Punkte im Planungsartefakt abhaken.</span></div>
+<div class="step gate"><span class="num">6a</span><span class="what"><strong>Same-Commit-Doku-Pflicht prüfen</strong> — die geänderten Dateien gegen eine Trigger-Tabelle scannen. Jeder Treffer heißt: Doku-Update in <em>diesem</em> Commit.</span></div>
+<div class="step gate"><span class="num">6b</span><span class="what"><strong>Migration-Safety</strong>, falls Datenbank-Migrationen dabei sind — Sperrverhalten, Backfill, Rollback, Versionsnummer.</span></div>
+<div class="step"><span class="num">7</span><span class="what"><strong>Klassifizieren + Version</strong> — Feature, Bugfix oder Doc-only? Kleine Fixes werden zu <em>einem</em> Versionssprung gebündelt.</span></div>
+<div class="step gate"><span class="num">7b</span><span class="what"><strong>Self-Review (Pflicht)</strong> — feste Checkliste; bei sensiblen Bereichen zusätzlich ein Review-Subagent vor dem Commit. Übersprungen wird nur mit Begründung in der Commit-Message.</span></div>
+</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-rocket icon-large"></i> Ausliefern und schließen (8&ndash;15a)</h2>
+<div class="steps">
+<div class="step"><span class="num">8–9</span><span class="what"><strong>Commit und Push</strong> — autonom. Der Pre-Push-Hook prüft Compile und Tests, die CI ist das Sicherheitsnetz.</span></div>
+<div class="step"><span class="num">10–11</span><span class="what"><strong>Lokaler Smoke-Test (optional) und CI abwarten</strong> — die fünf Minuten Bauzeit werden zum Durchklicken genutzt.</span></div>
+<div class="step"><span class="num">12</span><span class="what"><strong>DB-Backup</strong>, falls Migrationen im Push sind.</span></div>
+<div class="step human"><span class="num">13</span><span class="what"><strong>Vor dem Deploy fragen</strong> — <span class="gate-badge human">Mensch</span> immer. Dieser Schritt ist nicht delegierbar, egal wie grün alles aussieht.</span></div>
+<div class="step"><span class="num">14</span><span class="what"><strong>Deploy + Verify</strong> — ausrollen, danach die laufende Version prüfen.</span></div>
+<div class="step gate"><span class="num">14a</span><span class="what"><strong>Operational Readiness</strong> — Vier-Punkte-Check nach dem Deploy: Scheduler/Alarm, Metrik, Fehler-Log-Muster, Betriebsdoku.</span></div>
+<div class="step gate"><span class="num">15/15a</span><span class="what"><strong>Doku nachziehen + Closeout-Review</strong> — bevor ein RFC auf „Done" geht: „Done-Definition erfüllt? Bug-Typ strukturell unmöglich?" Bei Nein bleibt er offen — offene Punkte werden <em>im RFC</em> benannt, nicht in ein Folgeticket vertagt.</span></div>
+</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-puzzle-piece icon-large"></i> Wo darin welche Philosophie steckt</h2>
+                <div class="lead"><p>Die Probe auf die Vergleichsmatrix: <strong>Jede Leitidee taucht in diesem gewachsenen Ablauf wieder auf</strong> &mdash; ohne dass jemand je ein Framework eingeführt hätte.</p></div>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Schritt im eigenen Workflow</th>
+                <th>Entspricht der Idee…</th>
+                <th>Leitidee</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>3a Design-Gate &mdash; „0 Code davor"</td><td>„Brain Surgery Moment"</td><td>Phasen</td></tr>
+                <tr><td>Research im Subagenten ohne Ticket-Framing</td><td>Context-Isolation gegen „completion bleed"</td><td>Phasen</td></tr>
+                <tr><td>Hooks und deny-Regeln statt Prosa-Regeln</td><td>„control flow, not prompts"</td><td>Phasen</td></tr>
+                <tr><td>Review-Subagenten mit je einem Output-Artefakt</td><td>Rollen-Handoff mit isoliertem Deliverable</td><td>Rollen</td></tr>
+                <tr><td>Kontext-komplette Bau-Phasen <em>(geplant, offen)</em></td><td>Self-contained Story-Files</td><td>Rollen</td></tr>
+                <tr><td>Domänen-Dokumente als Wahrheit, RFC als Delta</td><td>Truth <i class="las la-arrows-alt-h ar"></i> Delta</td><td>Artefakte</td></tr>
+                <tr><td>6a Same-Commit-Doku-Pflicht</td><td>Merge-back nach Abschluss</td><td>Artefakte</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten"><i class="las la-hands-helping"></i> Alle drei Leitideen sind da &mdash; keine davon rein.<br>Genau das ist der Normalfall in einem gewachsenen Projekt.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-seedling icon-large"></i> Gewachsene Synthese, kein Produkt</h2>
+                <div class="lead"><p>Dieser Workflow ist nicht „Framework X mit Anpassungen" &mdash; er ist entstanden, indem <strong>gegen</strong> die Frameworks geprüft wurde und dann einzelne Prinzipien übernommen wurden, das Tooling aber nicht.</p></div>
+                <div class="merksatz"><i class="las la-quote-left"></i> Der volle Aufbau ist „<strong>unsere eigene Synthese</strong> &mdash; von keinem der beiden Frameworks als Standard belegt (<strong>bewusste Design-Wette, kein Industrie-Standard</strong>)“. &mdash; RFC-223, cgsit-finance, 2026-07-01</div>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Übernommen</h4>
+                        <p>Prinzipien: Design-Gate, Context-Isolation, Truth <i class="las la-arrows-alt-h ar"></i> Delta, kontext-komplette Arbeitspakete.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Bewusst nicht übernommen</h4>
+                        <p>Fremde Ordnerstrukturen und CLIs, die volle Stufen-Pipeline, die Persona-Armada. Begründung jeweils dokumentiert.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-zeremonie">
+                <h2><i class="las la-theater-masks"></i> Prozess-Overhead &amp; Adoptionsrisiko</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-theater-masks icon-large"></i> Die <em>Zeremonie-Falle</em></h2>
+                <div class="merksatz nogo lg"><i class="las la-ban"></i> <strong>Zeremonie-Falle:</strong> Ein Prozess sammelt so viele Schritte, Gates und Pflichtdokumente an, dass die Einhaltung teurer wirkt als die Arbeit &mdash; und deshalb <strong>nur noch behauptet</strong> wird.</div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-mask"></i> Wie sie aussieht</h4>
+                        <p>Die Haken werden gesetzt, nachdem der Code schon steht. Der RFC wird rückwirkend zur Implementierung passend geschrieben. Reviews sagen reflexhaft „passt".</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-skull-crossbones"></i> Warum sie schlimmer ist als kein Prozess</h4>
+                        <p>Ein nicht gelebter Prozess erzeugt <strong>falsche Sicherheit</strong>: alle glauben, es habe jemand hingesehen &mdash; niemand hat.</p>
+                        <p><strong>Die Probe:</strong> Ein Gate, das <em>nie</em> NEIN sagt, ist kein Gate. <strong>Es ist ein Klick.</strong></p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-coins icon-large"></i> Was jeder Gate wirklich kostet</h2>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-hourglass-half"></i>Wartezeit</h4><p>Jede Freigabe, die ein Mensch geben muss, ist ein potenzieller Halbtag Liegezeit.</p></div>
+                    <div class="card"><h4><i class="las la-file-alt"></i>Schreibarbeit</h4><p>Jedes Pflichtartefakt muss geschrieben <em>und</em> aktuell gehalten werden.</p></div>
+                    <div class="card"><h4><i class="las la-brain"></i>Kognitive Last</h4><p>Wer den Ablauf nicht im Kopf hat, macht ihn falsch oder gar nicht.</p></div>
+                    <div class="card"><h4><i class="las la-user-slash"></i>Adoptionsrisiko</h4><p>Je größer die Hürde, desto größer die Versuchung, „nur diesmal" daran vorbeizuarbeiten.</p></div>
+                </div>
+                <div class="merksatz tipp"><i class="las la-lightbulb"></i> Die Gegenmaßnahme ist nicht „weniger Prozess", sondern <strong>Zeremonie an Auslösern skalieren</strong>: der volle Ablauf greift bei riskanten Änderungen &mdash; Geld, Datenschutz, Migration, mandantenübergreifende Daten.<br>Ein Tippfehler-Fix läuft ohne.</div>
+                <div class="incident">
+                    <span class="datum">Belegt</span>
+                    Der CGS-Workflow formuliert genau diese Schwelle selbst: Pflicht-Reviews nur bei sensiblen Auslösern &mdash; „für 1 Architekt + Claude darf nicht jeder Kleinkram-RFC ein 3-Gate-Marathon werden“.
+                    <span class="lehre">Ein Prozess braucht eine Aus-Schaltung, sonst schaltet ihn das Team aus.</span>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-band-aid icon-large"></i> Regeln aus Schmerz, nicht aus Prinzip</h2>
+                <div class="lead"><p>Das stärkste Gegenargument zur Zeremonie-Falle: Im CGS-Workflow hat <strong>jede Regel einen datierten Auslöser</strong> &mdash; sie steht nicht da, weil sie gut klingt.</p></div>
+                <div class="incident">
+                    <span class="datum">RFC-184 <i class="las la-long-arrow-alt-right ar"></i> Bug #177</span>
+                    Eine halb implementierte Architektur führte zu einem Datenschutz-Fehler.
+                    <span class="lehre">Daraus entstand das Design-Gate (Schritt 3a): Design freigegeben, 0 Code davor.</span>
+                </div>
+                <div class="incident">
+                    <span class="datum">2026-05-14</span>
+                    Ein veraltetes Domänen-Dokument war die Ursache eines Produktionsfehlers &mdash; das Doku-Update war als Folgeaufgabe geplant und nie passiert: „the follow-up never happens and the doc rots within weeks“.
+                    <span class="lehre">Daraus entstand die Same-Commit-Doku-Pflicht (Schritt 6a).</span>
+                </div>
+                <div class="incident">
+                    <span class="datum">2026-05-18</span>
+                    Ein neues Dokument wurde von Grund auf geschrieben, obwohl ein bestehendes 600-Zeilen-Dokument das Thema bereits abdeckte &mdash; niemand hatte es geöffnet.
+                    <span class="lehre">Daraus entstand die Doc-Discipline: erst greppen, dann erweitern statt duplizieren.</span>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-history"></i> Deshalb heißen die Schritte 1b, 2a, 3a, 6a, 6b, 7b, 14a, 15a: Es sind <strong>eingeschobene</strong> Schritte.<br>Die Nummerierung ist die Unfallgeschichte des Projekts.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-map-signs icon-large"></i> Wie man daraus etwas einführt</h2>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Nicht das Framework kopieren, die Leitidee wählen</strong> &mdash; braucht euer Problem Reihenfolge, Arbeitsteilung oder eine gepflegte Wahrheit?</li>
+                    <li><strong>Mit einem Gate anfangen</strong> &mdash; in der Praxis fast immer das gleiche: Alignment vor Code. Alles andere kann folgen.</li>
+                    <li><strong>Auslöser definieren, nicht Pflicht für alles</strong> &mdash; wann greift der volle Ablauf, wann reicht ein Ticket?</li>
+                    <li><strong>Mechanisieren, was mechanisierbar ist</strong> &mdash; eine Regel, die ein Hook prüft, driftet nicht: „control flow, not prompts".</li>
+                    <li><strong>Jede neue Regel bekommt ihren Auslöser ins Dokument</strong> &mdash; Datum und Vorfall dazu, sonst fehlt in einem Jahr die Begründung.</li>
+                </ol>
+            </section>
+
+            <section>
+                <h2><i class="las la-flag-checkered icon-large"></i> Modul 6 in vier Sätzen</h2>
+                <ol class="punkte" style="max-width:88%;">
+                    <li>Alle Workflow-Frameworks antworten auf <strong>dieselben zwei Eigenschaften</strong> aus Modul 1 &mdash; stateless und nicht-deterministisch &mdash; mit <strong>denselben drei Bausteinen</strong>: Alignment, Artefakte, isolierter Context.</li>
+                    <li>Sie unterscheiden sich in der <strong>Leitidee</strong>: Phasen (QRSPI/RPI), Rollen (BMAD), Artefakte (OpenSpec).</li>
+                    <li>Ein realer Workflow ist meist eine <strong>Synthese</strong> aus allen dreien &mdash; und darf das auch ehrlich so nennen.</li>
+                    <li>Jeder Gate kostet. Wer die <strong>Zeremonie-Falle</strong> vermeiden will, skaliert Zeremonie an Auslösern und begründet jede Regel mit einem echten Vorfall.</li>
+                </ol>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Die Frage ist nie „welches Framework ist das beste", sondern <strong>„welche Struktur hält mein Team durch, und wo darf sie fehlen"</strong>.</div>
+            </section>
+
+            <section id="s-uebung">
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 6 &mdash; Begründet entscheiden</h2>
+<div class="uebung">
+<h3><i class="las la-tasks"></i> Aufgabe</h3>
+<p>Wählt für jeden der drei Projekttypen ein <strong>Vorgehen</strong> —
+                    eine der drei Leitideen oder eine benannte Mischung:</p>
+<div class="steps" style="max-width:100%;margin:8px 0;">
+<div class="step"><span class="num">A</span><span class="what"><strong>Greenfield-Produkt</strong> — neues Team, nichts existiert, Fachlichkeit noch unscharf.</span></div>
+<div class="step"><span class="num">B</span><span class="what"><strong>Legacy-Wartung mit Altlasten</strong> — gewachsener Code, kaum Doku, produktive Kunden.</span></div>
+<div class="step"><span class="num">C</span><span class="what"><strong>Kleines internes Tool</strong> — ein bis zwei Entwickler, geringes Risiko, schnelle Änderungen.</span></div>
+</div>
+<div class="ziel">
+<strong>Verifizierbares Ergebnis:</strong> Drei Entscheidungen mit je
+                        <strong>zwei Sätzen Begründung</strong>, die sich ausdrücklich auf die
+                        <strong>Achsen der Vergleichsmatrix</strong> beziehen — mindestens
+                        <em>„wo entsteht Alignment"</em>, <em>„zentrales Artefakt"</em> und
+                        <em>„wo sitzt der Overhead"</em>. Eine Begründung ohne Achsenbezug zählt nicht.
+                    </div>
+</div>
+<p class="small muted">Dauer ca. 20 Minuten · Zweiergruppen, danach Auflösung im Plenum</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-check-double icon-large"></i> Auflösung Übung 6</h2>
+                <div class="lead"><p>Es gibt keine richtige Wahl &mdash; aber es gibt <strong>tragende</strong> und <strong>nicht tragende Begründungen</strong>.<br>Das sind die Muster, die fast immer auftauchen.</p></div>
+                <table class="compact" style="font-size:0.56em;">
+                <thead><tr>
+                <th>Typ</th>
+                <th>Was meist gewählt wird &mdash; und das tragende Argument</th>
+                <th>Der Preis</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><strong>A</strong> Greenfield</td><td>Umstritten, und das ist der Lerneffekt: <strong>keine Altlasten, aber auch keine Konventionen.</strong> Wer Rollen wählt, will Alignment im Team; wer Phasen wählt, will die unscharfe Fachlichkeit zuerst schärfen.</td><td>Prozess für ein Produkt, das sich noch dreht &mdash; jede Festlegung kann Ballast werden.</td></tr>
+                <tr><td><strong>B</strong> Legacy</td><td>Fast immer das <strong>Artefakt-Argument</strong>: Die Wahrheit steht nirgends, also muss sie erst hergestellt werden. Ohne geschriebene Spezifikation rät der Agent die Altlast mit.</td><td>Das Schreiben der Wahrheit kostet, bevor es nützt.</td></tr>
+                <tr><td><strong>C</strong> Kleines Tool</td><td>Fast immer das <strong>Overhead-Argument</strong>: Bei zwei Entwickler:innen ist jedes Gate ein reiner Verlust. „Kein Prozess" ist hier eine <em>gültige</em> Antwort.</td><td>Kein Artefakt heißt: kein Gedächtnis, wenn jemand geht oder das Tool wächst.</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> <strong>Wann wird C zu B?</strong> In dem Moment, in dem jemand die Entscheidungen <em>nicht mehr im Kopf hat</em> &mdash; ein zweites Team, ein Jahr Pause, eine erste externe Nutzerin.<br>Das Signal ist nicht die Codegröße, sondern die <strong>erste Rückfrage, die niemand aus dem Gedächtnis beantworten kann</strong>.</div>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Modul 6 &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

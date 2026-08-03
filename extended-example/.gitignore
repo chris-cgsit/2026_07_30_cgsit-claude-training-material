@@ -1,0 +1,10 @@
+target/
+__pycache__/
+*.pyc
+
+# Wird von den SubagentStart/Stop-Hooks geschrieben
+data/lifecycle.log
+# Wird vom Skill drafting-release-notes geschrieben
+RELEASE-NOTES.md
+# Laufzeitlogs
+*.log

@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-tools" style="color:rgba(255,255,255,0.6);"></i> Modul 4 — Praktische Arbeit mit Claude Code</title>
+    <!-- GENERIERT aus slides-src/modul-04-praktische-arbeit/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+    <style>
+.budget { display:flex; height:26px; max-width:88%; margin:16px auto 6px auto; border:1px solid #cfd6dd; border-radius:4px; overflow:hidden; font-size:0.4em; }
+        .budget span { display:flex; align-items:center; justify-content:center; color:#fff; white-space:nowrap; }
+    </style>
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-tools" style="color:rgba(255,255,255,0.6);"></i> Modul 4 &middot; Praktische Arbeit mit Claude Code &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-tools" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-tools" style="color:rgba(255,255,255,0.6);"></i> Modul 4</h1>
+                <h2>Praktische Arbeit mit Claude Code</h2>
+                <p>Tag 2 · ca. 105 Minuten</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-iterativ"><span class="num">1</span><span class="what"><strong>Iterative Workflows</strong> — der tägliche Zyklus und sein Zuschnitt</span></a>
+                    <a class="step toc-link" href="#/s-review"><span class="num">2</span><span class="what"><strong>Self-Check, Review Loops &amp; Human in the Loop</strong> — was der Agent prüft, wo der Mensch hingehört</span></a>
+                    <a class="step toc-link" href="#/s-approvals"><span class="num">3</span><span class="what"><strong>Approvals &amp; Approval Fatigue</strong> — Permissions bewusst statt reflexhaft, auto-Modus</span></a>
+                    <a class="step toc-link" href="#/s-verifiable"><span class="num">4</span><span class="what"><strong>Verifiable Outputs</strong> — beendet ist nicht abgeschlossen</span></a>
+                    <a class="step toc-link" href="#/s-longrunning"><span class="num">5</span><span class="what"><strong>Long-running &amp; Recurring Tasks</strong> — lange Läufe und wiederkehrende Prüfungen</span></a>
+                    <a class="step toc-link" href="#/s-session"><span class="num">6</span><span class="what"><strong>Session &amp; Context-Lebenszyklus</strong> — <code>/clear</code>, <code>/compact</code>, Handoff, Caching</span></a>
+                    <a class="step toc-link" href="#/s-daily"><span class="num">7</span><span class="what"><strong>Daily AI Usage</strong> — ein realistischer Arbeitstag, dann die Zusammenfassung</span></a>
+                    <a class="step toc-link gate" href="#/s-uebung"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Übung 4</strong> — über einen Context-Reset hinweg</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-bullseye icon-large"></i> Lernziel Modul 4</h2>
+                <div class="lead"><p>Der Teilnehmer beherrscht den täglichen <strong>iterativen Arbeitszyklus</strong> inkl. <strong>Review-Loops</strong>, <strong>Approvals</strong> und <strong>Session-Management</strong>.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>In kleinen Schritten arbeiten</strong> &mdash; ein iterativer Zyklus statt einem Riesen-Auftrag; jeder Schritt bleibt überprüfbar (Verifiable Outputs).</li>
+                    <li><strong>Jeden Schritt abnehmen</strong> &mdash; Review-Loops und Approvals bewusst setzen (Human in the Loop) und merken, wann ständiges Bestätigen zur „Approval Fatigue" wird.</li>
+                    <li><strong>Die Session bewusst führen</strong> &mdash; <code>--continue</code>/<code>--resume</code>, <code>/compact</code>/<code>/clear</code>, Token-Budget und Prompt-Caching im Blick.</li>
+                </ol>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> „Beherrscht" heißt hier <strong>Bedienkompetenz</strong>, nicht nur Verständnis &mdash; deshalb ist Modul 4 das mit dem höchsten Live-Demo-Anteil.</div>
+            </section>
+
+            <section class="section-slide" id="s-iterativ">
+                <h2><i class="las la-sync-alt"></i> Iterative Workflows</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-sync-alt icon-large"></i> Der tägliche Zyklus</h2>
+                <div class="lead"><p>Die Schleife selbst kennt ihr aus dem Chat.<br>Geändert hat sich, <strong>was am Ende herauskommt</strong>: kein Text zum Überfliegen, sondern ein <strong>Artefakt</strong> (Datei, Test, RFC) &mdash; und das kostet <strong>Prüfzeit statt Lesezeit</strong>.</p></div>
+<div class="dg-wrap" style="max-width:90%;margin:12px auto;">
+<div class="dg-loop" style="justify-content:center;">
+<span class="loop-badge">eine Iteration — bis es passt</span>
+<div class="dg-col">
+<span class="dg-cap">Daten</span>
+<div class="dg-data"><span>Prompt<span class="lbl">was du willst</span></span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Prozess</span>
+<div class="dg-proc"><i class="las la-robot"></i>Claude arbeitet<span class="sub">Code · Diff · Testlauf</span></div>
+</div>
+<i class="las la-arrow-right dg-arr"></i>
+<div class="dg-col">
+<span class="dg-cap">Daten</span>
+<div class="dg-data out" style="margin-bottom:6px;"><span>Artefakt<span class="lbl">RFC · Java · Test</span></span></div>
+<div class="dg-data out"><span>Antwort<span class="lbl">was gemacht wurde</span></span></div>
+</div>
+</div>
+<div class="dg-loop-back"><i class="las la-undo"></i> passt <strong>nicht</strong>? — Refinement-Prompt <i class="las la-long-arrow-alt-right ar"></i> zurück zum Anfang  ·  passt? — fertig</div>
+<div class="dg-legend-in">
+<span><span class="sw" style="width:16px;height:8px;background:#0f3460;border-radius:2px;"></span>Prozess</span>
+<span><span class="sw" style="width:16px;height:8px;background:#eef3f8;border:1.5px solid #9db4d6;transform:skewX(-14deg);"></span>Daten</span>
+</div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-ruler-horizontal"></i> <strong>Die richtige Iterationsgröße:</strong><br> a) Ergebnis in <strong>2 Minuten</strong> beurteilbar &mdash; genau richtig.<br> b) Dauert es länger &mdash; zu großer Schritt, <strong>zu viel des Guten</strong> (aufteilen).</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-cut icon-large"></i> Zuschnitt einer Iteration</h2>
+                <div class="lead"><p>Zwei Hebel machen einen Schritt <strong>abnehmbar</strong>: der <strong>Zuschnitt</strong> bestimmt die <strong>Größe</strong>, die <strong>Formulierung</strong> nennt die konkreten <strong>Abnahmebedingungen</strong>.</p></div>
+                <div class="duo">
+<div>
+<div class="prompt bad" style="font-size:0.42em;max-width:100%;margin:0 0 8px;">
+<span class="prompt-label"><i class="las la-times-circle"></i> Zu groß — nicht abnehmbar</span>Implement booking cancellation for the seminar API.</div>
+<div class="prompt good" style="font-size:0.42em;max-width:100%;margin:0;">
+<span class="prompt-label"><i class="las la-check-circle"></i> Eine Iteration — abnehmbar</span>Add a failing test for cancelling a booking that is
+already cancelled. It must expect HTTP 409 and the
+message "booking already cancelled".
+Do not touch BookingService yet.
+Run `mvn test -Dtest=BookingCancelTest` and show
+me the failure output.</div>
+</div>
+<div class="small">
+<p style="margin:0 0 4px;"><strong>Ein abnehmbarer Zuschnitt nennt drei der fünf Bausteine (Modul 3):</strong></p>
+<ol class="punkte">
+<li><strong>Was genau</strong> — das <em>Ziel</em>, klein gehalten (ein Test, kein ganzes Feature).</li>
+<li><strong>Was ausdrücklich nicht</strong> — die <em>Randbedingung</em>: „Do not touch BookingService yet".</li>
+<li><strong>Woran man Fertig sieht</strong> — das <em>Abnahmekriterium</em>: HTTP 409, Test-Output.</li>
+</ol>
+<p class="small" style="margin-top:8px;"><i class="las la-copy"></i> Kopierfertig: <a href="../99a-vorlagen/#/s-prompts">Anhang · Vorlagen</a></p>
+</div>
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-review">
+                <h2><i class="las la-clipboard-check"></i> AI Self-Check, Review Loops &amp; Human in the Loop</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-robot icon-large"></i> Was der Agent selbst prüfen kann</h2>
+                <div class="lead"><p>Vier Selbstprüfungen, absteigend nach <strong>Objektivität</strong>.<br>Die ersten drei nutzt jeder; der stärkste Hebel ist der vierte &mdash; und er fehlt in der Praxis fast immer.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Kompilieren und Tests laufen lassen</strong> &mdash; der objektivste Self-Check überhaupt: das Ergebnis kommt nicht vom Modell.</li>
+                    <li><strong>Den eigenen Diff nochmal lesen</strong> &mdash; „Read your own diff and list anything that doesn't belong" findet erstaunlich viel: Debug-Ausgaben, halbe Umbenennungen, vergessene TODOs.</li>
+                    <li><strong>Gegen eine Checkliste prüfen</strong> &mdash; eine Liste im Repo schlägt eine Liste im Kopf: sie ist bei jedem Lauf dieselbe.</li>
+                    <li><strong>Einen frischen Reviewer ansetzen</strong> &mdash; ein Subagent <strong>ohne die Vorgeschichte</strong> sieht den Code, nicht die Begründung dafür. Er ist nicht auf die Lösung eingeschworen, weil er sie nicht mitentwickelt hat (Modul 8).</li>
+                </ol>
+                <div class="merksatz bodenkasten nogo"><i class="las la-ban"></i> Grenze aller vier: Wer den Code geschrieben hat, hat auch die <strong>Annahme</strong> geschrieben, unter der er richtig aussieht.<br>Selbstprüfung findet Schlampigkeit &mdash; nicht Missverständnisse.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-check icon-large"></i> Definierte Punkte statt permanenter Kontrolle</h2>
+                <div class="lead"><p>„Human in the Loop" heißt <strong>nicht</strong> danebensitzen und zusehen &mdash; wer dauernd zusieht, hat keinen Produktivitätsgewinn <em>und</em> wird trotzdem unaufmerksam.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Vor dem Losgehen</strong> &mdash; ist das überhaupt die richtige Aufgabe? Der teuerste Fehler ist der perfekt umgesetzte falsche Plan.</li>
+                            <li><strong>Beim Abbiegen</strong> &mdash; der Agent nimmt einen Weg, den ihr nicht wolltet. Sofort stoppen, nicht „mal schauen, wo der Agent rauskommt".</li>
+                            <li><strong>Vor dem Wirksamwerden</strong> &mdash; Commit, Push, Deploy, Migration, Datenlöschung. Alles, was außerhalb eures Rechners Folgen hat.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg vert compact" style="gap:2px;margin:0 auto;">
+<div class="dg-gate human" style="max-width:170px;"><i class="las la-map-signs"></i>vor dem Losgehen</div>
+<i class="las la-arrow-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-proc" style="min-width:172px;padding:7px 12px;font-size:0.42em;">der Agent arbeitet</div>
+<i class="las la-arrow-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-gate human" style="max-width:170px;"><i class="las la-hand-paper"></i>beim Abbiegen</div>
+<i class="las la-arrow-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-proc" style="min-width:172px;padding:7px 12px;font-size:0.42em;">der Agent arbeitet weiter</div>
+<i class="las la-arrow-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-gate human" style="max-width:170px;"><i class="las la-stamp"></i>vor dem Wirksamwerden</div>
+<i class="las la-arrow-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-data" style="font-size:0.4em;padding:5px 12px;"><span>Commit &middot; Push &middot; Deploy</span></div>
+</div>
+<div class="dg-legend-in"><span>orange: hier steht ein Mensch &mdash; dazwischen nicht</span></div>
+</div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-balance-scale"></i> Dazwischen darf der Agent arbeiten.<br>In Modul 5 werden aus diesen drei Punkten formale <strong>Gates</strong> &mdash; dieselben Stellen, nur aufgeschrieben.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-code icon-large"></i> Den Diff lesen &mdash; die Mindestpflicht</h2>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Was nicht reicht</h4>
+                        <p>„Tests sind grün, passt."</p>
+                        <p>Die Zusammenfassung des Agenten lesen statt den Diff.</p>
+                        <p>400 geänderte Zeilen durchscrollen und nicken.</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Was reicht</h4>
+                        <p>Jede geänderte Datei einmal angesehen &mdash; <em>warum</em> ist sie geändert?</p>
+                        <p>Jede Datei, die euch überrascht, ist ein Fund.</p>
+                        <p>Änderungen, die nicht zur Aufgabe gehören, gehören raus.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-search"></i> Die Zusammenfassung des Agenten ist <strong>generierter Text über den Code</strong>, nicht der Code.<br>Beides klingt gleich überzeugend (Modul 1).</div>
+            </section>
+
+            <section class="section-slide" id="s-approvals">
+                <h2><i class="las la-shield-alt"></i> Approvals &amp; Approval Fatigue</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-shield-alt icon-large"></i> Permissions sind eine Vertrauensgrenze</h2>
+                <div class="lead"><p>Bevor der Agent ein Werkzeug benutzt, entscheidet eine Regel: <strong>erlaubt</strong>, <strong>nachfragen</strong> oder <strong>verboten</strong>.</p></div>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-check"></i>allow</h4><p>Läuft ohne Rückfrage. Für alles Harmlose und Häufige: lesen, suchen, Tests laufen lassen.</p></div>
+                    <div class="card"><h4><i class="las la-question"></i>ask</h4><p>Der Standardfall. Der Agent hält an und fragt &mdash; das ist die Voreinstellung für Unbekanntes.</p></div>
+                    <div class="card"><h4><i class="las la-ban"></i>deny</h4><p>Wird gar nicht erst angeboten. Für alles, was ihr <strong>nie</strong> bestätigen wollt.</p></div>
+                </div>
+                <div class="merksatz bodenkasten tool"><i class="las la-tools"></i> Die Regeln liegen als Konfiguration <strong>im Repo</strong> &mdash; damit sind sie versioniert, reviewbar und für das ganze Team gleich (Modul 10).</div>
+                <div class="stamp">checked am 2026-07-21 gegen claude --help</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-tired icon-large"></i> Approval Fatigue</h2>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Was tatsächlich passiert</h4>
+                        <p>Minute 1&ndash;5: jede Rückfrage wird gelesen.</p>
+                        <p>Minute 5&ndash;20: überflogen.</p>
+                        <p>Ab Minute 20: <strong>Enter, Enter, Enter.</strong></p>
+                        <p>Die Rückfrage, auf die es ankam, war Nummer 47.</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Die Gegenmaßnahme</h4>
+                        <p>Die Zahl der Rückfragen so weit senken, dass jede einzelne wieder <strong>Aufmerksamkeit verdient</strong>.</p>
+                        <p>Das Harmlose freigeben, das Gefährliche <strong>verbieten</strong> &mdash; nicht abfragen.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo"><i class="las la-ban"></i> Wer alles einzeln bestätigen muss, bestätigt nach 20 Minuten blind.<br>Das ist <strong>gefährlicher</strong> als weniger Rückfragen &mdash; weil es sich sicher anfühlt.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-magic icon-large"></i> Wege aus der Rückfrage-Flut</h2>
+                <div class="lead"><p>Weniger Rückfragen bekommt ihr auf drei Arten &mdash; und sie unterscheiden sich darin, <strong>wer die Entscheidung trifft</strong>.</p></div>
+<div class="dg-wrap">
+<div class="layers" style="width:96%;">
+<div class="tool"><code>/permissions</code><br/>Regeln vorab</div>
+<div class="lay" style="min-width:268px;padding:7px 16px;"><b>ihr entscheidet, einmal</b><span>schriftlich und nachlesbar</span></div>
+<div class="acc">Harmloses erlauben, Gefährliches verbieten &mdash; der Standardweg</div>
+<div class="tool"><code>acceptEdits</code></div>
+<div class="lay" style="min-width:268px;padding:7px 16px;"><b>ihr entscheidet, pro Diff</b><span>nur Dateien; Befehle fragen weiter</span></div>
+<div class="acc">gut, solange ihr ohnehin jeden Diff lest</div>
+<div class="tool"><code>auto</code>-Modus</div>
+<div class="lay" style="min-width:268px;padding:7px 16px;background:#5b6b85;"><b>ein Klassifikator entscheidet</b><span>prüft im Hintergrund, statt zu fragen</span></div>
+<div class="acc" style="color:#8a6d1f;">bequem &mdash; aber die Entscheidung ist nicht mehr nachlesbar</div>
+<div class="tool"><code>bypassPermissions</code></div>
+<div class="lay" style="min-width:268px;padding:7px 16px;background:#c0392b;"><b>niemand entscheidet</b><span>kein Weg aus der Flut, sondern der Verzicht auf die Grenze</span></div>
+<div class="acc" style="color:#7a2233;">Modul 9</div>
+</div>
+<div class="dg-legend-in"><span>von oben nach unten wandert die Entscheidung von euch weg</span></div>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Regeln sind <strong>Entscheidungen</strong>, die stehen bleiben; ein Klassifikator ist eine <strong>Einschätzung</strong> pro Fall.<br>Für alles, was <em>unumkehrbar</em> ist, wollt ihr die Entscheidung &mdash; nicht die Einschätzung.</div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/permission-modes</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-ban icon-large"></i> Echtes Beispiel: das Gefährliche verbieten</h2>
+                <div class="lead"><p>Ausschnitt aus einem produktiv genutzten Projekt (<code>cgsit-finance</code>) &mdash; <code>.claude/settings.json</code>.</p></div>
+<div class="codeblock" style="font-size:0.46em;max-width:72%;">
+                    {<br/>
+                      <span class="k">"permissions"</span>: {<br/>
+                        <span class="k">"allow"</span>: [ <span class="s">"Read(**)"</span>, <span class="s">"Write(**)"</span>, <span class="s">"Bash(**)"</span> ],<br/>
+                        <span class="k">"deny"</span>: [<br/>
+                          <span class="hl">"Bash(rm -rf /)"</span>,<br/>
+                          <span class="hl">"Bash(git push --force *)"</span>,<br/>
+                          <span class="s">"Bash(git reset --hard*)"</span>,<br/>
+                          <span class="s">"Bash(git clean -fd*)"</span>,<br/>
+                          <span class="s">"Bash(docker compose down -v*)"</span>,<br/>
+                          <span class="s">"Bash(*DROP TABLE*)"</span>,<br/>
+                          <span class="s">"Bash(aws rds delete-db-instance*)"</span>,<br/>
+                          <span class="s">"Bash(aws s3 rm*--recursive*)"</span>,<br/>
+                          <span class="s">"Bash(*pastebin*)"</span>, <span class="s">"Bash(*transfer.sh*)"</span><br/>
+                        ]<br/>
+                      }<br/>
+                    }
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Breit erlauben, <strong>gezielt verbieten</strong>.<br>Die deny-Liste ist kurz, lesbar und beantwortet die Frage: „Was darf hier nie passieren?"</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-traffic-light icon-large"></i> Die Grenze schriftlich ziehen</h2>
+                <div class="lead"><p>„Push &amp; Deploy Policy" aus <code>CLAUDE.md</code> desselben Projekts.</p></div>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Aktion</th>
+                <th>Regelung</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>Lokale Builds, Tests, Commits</td><td><i class="las la-check ok"></i> autonom, keine Rückfrage</td></tr>
+                <tr><td>CI-Status abfragen, Logs lesen, Backups ziehen</td><td><i class="las la-check ok"></i> autonom, nur ankündigen</td></tr>
+                <tr><td><code>git push origin main</code></td><td><i class="las la-check ok"></i> autonom, wenn Commits fertig sind</td></tr>
+                <tr><td><code>git push --no-verify</code> (Hook übergehen)</td><td><i class="las la-question warn"></i> vorher fragen</td></tr>
+                <tr><td>Deploy auf Produktion</td><td><i class="las la-hand-paper warn"></i> <strong>immer</strong> fragen</td></tr>
+                <tr><td><code>git push --force</code>, alles Destruktive</td><td><i class="las la-hand-paper warn"></i> <strong>immer</strong> fragen</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten"><i class="las la-file-signature"></i> Die Entscheidung fällt <strong>einmal</strong> &mdash; nicht bei jeder Rückfrage neu.</div>
+            </section>
+
+            <section class="section-slide" id="s-verifiable">
+                <h2><i class="las la-check-double"></i> Verifiable Outputs</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-check-double icon-large"></i> Beendet ist nicht abgeschlossen</h2>
+                <div class="lead"><p>Beide Sätze heißen „fertig" &mdash; aber sie kommen aus <strong>verschiedenen Quellen</strong>, und nur eine davon ist überprüfbar.</p></div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:34px;margin:10px auto;align-items:flex-start;">
+<div class="dg-col" style="gap:5px;">
+<span class="dg-cap">beendet</span>
+<div class="dg-proc" style="min-width:150px;">der Agent<span class="sub">hört auf zu arbeiten</span></div>
+<i class="las la-arrow-down dg-arr"></i>
+<div class="dg-data out" style="font-size:0.46em;padding:7px 16px;"><span>&bdquo;Done&ldquo;</span></div>
+<span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;max-width:190px;text-align:center;">eine Aussage des Modells<br/><strong>über sich selbst</strong></span>
+</div>
+<div class="dg-col" style="gap:5px;">
+<span class="dg-cap">abgeschlossen</span>
+<div class="dg-proc" style="min-width:150px;">der Agent<span class="sub">liefert einen Stand ab</span></div>
+<i class="las la-arrow-down dg-arr"></i>
+<div class="dg-proc" style="min-width:150px;padding:7px 12px;font-size:0.42em;background:#5b6b85;">Test &middot; Build &middot; Endpoint</div>
+<i class="las la-arrow-down dg-arr"></i>
+<div class="dg-data" style="font-size:0.46em;padding:7px 16px;border-color:#27ae60;background:#eefaf3;"><span>grün</span></div>
+<span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:400;max-width:190px;text-align:center;">eine Aussage der Welt<br/><strong>über den Code</strong></span>
+</div>
+</div>
+<div class="dg-legend-in"><span>links urteilt der Beurteilte selbst</span></div>
+</div>
+                <div class="merksatz"><i class="las la-anchor"></i> Ohne objektives Abnahmekriterium ist eine Agentenaufgabe <strong>nicht abgeschlossen, sondern nur beendet</strong>.</div>
+<p class="small muted" style="margin-top:6px;">
+                    Modul 1: Der Weg ist nicht-deterministisch — also darf nur das
+                    <em>Ergebnis</em> das Abnahmekriterium sein, nie der Weg dorthin.
+                </p>
+            </section>
+
+            <section>
+                <h2><i class="las la-vial icon-large"></i> Das Abnahmekriterium gehört in den Prompt</h2>
+                <div class="cards" style="grid-template-columns:repeat(3,1fr);">
+                    <div class="card"><h4><i class="las la-vial"></i>Ein Test</h4><p>Der stärkste Kandidat &mdash; und der einzige, der beim nächsten Mal automatisch wieder prüft.</p></div>
+                    <div class="card"><h4><i class="las la-hammer"></i>Ein Build</h4><p>Kompiliert, verlinkt, gepackt. Fängt halluzinierte APIs sofort ab.</p></div>
+                    <div class="card"><h4><i class="las la-plug"></i>Ein laufender Endpoint</h4><p><code>curl</code> gegen die gestartete Anwendung: erwarteter Status, erwartete Antwort.</p></div>
+                    <div class="card"><h4><i class="las la-file-code"></i>Ein gelesener Diff</h4><p>Schwächer, aber legitim &mdash; und für Doku oder Konfiguration oft das einzig Mögliche.</p></div>
+                    <div class="card"><h4><i class="las la-search"></i>Eine Suche mit Erwartung</h4><p>„<code>grep</code> auf das alte Symbol liefert null Treffer" &mdash; perfekt für Aufräumarbeiten.</p></div>
+                    <div class="card"><h4><i class="las la-times-circle"></i>Nicht geeignet</h4><p>„Sieht gut aus." &mdash; „Der Agent sagt, es funktioniert." &mdash; „Keine Fehlermeldung."</p></div>
+                </div>
+<div class="prompt good" style="font-size:0.44em;">
+<span class="prompt-label"><i class="las la-check-circle"></i> Kriterium in den Auftrag schreiben</span>
+Done when: `mvn test -Dtest=BookingCancelTest` passes,
+`mvn clean compile` is green, and `git diff --stat` touches
+only BookingService.java and its test. Show me all three outputs.
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-longrunning">
+                <h2><i class="las la-hourglass-half"></i> Long-running &amp; Recurring Tasks</h2>
+                <p>Was passiert, wenn niemand zusieht</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-hourglass-half icon-large"></i> Long-running &amp; Recurring Tasks</h2>
+<div class="split">
+<div>
+<h4><i class="las la-hourglass-half"></i> Long-running</h4>
+<p>Große Migration, Testsuite nachrüsten, Abhängigkeiten heben.
+                        Läuft lange, produziert viel.</p>
+<p><strong>Regeln:</strong> in Etappen mit eigenem Abnahmekriterium
+                        zerlegen · Zwischenstand ins Repo schreiben, nicht in die Session
+                        · laute Ausgaben (Test-Logs, Builds) in einen Subagenten auslagern.</p>
+<p><strong>Ohne offenes Fenster:</strong> <code>claude --bg</code> startet neu,
+                        <code>/bg</code> verschiebt die laufende Sitzung, <code>/fork</code> dupliziert sie.
+                        Verwaltet wird alles mit <code>claude agents</code>.</p>
+<p><strong>Vorsicht:</strong> der <strong>Freigabe-Modus wandert mit</strong>. Wer
+                        vorher auf <code>acceptEdits</code> geschaltet hat, lässt die Sitzung
+                        unbeaufsichtigt so weiterarbeiten.</p>
+</div>
+<div>
+<h4><i class="las la-redo"></i> Recurring</h4>
+<p>Immer gleich, immer wieder: Security-Review vor dem Release,
+                        Doku-Abgleich, Abhängigkeits-Check.</p>
+<p><strong>Regeln:</strong> nicht jedes Mal neu formulieren —
+                        als Command oder Skill ins Repo legen (Modul 8) und, wo möglich,
+                        in die CI hängen (Modul 9).</p>
+<p><strong>Zwei Taktgeber:</strong> <code>/loop 5m /befehl</code> wiederholt
+                        <em>lokal</em> in dieser Sitzung; <code>/schedule</code> legt einen
+                        <em>entfernten</em> Agenten auf Cron-Basis an.</p>
+</div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-database"></i> Ein langer Lauf ist vor allem ein <strong>Kontext-Problem</strong>: Die Session, in der er endet, ist nicht mehr die, in der er begann.</div>
+                <div class="stamp">checked am 2026-07-27 gegen CLI 2.1.220 (<code>--bg</code>, <code>claude agents</code>)</div>
+            </section>
+
+            <section class="section-slide" id="s-session">
+                <h2><i class="las la-recycle"></i> Session &amp; Context-Lebenszyklus</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-battery-half icon-large"></i> Die Session ist ein Budget</h2>
+                <div class="lead"><p>Aus Modul 1: Sessions <strong>wachsen nur</strong> &mdash; Systemprompt, <code>CLAUDE.md</code>, jede gelesene Datei und jede Testausgabe bleiben drin und fahren bei jedem weiteren Schritt mit.</p></div>
+<div class="budget">
+<span style="flex:1.2;background:#5489BF;">System + CLAUDE.md</span>
+<span style="flex:2.2;background:#6c5ce7;">gelesene Dateien</span>
+<span style="flex:2.6;background:#e67e22;">Tool-Ausgaben, Tests, Logs</span>
+<span style="flex:1.4;background:#e94560;">Verlauf</span>
+<span style="flex:2.6;background:#dfe4ea;color:#666;">frei</span>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-eye"></i> Wer den Füllstand nicht kennt, merkt das Problem erst an der <strong>schlechter werdenden Antwortqualität</strong>.<br>Dann ist es zu spät.</div>
+                <div class="stamp">checked am 2026-07-21 gegen Doku</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-coins icon-large"></i> Die Hebel beim Token-Sparen</h2>
+                <div class="lead"><p>Erst <strong>messen lassen</strong>, dann eingreifen: <code>/context</code> rechnet vor, wohin die Tokens gehen &mdash; und schlägt die Korrektur gleich mit vor.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Gezielt lesen</strong> statt ganze Dateien &mdash; der mit Abstand größte Posten in langen Sessions.</li>
+                            <li><strong>Große Ausgaben auslagern:</strong> Testläufe und Log-Analysen an einen Subagenten (Modul 8) &mdash; nur dessen Ergebnis kommt zurück.</li>
+                            <li><strong>Hooks als Vorfilter:</strong> ein Hook grept die Fehlerzeilen heraus, statt 10.000 Zeilen Log durchzureichen.</li>
+                            <li><strong>CLI statt MCP</strong>, wo es geht; ungenutzte Server abschalten (Modul 8b).</li>
+                            <li><strong>CLAUDE.md schlank halten</strong> &mdash; Spezialwissen in Skills, das lädt erst bei Bedarf.</li>
+                            <li><strong>Aufgabenwechsel = <code>/clear</code></strong>; <code>/compact</code> mit Fokus-Anweisung statt blind.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.42em;">
+                    <span class="k">/context</span><br>
+                    <span class="c">  System prompt   4.2k  (0.4%)</span><br>
+                    <span class="c">  System tools   18.4k  (1.8%)</span><br>
+                    <span class="c">  Memory files   10.9k  (1.1%)</span><br>
+                    <span class="c">  Skills          2.0k  (0.2%)</span><br>
+                    <span class="hl">Messages      519.6k (52.0%)</span><br>
+                    <span class="c">  Free space    444.8k (44.5%)</span><br>
+                    <br>
+                    <span class="k">Suggestions</span><br>
+                    <span class="hl">Read results using 3.4m tokens (336%)</span><br>
+                    <span class="hl">-&gt; save ~1m</span><br>
+                    <span class="c">  Use offset and limit to read only the</span><br>
+                    <span class="c">  sections you need.</span>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/costs</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-toolbox icon-large"></i> Welches Werkzeug wann</h2>
+                <div class="lead"><p>Zwei wirken <strong>innerhalb</strong> der laufenden Sitzung, zwei sind <strong>Startoptionen</strong> am Terminal.<br>Das ist die häufigste Verwechslung &mdash; und die rechte Spalte ist die eigentliche Entscheidung.</p></div>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Werkzeug</th>
+                <th>Was passiert</th>
+                <th>Wann ihr es nehmt</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><code>/clear</code></td><td>Neue Session mit leerem Kontext; die alte bleibt gespeichert</td><td><strong>Themenwechsel &mdash; immer.</strong> Der alte Kontext hilft nicht, er kostet und lenkt ab.</td></tr>
+                <tr><td><code>/compact</code></td><td>Der Verlauf wird durch eine Zusammenfassung ersetzt</td><td>Gleiches Thema, Kontext wird eng &mdash; <strong>erst</strong> den Zwischenstand ins Repo, <strong>dann</strong> kompaktieren.</td></tr>
+                <tr><td><code>claude --continue</code></td><td>Die letzte Unterhaltung in diesem Verzeichnis läuft weiter</td><td>Terminal war zu, morgen genau da weiter.</td></tr>
+                <tr><td><code>claude --resume</code></td><td>Auswahl einer früheren Unterhaltung (Picker oder Session-ID)</td><td>„Welche von den fünfen war das nochmal?"</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten nogo"><i class="las la-ban"></i> <code>/compact</code> ist <strong>verlustbehaftet</strong> &mdash; aus dem Verlauf wird generierter Text, und niemand sagt euch, was gefehlt hat.<br><strong>Zweimal hintereinander</strong> komprimiert ihr die Zusammenfassung einer Zusammenfassung: dann lieber Handoff schreiben und <code>/clear</code>.</div>
+                <div class="stamp">checked am 2026-07-21 gegen Doku</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-box-open icon-large"></i> Vor dem <code>/compact</code>: extrahieren</h2>
+                <div class="incident">
+                    <span class="datum">Aus der Praxis</span>
+                    In der Session wurde eine Konvention vereinbart, ein Fehlschlag analysiert und eine Architektur-Entscheidung begründet. Nach dem <code>/compact</code> stand in der Zusammenfassung: „Diverse Verbesserungen besprochen."
+                    <span class="lehre">Was nur im Verlauf lebt, überlebt die Kompaktierung nicht. Es muss vorher in eine Datei.</span>
+                </div>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Was in der Session entstanden ist</th>
+                <th>Wohin es gehört</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>Projektweite Regel, Policy, Workflow</td><td><code>CLAUDE.md</code></td></tr>
+                <tr><td>Konvention für einen bestimmten Bereich</td><td>Rules-Datei im Projekt</td></tr>
+                <tr><td>Architektur-Entscheidung mit Begründung</td><td><code>docs/&lt;thema&gt;.md</code> bzw. RFC</td></tr>
+                <tr><td>Stand der laufenden Aufgabe</td><td>Handoff-Datei (nächste Folie)</td></tr>
+                <tr><td>Nichts davon &mdash; nur Rauschen</td><td>darf verschwinden</td></tr>
+                </tbody>
+                </table>
+<p class="small muted">Vorbild: <code>docs/compaction-checklist.md</code> aus einem produktiven Projekt.</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-people-carry icon-large"></i> Der Handoff</h2>
+                <div class="lead"><p>Ein Handoff ist das, was ihr einem Kollegen hinlegen würdet, der die Aufgabe <strong>morgen ohne euch</strong> zu Ende bringt &mdash; genau das ist die nächste Session auch.</p></div>
+<div class="prompt">
+<span class="prompt-label"><i class="las la-file-alt"></i> Prompt vor dem Context-Reset</span>
+Write HANDOFF.md before we reset the context. Include:
+1. Goal — what we are building, in two sentences
+2. State — what is done, what is not, which files changed
+3. Decisions — what we chose and what we rejected, with the reason
+4. Verification — the exact commands that must pass when it is done
+5. Next step — the single next action for a fresh session
+
+Facts only. No summary prose. Anything not written down is lost.
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-vial"></i> Der Test für einen guten Handoff: Die frische Session macht damit weiter &mdash; <strong>ohne dass ihr etwas nacherzählen müsst</strong>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-bolt icon-large"></i> Wo Kosten und Kontext-Hygiene sich widersprechen</h2>
+                <div class="lead"><p>Dieses Modul gibt euch zwei Ratschläge, die <strong>gegeneinander ziehen</strong>: Eine lange stabile Session ist billiger, weil der unveränderte <em>Anfang</em> wiederverwendet statt neu verarbeitet wird &mdash; und jeder Themenwechsel gehört trotzdem in ein <code>/clear</code>.<br><strong>Beides stimmt.</strong></p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Der Konflikt ist echt, nicht scheinbar</strong> &mdash; ein <code>/clear</code> wirft den wiederverwendbaren Anfang weg. Ihr zahlt ihn beim nächsten Schritt noch einmal.</li>
+                    <li><strong>Auflösung: Qualität gewinnt.</strong> Sobald die Antworten schlechter werden, ist der Kontext teurer als der Cache. Tokenkosten sind fast immer kleiner als eine Stunde Entwicklerzeit für einen Fehllauf.</li>
+                    <li><strong>Was beide Ziele bedient:</strong> Modell, Aufwandsstufe und Werkzeuge <em>vor</em> der Arbeit festlegen. Ein Wechsel mittendrin zerreißt den Anfang, ohne dass ihr etwas dafür bekommt.</li>
+                </ol>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> <strong>Wie der Cache technisch funktioniert</strong> &mdash; Präfix-Prinzip, was ihn zerreißt, wie lange er hält: <strong>Modul 3</strong>.<br>Hier zählt nur die Konsequenz für den Arbeitstag.</div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/prompt-caching</div>
+            </section>
+
+            <section class="section-slide" id="s-daily">
+                <h2><i class="las la-calendar-day"></i> Daily AI Usage</h2>
+                <p>Ein realistischer Tag &mdash; und die Zusammenfassung</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-calendar-day icon-large"></i> Daily AI Usage &mdash; ein realistischer Tag</h2>
+<div class="steps">
+<div class="step"><span class="num">1</span><span class="what"><strong>Session starten, Kontext setzen.</strong> Im Projektverzeichnis, damit <code>CLAUDE.md</code> und Regeln greifen. Erste Frage: Was ist der Stand?</span></div>
+<div class="step human"><span class="num">2</span><span class="what"><strong>Aufgabe zuschneiden.</strong> Ein Ticket, nicht ein Projekt. Abnahmekriterium <em>vorher</em> festlegen und in den Prompt schreiben.</span></div>
+<div class="step"><span class="num">3</span><span class="what"><strong>Iterieren.</strong> Arbeiten lassen, Diff lesen, verifizieren, korrigieren. Zwei Minuten pro Abnahme.</span></div>
+<div class="step gate"><span class="num">4</span><span class="what"><strong>Commit als Wasserstandsmarke.</strong> Kleine Commits sind der billigste Rückwärtsgang — und die einzige Stelle, an der der Agent nichts kaputtmachen kann.</span></div>
+<div class="step"><span class="num">5</span><span class="what"><strong>Themenwechsel = <code>/clear</code>.</strong> Nicht „ich mach im selben Fenster noch schnell was anderes".</span></div>
+<div class="step"><span class="num">6</span><span class="what"><strong>Bei langen Aufgaben: Zwischenstand ins Repo</strong>, dann kompaktieren oder neu starten. Nie ungesichert weiterlaufen lassen.</span></div>
+<div class="step human"><span class="num">7</span><span class="what"><strong>Tagesende: aufräumen.</strong> Gelerntes in <code>CLAUDE.md</code> oder <code>docs/</code>, offener Stand in den Handoff, Commits gepusht.</span></div>
+</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-flag-checkered icon-large"></i> Modul 4 in fünf Sätzen</h2>
+                <ol class="punkte" style="max-width:88%;">
+                    <li>Arbeitet in <strong>Iterationen, die ihr in zwei Minuten abnehmen könnt</strong>.</li>
+                    <li>Der Self-Check des Agenten findet Schlampigkeit &mdash; <strong>Missverständnisse findet nur der Mensch</strong>.</li>
+                    <li>Konfiguriert Permissions bewusst: <strong>das Gefährliche verbieten</strong>, statt das Harmlose einzeln zu bestätigen.</li>
+                    <li>Ohne objektives Abnahmekriterium ist eine Aufgabe <strong>beendet, nicht abgeschlossen</strong>.</li>
+                    <li>Führt die Session bewusst: <strong>extrahieren, dann <code>/compact</code> oder <code>/clear</code></strong> &mdash; und alles Wichtige liegt im Repo, nicht im Verlauf.</li>
+                </ol>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Das sind die fünf Handgriffe für Montag.<br>Modul 5 macht daraus einen <strong>durchgehenden Phasen-Workflow mit Gates und Artefakten</strong>.</div>
+            </section>
+
+            <section id="s-uebung">
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 4 &mdash; über einen Context-Reset hinweg</h2>
+<div class="uebung">
+<h3><i class="las la-tasks"></i> Aufgabe</h3>
+<p>Beginnt in <code>seminar-api</code> eine Aufgabe mit klarem Abnahmekriterium
+                    — zum Beispiel: <em>Stornieren einer bereits stornierten Buchung liefert
+                    HTTP 409 mit einer verständlichen Meldung, abgesichert durch einen Test.</em></p>
+<p style="margin-top:8px;">Arbeitet bis <strong>etwa zur Hälfte</strong>.
+                    Dann: <code>HANDOFF.md</code> schreiben lassen <i class="las la-long-arrow-alt-right ar"></i> <code>/clear</code> <i class="las la-long-arrow-alt-right ar"></i>
+                    in der frischen Session <strong>nur mit dem Handoff</strong> weiterarbeiten.
+                    Keine Nacherzählung aus dem Kopf.</p>
+<div class="ziel">
+<strong>Verifizierbares Ergebnis:</strong> Der Test ist grün <strong>und</strong>
+                        der Handoff hat gereicht — ihr könnt benennen, welche Information
+                        gefehlt hat und in welchen der fünf Abschnitte sie gehört hätte.
+                    </div>
+</div>
+<p class="small muted">Dauer ca. 30 Minuten · Einzel- oder Paararbeit</p>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Modul 4 &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

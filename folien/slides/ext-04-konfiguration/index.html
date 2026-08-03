@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-sliders-h" style="color:rgba(255,255,255,0.6);"></i> Erweiterung 4 — Konfiguration im Detail</title>
+    <!-- GENERIERT aus slides-src/ext-04-konfiguration/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-sliders-h" style="color:rgba(255,255,255,0.6);"></i> Erweiterung 4 &middot; Konfiguration im Detail &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-sliders-h" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-sliders-h" style="color:rgba(255,255,255,0.6);"></i> Erweiterung 4</h1>
+                <h2>Konfiguration im Detail</h2>
+                <p>Vertiefung zu Modul 2 · Ebenen, Wirksamkeit, Bestand</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-ebenen"><span class="num">1</span><span class="what"><strong>Die Konfigurationsebenen</strong> — und wer wen überstimmt</span></a>
+                    <a class="step toc-link" href="#/s-wirksam"><span class="num">2</span><span class="what"><strong>Wann etwas wirkt</strong> — und wann es still ausfällt</span></a>
+                    <a class="step toc-link" href="#/s-bestand"><span class="num">3</span><span class="what"><strong>Der Bestand</strong> — nach Zweck statt alphabetisch</span></a>
+                    <a class="step toc-link" href="#/s-nachsehen"><span class="num">4</span><span class="what"><strong>Nachsehen statt raten</strong> — was wirklich gilt</span></a>
+                    <a class="step toc-link gate" href="#/glossar"><span class="num"><i class="las la-book"></i></span><span class="what"><strong>Glossar</strong> — Begriffe zum Nachschlagen</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-crosshairs icon-large"></i> Was dieses Deck ergänzt</h2>
+                <div class="lead"><p>Modul 2 zeigt, <em>wo</em> die Dateien liegen.<br>Hier geht es darum, welche gewinnt, wann eine Änderung greift, und warum manchmal nichts passiert.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Vier Ebenen mit fester Reihenfolge</strong> &mdash; und eine Ausnahme, die anders funktioniert als alle anderen Schlüssel.</li>
+                            <li><strong>Die meisten Änderungen wirken sofort</strong>, zwei erst nach einem Neustart.</li>
+                            <li><strong>Ein Syntaxfehler in der eigenen Datei legt sie ganz still.</strong> In einer Firmenrichtlinie nicht &mdash; das ist der wichtigste Unterschied.</li>
+                            <li><strong>126 Schlüssel</strong> sind alphabetisch unbrauchbar. Nach Zweck gruppiert sind sie zu überblicken.</li>
+                        </ol>
+                    </div>
+<div class="merksatz tool" style="align-self:center;"><i class="las la-tools"></i> Dieses Deck nennt <strong>keine vollständige Schlüsselliste</strong> und soll das auch nicht. Sie ändert sich schneller als jede Folie — die Quelle ist die Doku, hier stehen die Gruppen und die Fallen.</div>
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-ebenen">
+                <h2><i class="las la-layer-group"></i> Die Konfigurationsebenen</h2>
+                <p>Und wer wen überstimmt</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-sort-amount-down icon-large"></i> Die Reihenfolge</h2>
+                <div class="lead"><p>Bei gleichem Schlüssel gewinnt die höhere Ebene.<br>Managed Settings gewinnen gegen <strong>alles</strong> &mdash; auch gegen Kommandozeilenargumente.</p></div>
+<div class="dg-wrap">
+<div class="layers" style="width:94%;">
+<div class="tool">gewinnt gegen alles</div><div class="lay" style="min-width:200px;padding:6px 16px;background:#c0392b;"><b>Managed</b><span>Systemebene, Registry, Server-Richtlinie</span></div><div class="acc" style="color:#7a2233;">geteilt — von der IT</div>
+<div class="tool">beim Start</div><div class="lay" style="min-width:200px;padding:6px 16px;background:#0f3460;"><b>Kommandozeile</b><span>Argumente</span></div><div class="acc">nur diese Sitzung</div>
+<div class="tool">nur bei euch</div><div class="lay" style="min-width:200px;padding:6px 16px;background:#0f3460;"><b>Local</b><span><code>.claude/settings.local.json</code></span></div><div class="acc">nicht eingecheckt</div>
+<div class="tool">im Repository</div><div class="lay" style="min-width:200px;padding:6px 16px;background:#0f3460;"><b>Project</b><span><code>.claude/settings.json</code></span></div><div class="acc">geteilt — eingecheckt</div>
+<div class="tool">euer Rechner</div><div class="lay" style="min-width:200px;padding:6px 16px;background:#0f3460;"><b>User</b><span><code>~/.claude/settings.json</code></span></div><div class="acc">nicht geteilt</div>
+</div>
+<div class="dg-legend-in"><span>oben gewinnt bei gleichem Schlüssel</span><span><span class="sw" style="width:11px;height:11px;background:#c0392b;border-radius:2px;"></span>nicht überschreibbar</span></div>
+</div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Die Reihenfolge erklärt die häufigste Verwirrung im Team: <strong>Project schlägt User.</strong> Ein persönliches Abschalten in den User-Settings verpufft, wenn das Projekt es einschaltet &mdash; der wirksame Ort ist dann <code>settings.local.json</code>.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/settings</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-map-signs icon-large"></i> Welches Feature liegt wo</h2>
+                <div class="lead"><p>Nicht alles folgt derselben Aufteilung.<br>Vor allem MCP (Model Context Protocol) und CLAUDE.md tanzen aus der Reihe.</p></div>
+                <table style="font-size:0.5em;">
+                <thead><tr>
+                <th>Feature</th>
+                <th>User</th>
+                <th>Project</th>
+                <th>Local</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>Settings</td><td><code>~/.claude/settings.json</code></td><td><code>.claude/settings.json</code></td><td><code>.claude/settings.local.json</code></td></tr>
+                <tr><td>Subagenten</td><td><code>~/.claude/agents/</code></td><td><code>.claude/agents/</code></td><td>&mdash;</td></tr>
+                <tr><td>MCP-Server</td><td><code>~/.claude.json</code></td><td><code>.mcp.json</code></td><td><code>~/.claude.json</code> pro Projekt</td></tr>
+                <tr><td>Plugins</td><td><code>~/.claude/settings.json</code></td><td><code>.claude/settings.json</code></td><td><code>.claude/settings.local.json</code></td></tr>
+                <tr><td>CLAUDE.md</td><td><code>~/.claude/CLAUDE.md</code></td><td><code>CLAUDE.md</code></td><td><code>CLAUDE.local.md</code></td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Subagenten haben <strong>keine</strong> Local-Ebene &mdash; wer einen nur für sich will, legt ihn unter <code>~/.claude/agents/</code> ab.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/settings</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-random icon-large"></i> Die Ausnahme: Permissions</h2>
+                <div class="lead"><p>Permission-Regeln folgen der Reihenfolge <strong>nicht</strong>.<br>Sie werden über alle Ebenen hinweg <strong>zusammengeführt</strong>, statt einander zu überschreiben.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Wird ein Werkzeug auf irgendeiner Ebene verweigert, kann keine andere es erlauben.</strong> Auch nicht die höhere.</li>
+                            <li><strong>Ein deny in den User-Settings blockiert ein allow im Projekt</strong> &mdash; und umgekehrt.</li>
+                            <li><strong>Ein Managed-deny lässt sich nicht mit <code>--allowedTools</code> aufheben.</strong> Umgekehrt darf <code>--disallowedTools</code> weiter einschränken.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg vert compact" style="gap:4px;margin:2px auto;">
+<div class="dg-data" style="font-size:0.34em;padding:5px 11px;"><span>User: <code>deny</code></span></div>
+<div class="dg-data" style="font-size:0.34em;padding:5px 11px;"><span>Project: <code>allow</code></span></div>
+<div class="dg-data" style="font-size:0.34em;padding:5px 11px;"><span>Managed: <code>deny</code></span></div>
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-proc" style="min-width:0;padding:6px 13px;font-size:0.38em;">zusammengeführt<span class="sub">nicht überschrieben</span></div>
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-data out" style="font-size:0.36em;padding:6px 12px;"><span><b>verweigert</b><br/>ein deny genügt</span></div>
+</div>
+<div class="dg-legend-in"><span>jede Ebene liefert Regeln, keine ersetzt eine andere</span></div>
+</div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/permissions</div>
+            </section>
+
+            <section class="section-slide" id="s-wirksam">
+                <h2><i class="las la-bolt"></i> Wann etwas wirkt</h2>
+                <p>Sofort, nach Neustart &mdash; oder gar nicht</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-sync-alt icon-large"></i> Sofort oder erst nach Neustart</h2>
+                <div class="lead"><p>Claude Code beobachtet die Settings-Dateien und lädt sie neu, wenn sie sich ändern.<br>Die meisten Schlüssel wirken also <strong>ohne Neustart</strong>.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Sofort:</strong> <code>permissions</code>, <code>hooks</code>, Zugangsdaten-Helfer. Über alle vier Ebenen hinweg.</li>
+                            <li><strong>Der <code>ConfigChange</code>-Hook feuert</strong> für jede erkannte Änderung &mdash; damit lässt sich darauf reagieren.</li>
+                            <li><strong>Erst beim Start:</strong> <code>model</code> &mdash; mitten in der Sitzung geht <code>/model</code>.</li>
+                            <li><strong>Erst beim Start:</strong> <code>outputStyle</code> &mdash; er ist Teil des System-Prompts, der bei <code>/clear</code> oder Neustart neu gebaut wird.</li>
+                        </ol>
+                    </div>
+<div class="merksatz tipp" style="align-self:center;"><i class="las la-lightbulb"></i> Praktisch heißt das: eine Hook- oder Regeländerung kann man <strong>im laufenden Gespräch</strong> ausprobieren. Bei Modell und Output Style lohnt der Umweg nicht — da ist <code>/model</code> beziehungsweise ein Neustart schneller als Rätselraten.</div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/settings</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-excel icon-large"></i> Was bei ungültigen Einträgen passiert</h2>
+                <div class="lead"><p>Der Unterschied zwischen Firmenrichtlinie und eigener Datei ist groß &mdash; und erklärt „meine Settings gehen plötzlich nicht mehr".</p></div>
+<div class="split">
+<div class="pos">
+<h4><i class="las la-check-circle"></i> Managed: fehlertolerant</h4>
+<ul class="small">
+<li>ein ungültiger Eintrag wird <strong>einzeln entfernt</strong></li>
+<li>alle übrigen Richtlinien gelten weiter</li>
+<li>ein Tippfehler kann die Richtlinie nicht abschalten</li>
+<li>Sicherheitsfelder scheitern sogar <strong>nach zu</strong>: eine ungültige Server-Allowlist gilt als <em>leer</em></li>
+</ul>
+</div>
+<div class="neg">
+<h4><i class="las la-ban"></i> Eigene Dateien: streng</h4>
+<ul class="small">
+<li>eine Datei, die die Prüfung nicht besteht, wird <strong>als Ganzes verworfen</strong></li>
+<li>ein Komma zu viel legt <em>alle</em> Regeln darin still</li>
+<li>gilt für User-, Projekt- und Local-Settings</li>
+<li>zusätzlich pausiert der Aufräumlauf und <code>/status</code> warnt</li>
+</ul>
+</div>
+</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/settings</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-eye-slash icon-large"></i> Was aus dem Projekt <em>nicht</em> gelesen wird</h2>
+                <div class="lead"><p>Einige Schlüssel werden aus Projekt- und Local-Dateien bewusst ignoriert &mdash; damit ein geklontes Repository sich nicht selbst Rechte schreiben kann.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong><code>autoMode</code></strong> &mdash; nur User, <code>--settings</code> und Managed. Ein Build-Schritt könnte sonst eigene Freigaben einschleusen.</li>
+                            <li><strong><code>defaultMode: "auto"</code></strong> &mdash; im Projekt ignoriert: ein Repository kann sich Auto-Mode nicht selbst gewähren.</li>
+                            <li><strong><code>skipDangerousModePermissionPrompt</code></strong> &mdash; im Projekt ignoriert, damit kein fremdes Repository die Warnung wegklickt.</li>
+                            <li><strong><code>pluginConfigs</code></strong> &mdash; nur User und Managed, weil die Werte in Hook- und MCP-Konfigurationen eingesetzt werden.</li>
+                        </ol>
+                    </div>
+<div class="dg-wrap">
+<div class="dg vert compact" style="gap:5px;margin:2px auto;">
+<div class="dg-data" style="font-size:0.34em;padding:6px 12px;"><span>geklontes Repository bringt mit:<br/><code>autoMode</code> &middot; <code>defaultMode: auto</code><br/><code>skipDangerousModePermissionPrompt</code> &middot; <code>pluginConfigs</code></span></div>
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-proc" style="min-width:0;padding:7px 14px;font-size:0.38em;background:#e94560;"><i class="las la-eye-slash"></i>aus Projekt und Local nicht gelesen</div>
+<i class="las la-long-arrow-alt-down dg-arr" style="font-size:0.9em;"></i>
+<div class="dg-data" style="font-size:0.36em;padding:6px 12px;"><span>gelesen nur aus<br/><b>User</b> &middot; <code>--settings</code> &middot; <b>Managed</b></span></div>
+</div>
+<div class="dg-legend-in"><span>was Rechte erweitert, kommt nie aus dem Repository</span></div>
+</div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/settings</div>
+            </section>
+
+            <section class="section-slide" id="s-bestand">
+                <h2><i class="las la-th-list"></i> Der Bestand</h2>
+                <p>Nach Zweck statt alphabetisch</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-brain icon-large"></i> Modell, Kontext, Skills</h2>
+                <div class="lead"><p>Die Gruppen, die im Alltag am häufigsten angefasst werden.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Modell und Aufwand:</strong> <code>model</code>, <code>fallbackModel</code>, <code>availableModels</code>, <code>effortLevel</code>, <code>alwaysThinkingEnabled</code>, <code>fastMode</code></li>
+                            <li><strong>Kontext und Gedächtnis:</strong> <code>autoCompactEnabled</code>, <code>autoMemoryEnabled</code>, <code>claudeMdExcludes</code>, <code>includeGitInstructions</code>, <code>outputStyle</code></li>
+                            <li><strong>Skills:</strong> <code>skillOverrides</code>, <code>skillListingBudgetFraction</code>, <code>disableBundledSkills</code>, <code>disableSkillShellExecution</code></li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.48em;">
+                    <span class="c"># Zwei Schluessel mit Ueberraschung</span><br>
+                    <br>
+                    <span class="k">autoMemoryEnabled</span>: false<br>
+                    <span class="c">#  macht auch das memory-Feld eines</span><br>
+                    <span class="c">#  Subagenten wirkungslos</span><br>
+                    <br>
+                    <span class="k">includeGitInstructions</span>: false<br>
+                    <span class="c">#  entfernt die eingebauten Commit-</span><br>
+                    <span class="c">#  Anweisungen UND den Git-Status</span><br>
+                    <span class="c">#  aus dem System-Prompt</span><br>
+                    <br>
+                    <span class="k">skillListingBudgetFraction</span>: 0.01<br>
+                    <span class="c">#  1 Prozent des Kontextfensters</span><br>
+                    <span class="c">#  fuer die Skill-Liste</span>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/settings</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-plug icon-large"></i> Anschlüsse, Automatik, Umgebung</h2>
+                <div class="lead"><p>Der Rest, gruppiert &mdash; zum Fotografieren, nicht zum Vorlesen.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>MCP:</strong> <code>enableAllProjectMcpServers</code>, <code>enabledMcpjsonServers</code>, <code>disabledMcpjsonServers</code>, <code>disableClaudeAiConnectors</code></li>
+                            <li><strong>Hooks:</strong> <code>hooks</code>, <code>disableAllHooks</code>, <code>allowedHttpHookUrls</code>, <code>statusLine</code></li>
+                            <li><strong>Plugins:</strong> <code>enabledPlugins</code>, <code>pluginConfigs</code>, <code>extraKnownMarketplaces</code></li>
+                            <li><strong>Wartung:</strong> <code>cleanupPeriodDays</code>, <code>autoUpdatesChannel</code>, <code>minimumVersion</code></li>
+                            <li><strong>Oberfläche:</strong> <code>theme</code>, <code>editorMode</code>, <code>language</code>, <code>verbose</code>, <code>axScreenReader</code></li>
+                        </ol>
+                    </div>
+<div class="merksatz tool" style="align-self:center;"><i class="las la-tools"></i> <code>disableAllHooks</code> schaltet <strong>auch die eigene Statuszeile</strong> ab — die läuft technisch als Hook. Und <code>cleanupPeriodDays</code> steuert nicht nur alte Sitzungen, sondern auch das Aufräumen verwaister Arbeitskopien.</div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/settings</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-terminal icon-large"></i> Settings gegen Umgebungsvariablen</h2>
+                <div class="lead"><p>Manches gibt es nur als Variable, und in einem Fall <strong>gewinnt</strong> die Variable gegen den Settings-Schlüssel.</p></div>
+                <table style="font-size:0.5em;">
+                <thead><tr>
+                <th>Setting</th>
+                <th>Variable</th>
+                <th>Verhältnis</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><code>includeGitInstructions</code></td><td><code>CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS</code></td><td><strong>Variable hat Vorrang</strong></td></tr>
+                <tr><td><code>autoCompactEnabled</code></td><td><code>DISABLE_AUTO_COMPACT</code></td><td>Variable schaltet ab</td></tr>
+                <tr><td><code>autoMemoryEnabled</code></td><td><code>CLAUDE_CODE_DISABLE_AUTO_MEMORY</code></td><td>Variable schaltet ab</td></tr>
+                <tr><td><code>effortLevel</code></td><td><code>CLAUDE_CODE_EFFORT_LEVEL</code>, <code>--effort</code></td><td>überschreiben für eine Sitzung</td></tr>
+                <tr><td>&mdash;</td><td><code>CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS</code> und Verwandte</td><td><strong>nur</strong> als Variable</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Variablen setzt man im <code>env</code>-Block der Settings &mdash; mit einer Einschränkung: <code>NO_COLOR</code> und <code>FORCE_COLOR</code> erreichen von dort nur Child-Processes.<br>Für die eigene Oberfläche müssen sie <strong>vor</strong> dem Start in der Shell stehen.</div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/settings</div>
+            </section>
+
+            <section class="section-slide" id="s-nachsehen">
+                <h2><i class="las la-search"></i> Nachsehen statt raten</h2>
+                <p>Was wirklich gilt</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-stethoscope icon-large"></i> Befehle statt Vermutungen</h2>
+                <div class="lead"><p>Bei Konfiguration ist Raten teuer.<br>Für jede Frage gibt es einen Befehl, der sie beantwortet.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong><code>/doctor</code></strong> &mdash; ungültige Einträge mit Quelldatei und Feld, Namenskollisionen bei Subagenten, Schätzung der Skill-Listengröße.</li>
+                            <li><strong><code>/status</code></strong> &mdash; warnt, wenn eine Settings-Datei nicht lesbar ist und deshalb der Aufräumlauf pausiert.</li>
+                            <li><strong><code>/permissions</code></strong> &mdash; alle Regeln <em>und die Datei, aus der jede kommt</em>.</li>
+                            <li><strong><code>claude auto-mode config</code></strong> &mdash; die wirksame Klassifizierer-Konfiguration, nicht-interaktiv.</li>
+                        </ol>
+                    </div>
+<div class="merksatz sm" style="align-self:center;"><i class="las la-key"></i> <code>/permissions</code> ist der wichtigste davon: Es zeigt nicht nur, <em>welche</em> Regel gilt, sondern <strong>woher sie kommt</strong>. Damit ist die Frage „wer hat das gesetzt?" in zwei Sekunden beantwortet statt in zehn Minuten Dateisuche.</div>
+                </div>
+                <div class="stamp">checked am 2026-07-29 gegen code.claude.com/docs/en/settings</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-flag-checkered icon-large"></i> Erweiterung 4 in fünf Sätzen</h2>
+                <div class="lead"><p>Was von diesem Deck hängenbleiben soll.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Project schlägt User.</strong> Ein persönliches Abschalten gehört in <code>settings.local.json</code>, nicht in die User-Settings.</li>
+                    <li><strong>Permission-Regeln überschreiben nicht, sie addieren sich.</strong> Ein deny auf irgendeiner Ebene gewinnt.</li>
+                    <li><strong>Die meisten Änderungen wirken sofort</strong> &mdash; nur <code>model</code> und <code>outputStyle</code> brauchen einen Neustart.</li>
+                    <li><strong>Ein Syntaxfehler verwirft die ganze eigene Datei.</strong> In einer Firmenrichtlinie nur den einzelnen Eintrag.</li>
+                    <li><strong>Was Rechte erweitert, wird aus Projektdateien nicht gelesen</strong> &mdash; und <code>/permissions</code> sagt euch, woher jede Regel kommt.</li>
+                </ol>
+            </section>
+
+            <section id="glossar">
+                <h2><i class="las la-book icon-large"></i> Glossar <i class="las la-book"></i> <span class="gl-badge"><i class="las la-book"></i> Glossar</span></h2>
+                <div class="glossar">
+                    <div class="gl-item" data-term="Scope (Konfigurationsebene)" data-quelle="&lt;i class=&quot;las la-sliders-h&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 4">
+                        <span class="gl-term">Scope (Konfigurationsebene)</span>
+                        <span class="gl-def">Eine der vier Ebenen, auf denen Konfiguration liegen kann: Managed, User, Project, Local. Bei gleichem Schlüssel gewinnt die höhere; Permission-Regeln werden stattdessen zusammengeführt.</span>
+                    </div>
+                    <div class="gl-item" data-term="Managed Settings" data-quelle="&lt;i class=&quot;las la-sliders-h&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 4">
+                        <span class="gl-term">Managed Settings</span>
+                        <span class="gl-def">Von der Organisation ausgerollte Konfiguration, die keine andere Ebene überschreiben kann. Fehlertolerant: ein ungültiger Eintrag wird einzeln entfernt, der Rest gilt weiter.</span>
+                    </div>
+                    <div class="gl-item" data-term="MCP (Model Context Protocol)" data-quelle="&lt;i class=&quot;las la-sliders-h&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 4">
+                        <span class="gl-term">MCP (Model Context Protocol)</span>
+                        <span class="gl-def">Offenes Protokoll, über das Claude Code fremde Systeme als Werkzeuge anbindet. Seine Konfiguration folgt einer eigenen Aufteilung: <code>~/.claude.json</code> und <code>.mcp.json</code> statt der Settings-Dateien.</span>
+                    </div>
+                    <div class="gl-item" data-term="Auto-Memory" data-quelle="&lt;i class=&quot;las la-sliders-h&quot; style=&quot;color:rgba(255,255,255,0.6);&quot;&gt;&lt;/i&gt; Erweiterung 4">
+                        <span class="gl-term">Auto-Memory</span>
+                        <span class="gl-def">Von Claude Code selbst gepflegtes Gedächtnis zwischen Sitzungen. Abschaltbar mit <code>autoMemoryEnabled</code> &mdash; und dann wirkt auch das <code>memory</code>-Feld eines Subagenten nicht mehr.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Erweiterung 4 · Konfiguration &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-exchange-alt" style="color:rgba(255,255,255,0.6);"></i> Modul 1b — Vom Gerüst zum Dienst</title>
+    <!-- GENERIERT aus slides-src/modul-01b-quarkus/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-exchange-alt" style="color:rgba(255,255,255,0.6);"></i> Modul 1b &middot; Vom Gerüst zum Dienst &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-exchange-alt" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-exchange-alt" style="color:rgba(255,255,255,0.6);"></i> Modul 1b</h1>
+                <h2>Vom Gerüst zum Dienst</h2>
+                <p>Tag 1 · ca. 25 Minuten · Brücke zu Modul 2</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-ziel"><span class="num">1</span><span class="what"><strong>Das Zielbild</strong> — wohin das Projekt wächst, und warum</span></a>
+                    <a class="step toc-link" href="#/s-aendert"><span class="num">2</span><span class="what"><strong>Was sich ändert</strong> — der Umbau ist kleiner, als er klingt</span></a>
+                    <a class="step toc-link gate" href="#/s-uebung"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Übung 1b</strong> — der Umbau, mit Abnahme und Auflösung</span></a>
+                    <a class="step toc-link" href="#/s-grundlage"><span class="num">3</span><span class="what"><strong>Grundlage nachziehen</strong> — was der Umbau an <code>CLAUDE.md</code> kaputt macht</span></a>
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-ziel">
+                <h2><i class="las la-bullseye"></i> Das Zielbild</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-bullseye icon-large"></i> Warum euer Projekt ein Dienst werden muss</h2>
+                <div class="lead"><p>Nicht weil der Kurs Quarkus lehrt &mdash; sondern weil <strong>drei spätere Übungen</strong> sonst nicht funktionieren.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Modul 2:</strong> Eine Regel nur für die Schnittstelle braucht eine Schnittstelle. Ohne sie gibt es nichts, worauf ein Geltungsbereich zeigen könnte.</li>
+                            <li><strong>Modul 5:</strong> Der Diff gegen die Referenz ist nur aussagekräftig, wenn beide Seiten dieselbe Bauart haben.</li>
+                            <li><strong>Modul 7:</strong> Die Referenz als fremden Code erkunden wirkt nur, wenn ihr die Bauform schon kennt.</li>
+                        </ol>
+                    </div>
+<div class="small">
+<div class="merksatz sm">
+<i class="las la-key"></i>
+                            Am Ende steht ein Projekt, das <strong>dieselbe Form</strong> hat wie das
+                            Vorlagen-Repository — nur mit eurer Lösung darin.
+                        </div>
+</div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-sitemap icon-large"></i> So sieht die Referenz aus</h2>
+                <div class="lead"><p>Das Vorlagen-Repository ist ein Quarkus-Dienst mit klarer Schichtung.<br><strong>Euer Ziel ist die Form</strong>, nicht der Umfang.</p></div>
+                <div class="duo">
+<div class="tree" style="font-size:0.5em;">
+src/main/java/at/cgs/training/seminar/<br/>
+  api/        <span class="c">SeminarResource, DTOs, Mapper</span><br/>
+  service/    <span class="c">Fachlogik</span><br/>
+  domain/     <span class="c">Seminar, Booking, Kunde</span><br/>
+  repository/  <span class="c">Datenzugriff</span>
+</div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Ihr baut nur die oberste Schicht dazu</strong> &mdash; eine Resource, ein Endpunkt.</li>
+                            <li><strong>Eure Fachlogik bleibt</strong>, wo sie ist. Sie wird nicht angefasst.</li>
+                            <li><strong>Der Rest kommt später</strong> oder gar nicht &mdash; ihr baut kein zweites <code>seminar-api</code> nach.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Wer jetzt die Referenz aufmacht und abschreibt, verschenkt Modul 7 &mdash; dort soll sie <strong>fremder Code</strong> sein.</div>
+            </section>
+
+            <section class="section-slide" id="s-aendert">
+                <h2><i class="las la-exchange-alt"></i> Was sich ändert</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-cogs icon-large"></i> Was sich ändert</h2>
+                <div class="lead"><p>Der Umbau ist kleiner, als er klingt &mdash; und genau deshalb ein guter erster <strong>riskanter Auftrag</strong>.</p></div>
+                <table class="compact" style="font-size:0.6em;">
+                <thead><tr>
+                <th>Was</th>
+                <th>Vorher</th>
+                <th>Nachher</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><strong>Build</strong></td><td>reines Maven-Projekt</td><td><code>pom.xml</code> mit Quarkus-Erweiterung</td></tr>
+                <tr><td><strong>Start</strong></td><td>nur <code>mvn test</code></td><td>zusätzlich <code>mvn quarkus:dev</code> &mdash; läuft und lädt neu</td></tr>
+                <tr><td><strong>Zugang</strong></td><td>nur über Tests erreichbar</td><td>ein Endpunkt, den man aufrufen kann</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Die <strong>Fachlogik bleibt unberührt</strong>.<br>Das ist zugleich das Abnahmekriterium: Der Test von vorhin muss danach unverändert grün sein.</div>
+            </section>
+
+            <section id="s-uebung">
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 1b &mdash; Der Umbau</h2>
+                <div class="lead"><p>Ziel vorgeben, <strong>nicht die Schritte</strong>.<br>Der Agent baut um, ihr prüft &mdash; und greift nicht selbst in den Code.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Zuerst die Konvention</strong> in <code>CLAUDE.md</code> &mdash; wo die Schnittstelle liegen soll. <em>Vor</em> dem Prompt, sonst steuert sie nichts mehr.</li>
+                            <li><strong>Prompt absetzen</strong> (rechts). Er nennt das Ziel und die Grenze, nicht den Weg &mdash; und weder Package noch Klassennamen.</li>
+                            <li><strong>Fehler zurückgeben</strong>, nicht selbst reparieren. Auch wenn es schneller ginge.</li>
+                            <li><strong>Abnahme:</strong> Dienst läuft, alter Test grün &mdash; und die Resource liegt unter <code>api/</code>, obwohl das nirgends im Prompt stand.</li>
+                        </ol>
+                    </div>
+<div>
+<div class="prompt" style="font-size:0.38em;">
+<span class="prompt-label"><i class="las la-exchange-alt"></i> Prompt · Umbau</span>Baue dieses Maven-Projekt zu einem Quarkus-Dienst um
+(Extension rest-jackson, Plattform-Version 3.20.6),
+ohne die Fachlogik zu ändern.
+
+Danach: Seminar als REST-Resource anbieten, ein GET-Endpunkt,
+der die freien Plätze liefert. Der bestehende Test bleibt grün.
+
+Aktualisiere zum Schluss die Stack-Rubrik in CLAUDE.md.</div>
+<div class="codeblock" style="font-size:0.36em;margin-top:6px;">
+<span class="c"># zuerst in CLAUDE.md, Rubrik Konventionen:</span><br/>
+                            - REST-Klassen heißen `&lt;X&gt;Resource` und liegen<br/>
+                              im Unterpackage `<span class="hl">api</span>`. Die Fachlogik bleibt<br/>
+                              im Hauptpackage und kennt kein JSON.<br/>
+<br/>
+<span class="c"># Abnahme</span><br/>
+<span class="hl">!</span>mvn -q test  ·  <span class="hl">!</span>mvn quarkus:dev<br/>
+<span class="hl">!</span>curl "localhost:8080/seminare/freie-plaetze?kapazitaet=10&amp;gebucht=3"<br/>
+<span class="c"># und: liegt SeminarResource.java unter api/ ?</span>
+</div>
+</div>
+                </div>
+<p class="small muted" style="font-size:0.44em;margin-top:4px;">Dauer ca. 20 Minuten · Einzelarbeit · <strong>hier ist Pause</strong> — Auflösung danach</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-check-double icon-large"></i> Auflösung Übung 1b</h2>
+                <div class="lead"><p>Der Umbau selbst ist Nebensache.<br>Interessant ist, <strong>was der Agent angefasst hat</strong> &mdash; und was ihr davon vorher wusstet.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Angefasst wurde mehr als erwartet:</strong> Build-Datei, Verzeichnisstruktur, oft auch die Testklasse. Ein Auftrag, drei Baustellen.</li>
+                            <li><strong>Die Fachlogik blieb</strong> &mdash; weil ihr es gesagt habt. Ohne die Grenze im Prompt wäre sie wahrscheinlich mit umgebaut worden.</li>
+                            <li><strong>Der alte Test war der Wächter.</strong> Er ist das Einzige, was den Umbau objektiv abnimmt.</li>
+                            <li><strong>Wer eingegriffen hat</strong>, hat einen Zustand, den der Agent nicht kennt &mdash; und merkt es beim nächsten Auftrag.</li>
+                        </ol>
+                    </div>
+<div class="small">
+<div class="merksatz sm">
+<i class="las la-key"></i>
+                            Je größer der Auftrag, desto wichtiger die <strong>Grenze</strong> darin
+                            — und ein <strong>Abnahmekriterium</strong>, das nicht verhandelbar ist.
+                        </div>
+</div>
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-grundlage">
+                <h2><i class="las la-sync-alt"></i> Grundlage nachziehen</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-sync-alt icon-large"></i> Was der Umbau an <code>CLAUDE.md</code> kaputt macht</h2>
+                <div class="lead"><p>In eurer Datei stand <em>„Schnittstelle: noch keine"</em>.<br>Das stimmt seit zwanzig Minuten <strong>nicht mehr</strong>.</p></div>
+                <div class="duo">
+                    <div class="codeblock" style="font-size:0.4em;">
+                    <span class="c">## Stack — vorher</span><br>
+                    - Java 21, Build mit Maven<br>
+                    - Tests mit JUnit 5, `mvn test`<br>
+                    - Persistenz: noch keine<br>
+                    - <span class="hl">Schnittstelle: noch keine</span><br>
+                    <br>
+                    <span class="c">## Stack — nachher</span><br>
+                    - Java 21, Quarkus, Build mit Maven<br>
+                    - Tests mit JUnit 5, `mvn -q test`<br>
+                    - Start: `mvn quarkus:dev`<br>
+                    - Persistenz: noch keine<br>
+                    - <span class="hl">Schnittstelle: REST unter /seminare</span><br>
+                    <br>
+                    <span class="c">## Konventionen — stand schon vorher da</span><br>
+                    - REST-Klassen heißen `&lt;X&gt;Resource`,<br>
+                    &nbsp;&nbsp;liegen im Unterpackage `<span class="hl">api</span>`
+                    </div>
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Eine veraltete Grundlage ist schlimmer als keine.</strong> Sie klingt verbindlich und stimmt nicht mehr.</li>
+                            <li><strong>Niemand merkt es sofort</strong> &mdash; der Schaden zeigt sich erst, wenn ein Auftrag auf die falsche Annahme baut.</li>
+                            <li><strong>Der Unterschied zur Konventionen-Rubrik:</strong> Die stand <em>vorher</em> da und hat gesteuert. Der Stack beschreibt nur &mdash; er kann nur nachziehen.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Ändert sich die Wirklichkeit, <strong>muss die Grundlage nach</strong>.<br>Das ist derselbe Satz wie bei <code>/init</code> in Übung 1a &mdash; nur eine Stufe später.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-flag-checkered icon-large"></i> Was ihr jetzt habt</h2>
+                <div class="steps">
+                    <div class="step"><span class="num">1</span><span class="what">Ein <strong>laufender Dienst</strong> mit einem Endpunkt &mdash; dieselbe Bauart wie das Vorlagen-Repository.</span></div>
+                    <div class="step"><span class="num">2</span><span class="what">Eine <strong>Schnittstelle</strong>, auf die sich ab Modul 2 eine eigene Regel beziehen kann.</span></div>
+                    <div class="step"><span class="num">3</span><span class="what">Eine <strong>Grundlage, die stimmt</strong> &mdash; und die Erfahrung, wie schnell sie das nicht mehr tut.</span></div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-arrow-right"></i> Modul 2 baut darauf zwei Regeln: eine für <strong>alle</strong> Java-Dateien, eine nur für die <strong>Schnittstelle</strong>.</div>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Modul 1b &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

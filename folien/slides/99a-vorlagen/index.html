@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-copy" style="color:rgba(255,255,255,0.6);"></i> Anhang — Vorlagen</title>
+    <!-- GENERIERT aus slides-src/99a-vorlagen/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-copy" style="color:rgba(255,255,255,0.6);"></i> Anhang &middot; Vorlagen &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-copy" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-copy" style="color:rgba(255,255,255,0.6);"></i> Anhang</h1>
+                <h2>Vorlagen</h2>
+                <p>Kopierfertige Templates · wächst mit dem Kurs</p>
+            </section>
+
+
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+<div class="steps" style="max-width:80%;font-size:0.62em;">
+<a class="step toc-link" href="#/s-prompts"><span class="num">1</span><span class="what"><strong>Prompt-Templates</strong> — guter Prompt (fünf Bausteine) + Beispiel</span></a>
+</div>
+                <div class="merksatz bodenkasten neutral sm"><i class="las la-seedling"></i> Dieses Deck <strong>wächst mit</strong>: Handoff, RFC-Skelett, Skill-/Rule-Vorlagen und ein Merksatz-Spickzettel folgen, wenn die Module fertig sind.</div>
+            </section>
+
+            <section class="section-slide" id="s-prompts">
+                <h2><i class="las la-keyboard"></i> Prompt-Templates</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-cubes icon-large"></i> Gerüst für einen guten Prompt</h2>
+                <div class="lead"><p>Das kopierfertige Gerüst der <strong>fünf Bausteine</strong> aus Modul 3 &mdash; Platzhalter ausfüllen, nicht neu erfinden.</p></div>
+<div class="codeblock" style="font-size:0.5em;max-width:82%;">
+<span class="k">Ziel:</span>      <span class="c">&lt;was am Ende anders ist — im Ergebnis, nicht in Tätigkeiten&gt;</span><br/>
+<span class="k">Kontext:</span>   <span class="c">&lt;wo im Projekt, welche Dateien/Konvention, was dem Modell fehlt&gt;</span><br/>
+<span class="k">Grenzen:</span>   <span class="c">&lt;was ausdrücklich NICHT angefasst werden darf&gt;</span><br/>
+<span class="k">Abnahme:</span>   <span class="c">&lt;woran Erfolg messbar ist — Test grün, Endpoint, Build&gt;</span><br/>
+<span class="k">Ergebnis:</span> <span class="c">&lt;Diff? Plan? Antwort mit Belegstelle? — sonst rät das Modell&gt;</span>
+</div>
+                <div class="merksatz bodenkasten tool sm"><i class="las la-tools"></i> Prüffrage: <strong>Könnte ein neuer Kollege damit loslegen, ohne zurückzufragen?</strong> &mdash; Konzept &amp; Herleitung: <a href="../modul-03-prompting-context/#/4">Modul 3 · Prompt-Strukturierung</a>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-vial icon-large"></i> Beispiel: ein abnehmbarer Iterations-Prompt</h2>
+                <div class="lead"><p>Das Gerüst ausgefüllt für <strong>eine</strong> Iteration &mdash; klein zugeschnitten, mit konkretem Abnahmekriterium.</p></div>
+<div class="prompt good" style="font-size:0.5em;max-width:86%;">
+<span class="prompt-label"><i class="las la-check-circle"></i> seminar-api — kopierfertig</span>Goal: a booking that is already cancelled must return HTTP 409.
+Context: BookingResource -&gt; BookingService, package booking.
+Constraints: do not touch BookingService yet.
+Acceptance: a failing test BookingCancelTest that expects HTTP 409 and
+  the message "booking already cancelled";
+  run `mvn test -Dtest=BookingCancelTest`.
+Output: show me the failure output first, then wait for my OK.</div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Das ist der „eine Iteration"-Prompt aus Modul 4: <strong>was genau · was nicht · woran man Fertig sieht</strong> &mdash; drei der fünf Bausteine, auf einen Schritt zugeschnitten.</div>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Anhang · Vorlagen &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

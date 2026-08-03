@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls *)",
+      "Bash(python3 match.py *)"
+    ],
+    "ask": [
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Read(./secrets/**)",
+      "Edit(./protected/**)",
+      "Bash(curl *)"
+    ]
+  }
+}

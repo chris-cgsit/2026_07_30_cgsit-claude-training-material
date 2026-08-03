@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-terminal" style="color:rgba(255,255,255,0.6);"></i> — Claude Code Training</title>
+    <!-- GENERIERT aus slides-src/00-kurs-uebersicht/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+    <style>
+.tag-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; max-width:94%; margin:10px auto; }
+        .tag-col { border-top:4px solid var(--cc-accent); background:#fff; border:1px solid #dfe4ea; border-radius:6px; padding:12px 14px; text-align:left; }
+        .tag-col h3 { margin:0 0 4px 0; font-size:0.8em; color:var(--cc-dark); }
+        .tag-col .untertitel { font-size:0.5em; color:var(--cc-accent); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px; }
+        .tag-col ol { margin:0; padding-left:18px; font-size:0.52em; line-height:1.55; color:#444; }
+        .prog-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 28px; max-width:90%; margin:6px auto; text-align:left; }
+        .prog-item { display:grid; grid-template-columns:30px 1fr; gap:12px; align-items:center; padding:6px 0; border-bottom:1px solid #eef1f4; font-size:0.6em; }
+        .prog-item .pnum { background:var(--cgs-blue); color:#fff; border-radius:5px; text-align:center; font-weight:700; padding:4px 0; font-size:0.95em; }
+        .prog-item .ptitle { color:#2c3e50; line-height:1.3; }
+        /* uebernommen aus dem frueheren Deck 00b-kursprogramm */
+        .modnum { color: rgba(255,255,255,0.55); }
+        .lz {
+        border-left: 4px solid var(--cc-agent);
+        background: #f7f6ff;
+        padding: 8px 14px; margin: 6px auto 10px auto;
+        max-width: 90%; text-align: left; font-size: 0.58em; line-height: 1.4;
+        border-radius: 0 6px 6px 0;
+        }
+        .lz .lz-label {
+        display: inline-block; font-weight: 700; letter-spacing: 0.04em;
+        text-transform: uppercase; font-size: 0.82em; color: var(--cc-agent); margin-right: 6px;
+        }
+        .inhalt { max-width: 90%; margin: 0 auto; text-align: left; }
+        .inhalt ul { list-style: none; margin: 0; padding: 0; font-size: 0.56em; line-height: 1.5; }
+        .inhalt > ul > li { padding: 2px 0; color: #2c3e50; }
+        .inhalt > ul > li::before { content: '\f105'; font-family:'Line Awesome Free'; font-weight:900; color: var(--cc-accent); margin-right: 8px; }
+        .inhalt ul ul { padding-left: 26px; margin: 1px 0 3px 0; font-size: 0.92em; }
+        .inhalt ul ul li { color: #6a6f7a; padding: 1px 0; }
+        .inhalt ul ul li::before { content: '\f104'; font-family:'Line Awesome Free'; font-weight:900; color: var(--cc-muted); margin-right: 8px; }
+        .inhalt.two > ul { column-count: 2; column-gap: 32px; }
+    </style>
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-terminal" style="color:rgba(255,255,255,0.6);"></i> &middot; Claude Code Training &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-terminal" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-terminal" style="color:rgba(255,255,255,0.6);"></i></h1>
+                <h2>Claude Code Training</h2>
+                <p>Agentic Coding in der Praxis · 3 Tage</p>
+            </section>
+
+
+
+            <section>
+                <h2><i class="las la-list-ol icon-large"></i> Das Kursprogramm</h2>
+<p class="small muted" style="max-width:82%;margin:0 auto 4px;">Die zehn Module des Kurses im Überblick</p>
+<div class="prog-grid">
+<div class="prog-item"><span class="pnum">1</span><span class="ptitle">Grundlagen von LLMs &amp; AI Agents</span></div>
+<div class="prog-item"><span class="pnum">6</span><span class="ptitle">Workflow-Frameworks im Vergleich</span></div>
+<div class="prog-item"><span class="pnum">2</span><span class="ptitle">Der Claude-Code-Baukasten</span></div>
+<div class="prog-item"><span class="pnum">7</span><span class="ptitle">Codebase &amp; Projektorganisation</span></div>
+<div class="prog-item"><span class="pnum">3</span><span class="ptitle">Prompting &amp; Context Engineering</span></div>
+<div class="prog-item"><span class="pnum">8</span><span class="ptitle">Skills, Tools &amp; Infrastruktur</span></div>
+<div class="prog-item"><span class="pnum">4</span><span class="ptitle">Praktische Arbeit mit Claude Code</span></div>
+<div class="prog-item"><span class="pnum">9</span><span class="ptitle">Testing &amp; AI Security im Workflow</span></div>
+<div class="prog-item"><span class="pnum">5</span><span class="ptitle">Agentic Software Development: Der End-to-End-Phasen-Workflow</span></div>
+<div class="prog-item"><span class="pnum">10</span><span class="ptitle">Team-Workflows &amp; Konsolidierung</span></div>
+</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-friends icon-large"></i> Kurze Vorstellungsrunde</h2>
+<div class="left-80 small">
+<ul>
+<li><i class="las la-angle-right"></i> Name, Firma, was ihr entwickelt</li>
+<li><i class="las la-angle-right"></i> Womit arbeitet ihr — Sprache, Stack, Teamgröße?</li>
+<li><i class="las la-angle-right"></i> Vorerfahrung mit KI-Werkzeugen: gar keine, Chat, Autocomplete, Agent?</li>
+<li><i class="las la-angle-right"></i> <strong>Was müsste passieren, damit sich die drei Tage für euch gelohnt haben?</strong></li>
+</ul>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-pen"></i> Die letzte Antwort wird mitgeschrieben &mdash; am Ende von Tag 3 gehen wir die Liste durch.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-bullseye icon-large"></i> Worum es in diesen 3 Tagen geht</h2>
+                <div class="merksatz lg"><i class="las la-compass"></i> Ihr sollt am Ende den Agenten <strong>steuern</strong> &mdash; nicht ihm folgen.<br>Aufgaben zuschneiden, Zwischenergebnisse prüfen, Fehlläufe erkennen und korrigieren.</div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Kein Kursziel</h4>
+                        <p>Zauberformeln für Prompts</p>
+                        <p>Auswendiglernen von Befehlen und Flags</p>
+                        <p>Der Glaube, dass Delegieren das Verstehen ersetzt</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Kursziel</h4>
+                        <p>Verstehen, <em>warum</em> sich das Werkzeug so verhält</p>
+                        <p>Einen belastbaren Arbeitsablauf aufsetzen</p>
+                        <p>Beurteilen können, wann das Ergebnis gut ist</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-chalkboard-teacher icon-large"></i> Wie wir arbeiten</h2>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-laptop-code"></i>Ca. 2/3 Praxis</h4><p>Pro Modul ein Praxisteil. Ihr arbeitet an echtem Code, nicht an Spielbeispielen.</p></div>
+                    <div class="card"><h4><i class="las la-bug"></i>Fehler inklusive</h4><p>Die Live-Demos zeigen auch, wo es schiefgeht. Das ist Absicht &mdash; genau das müsst ihr erkennen können.</p></div>
+                    <div class="card"><h4><i class="las la-hand-paper"></i>Jederzeit fragen</h4><p>Zwischenfragen sind willkommen. Wer hängt, meldet sich sofort &mdash; nicht erst in der Pause.</p></div>
+                    <div class="card"><h4><i class="las la-comments"></i>Eure Projekte</h4><p>Bringt Beispiele aus eurem Alltag mit. Modul 10 ist explizit für eure Situation reserviert.</p></div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-code icon-large"></i> Womit wir arbeiten</h2>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-graduation-cap"></i>seminar-api</h4><p>Der rote Faden über alle 3 Tage: ein Quarkus-Service für Seminare und Buchungen. Klein genug zum Überblicken, groß genug um nicht trivial zu sein.</p></div>
+                    <div class="card"><h4><i class="las la-dumpster"></i>legacy-playground</h4><p>Bewusst unaufgeräumter, testfreier Code. Grundlage für Refactoring (Tag 2) und Security-Reviews (Tag 3).</p></div>
+                    <div class="card"><h4><i class="las la-random"></i>polyglot-contrast</h4><p>Ein kleines Nicht-Java-Projekt. Zeigt: das Werkzeug ist stack-unabhängig &mdash; auch der Trainer kennt diesen Code nicht auswendig.</p></div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-info-circle"></i> Die Beispiele sind <strong>Übungsgegenstand, nicht Lehrstoff</strong>.<br>Ihr müsst kein Quarkus können, um mitzukommen.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-clock icon-large"></i> Rahmen &amp; Spielregeln</h2>
+<div class="left-80 small">
+<ul>
+<li><i class="las la-coffee"></i> Zwei Kaffeepausen pro Tag, Mittagspause — genaue Zeiten am Flipchart</li>
+<li><i class="las la-mobile"></i> Handys lautlos; wer dringend raus muss, geht einfach</li>
+<li><i class="las la-user-shield"></i> <strong>Keine Firmengeheimnisse in den Übungen</strong> — wir arbeiten auf den Kursprojekten</li>
+<li><i class="las la-euro-sign"></i> Kosten laufen über die Kurszugänge — probiert ruhig etwas aus</li>
+<li><i class="las la-question-circle"></i> Es gibt keine dummen Fragen, aber sehr wohl teure Missverständnisse</li>
+</ul>
+</div>
+                <div class="stamp">checked am 2026-07-21 gegen Doku</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-plug icon-large"></i> Setup-Check</h2>
+                <div class="steps">
+                    <div class="step"><span class="num">1</span><span class="what">Claude Code startet und ist angemeldet</span></div>
+                    <div class="step"><span class="num">2</span><span class="what">Git funktioniert (<code>git --version</code>)</span></div>
+                    <div class="step"><span class="num">3</span><span class="what">Java und Maven vorhanden (<code>java -version</code>, <code>mvn -v</code>)</span></div>
+                    <div class="step"><span class="num">4</span><span class="what">Python 3 vorhanden (<code>python3 --version</code>)</span></div>
+                    <div class="step"><span class="num">5</span><span class="what">Die Kursprojekte liegen lokal und lassen sich bauen</span></div>
+                </div>
+                <div class="merksatz bodenkasten nogo"><i class="las la-exclamation-triangle"></i> Jetzt prüfen &mdash; nicht in der ersten Übung.<br>Details in <code>TEILNEHMER-SETUP.md</code>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-hourglass-half icon-large"></i> Ein ehrlicher Hinweis vorweg</h2>
+                <div class="merksatz lg"><i class="las la-sync-alt"></i> Dieses Werkzeug ändert sich schneller als jede Schulungsunterlage.<br>Einzelne Bedienungsdetails auf den Folien können zum Kurszeitpunkt bereits überholt sein.</div>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-anchor"></i> Hält</h4>
+                        <p>Die Konzepte: stateless, Nicht-Determinismus, Kontext als Budget, Gates und Artefakte, Verifikation statt Vertrauen.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-wind"></i> Veraltet</h4>
+                        <p>Konkrete Flags, Menüpunkte, Modellversionen, Dateiformate. Deshalb sind sie auf den Folien als solche <strong>markiert</strong>.</p>
+                    </div>
+                </div>
+                <div class="stamp">checked am 2026-07-21 gegen Doku</div>
+            </section>
+
+            <section class="section-slide" id="s-programm">
+                <h2><i class="las la-list-ol"></i> Das Programm im Detail</h2>
+                <p>untertitel: Die zehn Module mit Lernziel und allen Unterpunkten</p>
+            </section>
+
+            <section>
+                <h2>01 Grundlagen von LLMs &amp; AI Agents</h2>
+<div class="lz"><span class="lz-label">Lernziel</span>Der Teilnehmer versteht, warum LLMs stateless sind, nicht-deterministisch antworten und in einer Agent-Schleife arbeiten – und kann daraus die typischen Einstiegsfehler ableiten.</div>
+<div class="inhalt two">
+<ul>
+<li>Tokens &amp; Tokenizer</li>
+<li>Thinking Models &amp; Reasoning</li>
+<li>Understanding Stateless AI</li>
+<li>Warum AI unterschiedliche Antworten gibt</li>
+<li>AI Agents &amp; Agent Mindset</li>
+<li>Möglichkeiten, Grenzen &amp; typische Einstiegsfehler</li>
+<li>Modellwahl in Claude Code: Opus, Sonnet, Haiku</li>
+<li>Benchmarks vs. Realität</li>
+<li>Reinforcement Learning &amp; Cut-off Dates</li>
+</ul>
+</div>
+            </section>
+
+            <section>
+                <h2>02 Der Claude-Code-Baukasten</h2>
+<div class="lz"><span class="lz-label">Lernziel</span>Der Teilnehmer kann jedes Claude-Code-Primitiv benennen, sein Einsatzgebiet erklären und weiß, welches Werkzeug für welchen Zweck gedacht ist.</div>
+<div class="inhalt two">
+<ul>
+<li>CLAUDE.md</li>
+<li>Rules</li>
+<li>Skills</li>
+<li>Commands vs. Skills</li>
+<li>Subagents</li>
+<li>Hooks</li>
+<li>Output Styles</li>
+<li>MCP</li>
+<li>Plugins</li>
+</ul>
+</div>
+            </section>
+
+            <section>
+                <h2>03 Prompting &amp; Context Engineering</h2>
+<div class="lz"><span class="lz-label">Lernziel</span>Der Teilnehmer kann Prompts strukturieren, den Context bewusst kuratieren und Qualitätsverfall bei vollem Context-Window erkennen und vermeiden.</div>
+<div class="inhalt">
+<ul>
+<li>Prompt-Strukturierung</li>
+<li>Context Engineering &amp; Context Gathering</li>
+<li>Context Window &amp; Context Degradation
+                            <ul><li>Lost in the Middle / „Context Rot"</li></ul>
+</li>
+<li>LLM Knowledge Gaps &amp; Hallucinations</li>
+<li>Autoregressive Generierung verstehen
+                            <ul><li>„Make the Next Token Obvious"</li></ul>
+</li>
+<li>Instruktions-Überladung vermeiden
+                            <ul><li>„Overshooting Prompts"</li></ul>
+</li>
+<li>QRSPI-Prinzipien als Prompting-Haltung</li>
+</ul>
+</div>
+            </section>
+
+            <section>
+                <h2>04 Praktische Arbeit mit Claude Code</h2>
+<div class="lz"><span class="lz-label">Lernziel</span>Der Teilnehmer beherrscht den täglichen iterativen Arbeitszyklus inkl. Review-Loops, Approvals und Session-Management.</div>
+<div class="inhalt">
+<ul>
+<li>Iterative Workflows</li>
+<li>AI Self-Check &amp; Review Loops</li>
+<li>Human in the Loop</li>
+<li>Approvals &amp; Approval Fatigue</li>
+<li>Long-running &amp; Recurring Tasks</li>
+<li>Verifiable Outputs</li>
+<li>Session &amp; Context-Lebenszyklus
+                            <ul>
+<li>Session-Management: <code>--continue</code>, <code>--resume</code>, Context-Resets, <code>/compact</code>, <code>/clear</code></li>
+<li>Session-Größe &amp; Token-Budget</li>
+<li>Prompt Caching &amp; Kostenwirkung</li>
+</ul>
+</li>
+<li>Daily AI Usage</li>
+</ul>
+</div>
+            </section>
+
+            <section>
+                <h2>05 Agentic Software Development: Der End-to-End-Phasen-Workflow</h2>
+<div class="lz"><span class="lz-label">Lernziel</span>Der Teilnehmer kann den kompletten Phasen-Workflow von Analyse bis Deploy mit Gates und Artefakten aufsetzen und durchführen.</div>
+<div class="inhalt two">
+<ul>
+<li>Der Kern-Workflow: Analyse → Review → Planung → Umsetzung → Test → Deploy</li>
+<li>Jede Phase mit Gate und reviewbarem Artefakt</li>
+<li>Projektwahl &amp; Plan Mode</li>
+<li>Spec-driven Development</li>
+<li>Brainstorming, Planning &amp; Alignment</li>
+<li>Vertical Slicing</li>
+<li>Refactoring &amp; Atomic PRs</li>
+<li>Parallel Agent Development</li>
+<li>Agentic SDLC vs. Agentic Programs</li>
+<li>Auto Research</li>
+</ul>
+</div>
+            </section>
+
+            <section>
+                <h2>06 Workflow-Frameworks im Vergleich</h2>
+<div class="lz"><span class="lz-label">Lernziel</span>Der Teilnehmer kann QRSPI, BMAD und OpenSpec nach Philosophie einordnen und begründet ein Framework für einen gegebenen Projekttyp wählen.</div>
+<div class="inhalt two">
+<ul>
+<li>Gemeinsame DNA: Alignment, Artefakte, isolierter Context</li>
+<li>Phasen – QRSPI / RPI</li>
+<li>Rollen – BMAD</li>
+<li>Artefakte – OpenSpec</li>
+<li>GitHub Spec Kit</li>
+<li>Vergleichsmatrix</li>
+<li>Der eigene 16–20-Schritte-Workflow</li>
+<li>Prozess-Overhead &amp; Adoptionsrisiko
+                            <ul><li>„Zeremonie-Falle"</li></ul>
+</li>
+</ul>
+</div>
+            </section>
+
+            <section>
+                <h2>07 Codebase &amp; Projektorganisation</h2>
+<div class="lz"><span class="lz-label">Lernziel</span>Der Teilnehmer kann eine Codebase „agent-ready" machen – navigierbar, verifizierbar, mit sauberen Handoff-Artefakten.</div>
+<div class="inhalt two">
+<ul>
+<li>Agent-ready Codebases</li>
+<li>Clean Codebase &amp; Project</li>
+<li>CLAUDE.md &amp; Pitfalls</li>
+<li>RFCs als Planungsartefakt</li>
+<li>Integration mit GitHub Issues / Tickets</li>
+<li>Context Resets &amp; Markdown Handoffs</li>
+<li>Agent-ready CI/CD</li>
+<li>Verifiable Codebase</li>
+</ul>
+</div>
+            </section>
+
+            <section>
+                <h2>08 Skills, Tools &amp; Infrastruktur</h2>
+<div class="lz"><span class="lz-label">Lernziel</span>Der Teilnehmer kann Skills, Rules, Commands und Hooks pro Workflow-Phase bauen und das Git-Handling weitgehend autonom gestalten.</div>
+<div class="inhalt two">
+<ul>
+<li>Skills pro Phase: Analyse, Architecture-Review, Planung, Implementierung</li>
+<li>Rules &amp; Hooks / PostToolUse</li>
+<li>Autonomes Git-Handling: Commit &amp; Push in eigenem Session-Context</li>
+<li>Skills / Rules / Commands für die Delivery-Phase</li>
+<li>MCP: Clients, Server, Tools, Resources, Prompts, Connectors</li>
+<li>MCP vs. CLI: Token Overhead &amp; Context Hygiene</li>
+<li>Open Source &amp; Vendor Lock-in</li>
+</ul>
+</div>
+            </section>
+
+            <section>
+                <h2>09 Testing &amp; AI Security im Workflow</h2>
+<div class="lz"><span class="lz-label">Lernziel</span>Der Teilnehmer kann Tests und Security-Checks als Gates in den Workflow und die CI einbauen und agentische Review-Loops aufsetzen.</div>
+<div class="inhalt two">
+<ul>
+<li>AI-assisted Testing &amp; Custom Testing Tooling</li>
+<li>Closing the Loop</li>
+<li>Risky Code Pattern Discovery</li>
+<li>Abuse Cases &amp; Security Tests</li>
+<li>Input Validation</li>
+<li>Authentication &amp; Authorization Checks</li>
+<li>Dependency &amp; Configuration Risks</li>
+<li>Agent-based Security Reviews &amp; Red-Team Prompts</li>
+<li>Multi-Agent Review Loops</li>
+<li>Recurring Checks &amp; CI Integration</li>
+<li>Wirkungs- &amp; Schadensradius begrenzen
+                            <ul><li>„Blast Radius"</li></ul>
+</li>
+</ul>
+</div>
+            </section>
+
+            <section>
+                <h2>10 Team-Workflows &amp; Konsolidierung</h2>
+<div class="lz"><span class="lz-label">Lernziel</span>Der Teilnehmer kann Skills, Commands und Rules im Team versionieren, per Pull Request (PR) weiterentwickeln und über mehrere Teams konsolidieren.</div>
+<div class="inhalt two">
+<ul>
+<li>Skills, Commands, Rules &amp; Workflow-Definitionen im Repo</li>
+<li>Plugins als teilbares Bündel</li>
+<li>Reusable Prompt- &amp; Workflow-Bibliotheken</li>
+<li>Weiterentwicklung als Team-Asset</li>
+<li>Konsolidierung über mehrere Teams</li>
+<li>cgsit-claude-scaffold als Beispiel</li>
+<li>CLAUDE.md Pitfalls im Team</li>
+<li>Qualitätsverfall durch AI-Output
+                            <ul><li>„Slop Creep"</li></ul>
+</li>
+<li>Kompetenzverlust durch Delegation
+                            <ul><li>„Cognitive Debt"</li></ul>
+</li>
+<li>Respectful PRs &amp; Context Switching</li>
+</ul>
+</div>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Kursübersicht &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

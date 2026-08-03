@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modul N — Titel des Moduls</title>
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <!-- Libraries via CDN — nichts wird vendored (CLAUDE.md-Konvention) -->
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+    <style>
+        /* Deck-lokale Styles NUR für genuinely one-off Visuals.
+           Alles Wiederkehrende gehört in training-extras.css — siehe STYLEGUIDE.md. */
+    </style>
+</head>
+<body>
+    <!-- Global: Logo oben LINKS + Footer. Nav-Buttons (oben rechts) und Stamp-Dock
+         werden von assets/js/cgs-slides.js injiziert — NICHT hier einbauen. -->
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; KURSNAME &middot; Modul N &middot; vX.Y.Z</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- ============ MASTER 1 — TITELFOLIE (section-slide, KEINE s-id; erste Folie) ============ -->
+            <section class="section-slide">
+                <h1><i class="las la-cube" style="color:rgba(255,255,255,0.6);"></i> Modul N</h1>
+                <h2>Titel des Moduls</h2>
+                <p>Tag N &middot; ca. NN Minuten</p>
+            </section>
+
+            <!-- INHALTSVERZEICHNIS — Pflicht als Folie 2, Einträge klickbar (binding) -->
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-erstes-thema"><span class="num">1</span><span class="what"><strong>Erstes Thema</strong> &mdash; Untertitel</span></a>
+                    <a class="step toc-link gate" href="#/glossar"><span class="num"><i class="las la-book"></i></span><span class="what"><strong>Glossar</strong> &mdash; Begriffe zum Nachschlagen</span></a>
+                </div>
+            </section>
+
+            <!-- ============ MASTER 2 — CHAPTER / SEKTIONS-TRENNER (section-slide + s-id; öffnet jedes Kapitel) ============
+                 Jedes Kapitel beginnt mit so einem Trenner; die TOC-Zeile verlinkt genau darauf (binding). -->
+            <section class="section-slide" id="s-erstes-thema">
+                <h2><i class="las la-cube"></i> Erstes Thema</h2>
+            </section>
+
+            <!-- ============ MASTER 3 — STANDARD-INHALTSFOLIE (Anatomie: lead + duo + optionale Box + stamp) ============
+                 Komponenten-Referenz: STYLEGUIDE.md. Eine Schriftgröße pro Folie; nur der Code-Anker darf kleiner sein. -->
+            <section>
+                <h2><i class="las la-cube icon-large"></i> Folientitel</h2>
+                <div class="lead"><p>Der eine Eingangssatz &mdash; volle Breite über den Spalten, hervorgehoben über Gewicht, nie über Größe.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Merkpunkt 1</strong> &mdash; kurzer Halbsatz.</li>
+                            <li><strong>Merkpunkt 2</strong> &mdash; 1 bis 3–5 Punkte, die hängenbleiben.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.5em;">
+                        <span class="c"># visueller Anker rechts</span><br>
+                        dg-Diagramm, codeblock, tree oder Bild.
+                    </div>
+                </div>
+                <div class="merksatz tipp sm"><i class="las la-lightbulb"></i> Optionaler Hinweis unter den Spalten (tipp/nogo/tool laut Semantik-Tabelle).</div>
+                <div class="stamp">checked am JJJJ-MM-TT gegen quelle.tld</div>
+            </section>
+
+            <!-- GLOSSAR — maschinenlesbar, wird von build-glossary.py eingesammelt -->
+            <section id="glossar">
+                <h2><i class="las la-book icon-large"></i> Glossar <span class="gl-badge"><i class="las la-book"></i> Glossar</span></h2>
+                <div class="glossar">
+                    <div class="gl-item" data-term="Begriff" data-quelle="Modul N">
+                        <span class="gl-term">Begriff (Langform)</span>
+                        <span class="gl-def">Kurzdefinition &mdash; nur strong/em/code, keine verschachtelten span.</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ MASTER 4 — COPYRIGHT (section-slide, KEINE s-id; LETZTE Folie; unveraendert uebernehmen) ============ -->
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© JAHR CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    REPONAME &middot; Modul N &middot; vX.Y.Z
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

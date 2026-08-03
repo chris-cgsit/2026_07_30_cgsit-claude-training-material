@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-users" style="color:rgba(255,255,255,0.6);"></i> Modul 10 — Team-Workflows & Konsolidierung</title>
+    <!-- GENERIERT aus slides-src/modul-10-team-workflows/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-users" style="color:rgba(255,255,255,0.6);"></i> Modul 10 &middot; Team-Workflows & Konsolidierung &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-users" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-users" style="color:rgba(255,255,255,0.6);"></i> Modul 10</h1>
+                <h2>Team-Workflows &amp; Konsolidierung</h2>
+                <p>Tag 3 · ca. 70 Minuten</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-repo"><span class="num">1</span><span class="what"><strong>Konfiguration ins Repo</strong> — was geteilt wird, Weiterentwicklung per Pull Request, CLAUDE.md im Team</span></a>
+                    <a class="step toc-link" href="#/s-buendeln"><span class="num">2</span><span class="what"><strong>Teilen über Projekte hinweg</strong> — Plugins, Bibliotheken, das Scaffold, Konsolidierung über Teams</span></a>
+                    <a class="step toc-link" href="#/s-preis"><span class="num">3</span><span class="what"><strong>Der Preis</strong> — Slop Creep, Cognitive Debt, Respectful Pull Requests</span></a>
+                    <a class="step toc-link gate" href="#/s-uebung"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Übung 10</strong> — Workflow-Definition als Pull Request, danach Diskussionsrunde</span></a>
+                    <a class="step toc-link" href="#/s-abschluss"><span class="num"><i class="las la-flag-checkered"></i></span><span class="what"><strong>Kursabschluss</strong> — zehn Lernziele, Ausblick, Feedback</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-bullseye icon-large"></i> Lernziel Modul 10</h2>
+                <div class="lead"><p>Der Teilnehmer kann <strong>Skills, Commands und Rules im Team versionieren</strong>, <strong>per Pull Request weiterentwickeln</strong> und über <strong>mehrere Teams konsolidieren</strong>.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Versionieren</strong> &mdash; die Agenten-Konfiguration liegt im Repo, mit Historie und Eigentümer.</li>
+                    <li><strong>Per Pull Request weiterentwickeln</strong> &mdash; eine neue Rule geht durch dasselbe Review wie Code.</li>
+                    <li><strong>Über Teams konsolidieren</strong> &mdash; was mehrere Teams gleich machen, wandert in ein gemeinsames Bündel.</li>
+                </ol>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Die Agenten-Konfiguration ist Code &mdash; alles Weitere in diesem Modul folgt daraus.</div>
+            </section>
+
+            <section class="section-slide" id="s-repo">
+                <h2><i class="las la-code-branch"></i> Konfiguration ins Repo</h2>
+                <p>Skills, Commands, Rules und Workflow-Definitionen als Team-Asset</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-laptop-house icon-large"></i> Was ins Repo gehört und was nicht</h2>
+                <div class="lead"><p>Nach ein paar Wochen hat jede:r eigene Skills, eigene Commands, eigene Regeln gebaut.<br><strong>Liegen sie lokal, hat jede:r einen anderen Agenten</strong> &mdash; Ergebnisse sind nicht vergleichbar, Verbesserungen nicht teilbar, und wer geht, nimmt sein Setup mit.</p></div>
+                <table class="compact" style="font-size:0.5em;">
+                <thead><tr>
+                <th>Artefakt</th>
+                <th>Ebene</th>
+                <th>Warum</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><code>CLAUDE.md</code> · <code>.claude/rules/</code></td><td>Repo, versioniert</td><td>Projektwissen und Konventionen sind Team-Entscheidungen</td></tr>
+                <tr><td><code>.claude/skills/</code> · <code>commands/</code></td><td>Repo, versioniert</td><td>wiederholbare Abläufe und ihre Einstiegspunkte</td></tr>
+                <tr><td><code>.claude/agents/</code></td><td>Repo, versioniert</td><td>Review-Standards des Teams</td></tr>
+                <tr><td>Permissions &mdash; Team-Teil</td><td>Repo, versioniert</td><td>Verbote sind nicht verhandelbar (Modul 9)</td></tr>
+                <tr><td>Permissions &mdash; persönlicher Teil</td><td>lokal, <code>.gitignore</code></td><td>individuelle Bequemlichkeit</td></tr>
+                <tr><td>Zugänge, Tokens, Keys</td><td><strong>nie im Repo</strong></td><td>Secrets bleiben Secrets</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Faustregel: <strong>Würde ein neuer Kollege es brauchen?</strong> Dann ins Repo.<br><strong>Ist es Geschmack oder Geheimnis?</strong> Dann lokal.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-history icon-large"></i> Der Beleg: die Historie erzählt das Warum</h2>
+                <div class="lead"><p>In einem gepflegten Repo liegt die gesamte Agenten-Konfiguration versioniert &mdash; und ihre <strong>Commit-Historie ist die Begründungskette</strong> des Teams.</p></div>
+                <div class="duo" style="grid-template-columns:1fr 1.15fr;">
+                    <div class="codeblock" style="font-size:0.42em;">
+                    <span class="c"># cgsit-finance</span><br>
+                    <span class="k">.claude/</span><br>
+                    &nbsp;&nbsp;<span class="k">rules/</span> <span class="c">9 Dateien — java, angular, api,</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c">testing, database, migration-safety,</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c">quarkus, money-fx, ui-theming</span><br>
+                    &nbsp;&nbsp;<span class="k">skills/</span> <span class="c">11 — build, test, commit, ship,</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c">deploy, tag, rfcs, reviewer …</span><br>
+                    &nbsp;&nbsp;<span class="k">agents/</span> <span class="c">3   </span><span class="k">commands/</span> <span class="c">4</span><br>
+                    &nbsp;&nbsp;<span class="k">settings.json</span>
+                    </div>
+                    <div class="codeblock" style="font-size:0.4em;">
+                    <span class="k">docs(rules):</span> Overlay-Audit-Grep auf<br>
+                    &nbsp;&nbsp;z-index+absolute erweitern <span class="c">(RFC-236-Lehre)</span><br>
+                    <span class="k">docs(skills):</span> gh run list needs<br>
+                    &nbsp;&nbsp;<span class="s">--workflow CI</span> <span class="c">(avoid watching wrong run)</span><br>
+                    <span class="k">tooling(rfc-gate):</span> add PostToolUse<br>
+                    &nbsp;&nbsp;evidence-gate hook for RFC status flips<br>
+                    <span class="k">docs:</span> zwei Lehren aus RFC-241<br>
+                    &nbsp;&nbsp;festschreiben <span class="c">(record-Ctor + stille Defaults)</span>
+                    </div>
+                </div>
+                <div class="incident">
+                    <span class="datum">Das Muster</span>
+                    Jeder dieser Commits ist ein <strong>Fehlschlag, der nicht wieder passieren soll</strong>. Die Konfiguration wächst nicht durch Planung, sondern durch Lehren &mdash; und der Weg dorthin ist der normale Code-Weg: <strong>Auslöser, Branch, kleine Änderung, Review durch einen Menschen, Merge</strong>. Das Review ist Pflicht, weil eine Regel eine Team-Entscheidung ist und kein Vorschlag.
+                    <span class="lehre">Wer keine Historie hat, lernt jede Lehre mehrfach.</span>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-medical-alt icon-large"></i> Die sozialen Fallstricke der CLAUDE.md</h2>
+                <div class="lead"><p>Modul 7 hatte die <em>technischen</em> Fallstricke: zu lang, zu vage, veraltet.<br>Die <strong>sozialen</strong> sind hartnäckiger, weil sie niemandem zuzurechnen sind.</p></div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Wie die Datei verrottet</h4>
+                        <p><strong>Jeder schreibt rein, keiner löscht.</strong> Sie wächst monoton &mdash; nach einem Jahr liest sie niemand zu Ende. Der Agent auch nicht wirklich.</p>
+                        <p><strong>Regeln, die nie jemand entschieden hat.</strong> Ein Satz, den jemand nachts eingetragen hat, gilt seitdem als Standard. Gefragt wurde niemand.</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Behandeln wie Code</h4>
+                        <p><strong>Jede Regel braucht einen Auslöser</strong> &mdash; kein „wäre gut", sondern ein konkreter Fall, erklärt im Commit.</p>
+                        <p><strong>Löschen ist ein legitimer Pull Request.</strong> Regeln, die niemand lebt, gehören raus &mdash; gelöscht, nicht weichgespült.</p>
+                        <p><strong>Entscheidungen woanders treffen.</strong> Grundsatzfragen klärt das Team; in die Datei kommt das Ergebnis.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-slide" id="s-buendeln">
+                <h2><i class="las la-cubes"></i> Teilen über Projekte hinweg</h2>
+                <p>Plugins, Bibliotheken, Scaffold &mdash; und die Konsolidierung</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-box-open icon-large"></i> Plugins statt Kopieren</h2>
+                <div class="lead"><p>Ein Repo teilt seine Konfiguration mit sich selbst.<br>Sobald dieselbe Arbeitsweise in <strong>mehreren</strong> Repos gebraucht wird, ist Copy-Paste die falsche Antwort.</p></div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-copy"></i> Kopieren</h4>
+                        <p>Zwölf Dateien in acht Repos. Nach drei Monaten acht Varianten.</p>
+                        <p>Eine Verbesserung müsste achtmal nachgezogen werden &mdash; wird sie nicht.</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-cube"></i> Bündeln</h4>
+                        <p>Ein <strong>Plugin</strong> fasst zusammengehörige Skills, Commands, Agents und Hooks zu einer installierbaren Einheit mit <strong>einer Version</strong>.</p>
+                        <p>Dasselbe gilt für die Formulierungen selbst: bewährte Prompts und Vorlagen (RFC, Review, Handoff) als <strong>Datei im Repo</strong>, nicht als Screenshot im Chat.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-search"></i> Der Engpass ist selten das Bündeln, sondern die <strong>Auffindbarkeit</strong>: Ein Ort, klare Namen.<br>Was niemand findet, benutzt niemand &mdash; und baut es neu.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-seedling icon-large"></i> Vom Scaffold zur Konsolidierung</h2>
+                <div class="lead"><p><code>cgsit-claude-scaffold</code> ist ein <strong>Startpaket für neue Projekte</strong>: Ablagestruktur, Basis-Rules, Standard-Skills, Doku-Vorlagen &mdash; fertig, aber leer.</p></div>
+                <div class="duo" style="grid-template-columns:1fr 1.05fr;">
+<div class="steps" style="font-size:0.52em;">
+<div class="step"><span class="num">1</span><span class="what"><strong>Übernehmen</strong> — <code>.claude/</code>, <code>docs/</code>, <code>tasks/</code> und <code>CLAUDE.md</code> ins neue Projekt.</span></div>
+<div class="step"><span class="num">2</span><span class="what"><strong>Füllen</strong> — der Agent interviewt das Team und füllt die Doku-Vorlagen.</span></div>
+<div class="step"><span class="num">3</span><span class="what"><strong>Anpassen</strong> — Rules und Skills auf den Stack ziehen. Ein Startpunkt, kein Gesetz.</span></div>
+<div class="step gate"><span class="num">4</span><span class="what"><strong>Zurückspielen</strong> — was sich in mehreren Projekten bewährt, wandert per Pull Request zurück.</span></div>
+</div>
+<div class="small">
+<p style="margin:0 0 4px;"><strong>Über mehrere Teams: der harte Kern zentral, der Rest föderal.</strong></p>
+<ol class="punkte">
+<li><strong>Vereinheitlichen</strong> — Sicherheit und Verbote, die Ablagestruktur (damit man sich in fremden Repos zurechtfindet), die Qualitäts-Gates.</li>
+<li><strong>Lokal lassen</strong> — Stack-Konventionen und Domänenwissen. Java-Regeln helfen dem Frontend-Team nicht.</li>
+<li><strong>Eigentümerschaft klären</strong> — ein Name pro geteiltem Artefakt. Ohne Eigentümer verrottet es.</li>
+</ol>
+</div>
+                </div>
+<div class="dg-wrap">
+<div class="dg vert compact" style="gap:11px;margin:6px auto;align-items:stretch;">
+<div class="dg" style="margin:0;gap:7px;justify-content:center;flex-wrap:nowrap;align-items:center;"><span class="dg-cap" style="width:96px;text-align:right;text-transform:none;letter-spacing:0;">so gemeint</span><div class="dg-proc" style="font-size:0.34em;padding:6px 10px;min-width:96px;">Scaffold</div><i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.9em;"></i><div class="dg-col" style="gap:3px;"><div class="dg-data" style="font-size:0.32em;padding:3px 9px;width:74px;box-sizing:border-box;"><span>Projekt A</span></div><div class="dg-data" style="font-size:0.32em;padding:3px 9px;width:74px;box-sizing:border-box;"><span>Projekt B</span></div><div class="dg-data" style="font-size:0.32em;padding:3px 9px;width:74px;box-sizing:border-box;"><span>Projekt C</span></div></div><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:600;color:#1e7a44;max-width:250px;text-align:left;"><i class="las la-undo-alt"></i> was sich bewährt, kommt per Pull Request zurück</span></div>
+<div class="dg" style="margin:0;gap:7px;justify-content:center;flex-wrap:nowrap;align-items:center;"><span class="dg-cap" style="width:96px;text-align:right;text-transform:none;letter-spacing:0;">so läuft es</span><div class="dg-proc" style="font-size:0.34em;padding:6px 10px;min-width:96px;background:#c0392b;">Scaffold<br/>von damals</div><i class="las la-long-arrow-alt-right dg-arr" style="font-size:0.9em;"></i><div class="dg-col" style="gap:3px;"><div class="dg-data" style="font-size:0.32em;padding:3px 9px;width:74px;box-sizing:border-box;"><span>Projekt A</span></div><div class="dg-data" style="font-size:0.32em;padding:3px 9px;width:74px;box-sizing:border-box;"><span>Projekt B</span></div><div class="dg-data" style="font-size:0.32em;padding:3px 9px;width:74px;box-sizing:border-box;"><span>Projekt C</span></div></div><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:600;color:#7a2233;max-width:250px;text-align:left;"><i class="las la-ban"></i> kein Rückweg — nach einem Jahr ist die Quelle die schlechteste Konfiguration im Haus</span></div>
+</div>
+<div class="dg-legend-in"><span>Schritt 4 ist der, der meistens fehlt</span></div>
+</div>
+            </section>
+
+            <section class="section-slide" id="s-preis">
+                <h2><i class="las la-hourglass-half"></i> Der Preis</h2>
+                <p>Was Teams langfristig verlieren können</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-water icon-large"></i> „Slop Creep"</h2>
+                <div class="lead"><p><strong>Schleichender Qualitätsverfall</strong>, wenn ungeprüfter Agenten-Output ins Repo sickert.<br>Kein einzelner Fehler &mdash; eine <strong>Drift</strong>, die niemand datieren kann.</p></div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Woran man es erkennt</h4>
+                        <p><strong>Plausibler, redundanter Code</strong> &mdash; funktioniert, ist aber die vierte Variante derselben Sache an einer neuen Stelle.</p>
+                        <p><strong>Tests, die nichts prüfen</strong> &mdash; grün, hohe Abdeckung, keine Aussage: Assertions gegen das eigene Ergebnis.</p>
+                        <p><strong>Doku ohne Autor und ohne Leser.</strong></p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Was dagegen hilft</h4>
+                        <p><strong>Schönheit ist kein Signal.</strong> Bei generiertem Code sagt ein sauber aussehender Diff nichts über seine Richtigkeit.</p>
+                        <p><strong>„Gibt es das schon?"</strong> &mdash; die wirksamste Frage, und zwar <em>vor</em> der Implementierung, nicht im Review.</p>
+                        <p><strong>Gates statt Vorsätze</strong> (Modul 9). Was nicht automatisch prüft, prüft auf Dauer niemand.</p>
+                    </div>
+                </div>
+<div class="dg-wrap">
+<div class="dg vert compact" style="gap:9px;margin:6px auto;align-items:stretch;">
+<div class="dg" style="margin:0;gap:5px;justify-content:flex-start;flex-wrap:nowrap;align-items:center;"><span class="dg-cap" style="width:104px;text-align:right;text-transform:none;letter-spacing:0;">ein Bug</span><div class="dg-data" style="font-size:0.3em;padding:3px 7px;width:52px;box-sizing:border-box;"><span>Commit</span></div><div class="dg-data" style="font-size:0.3em;padding:3px 7px;width:52px;box-sizing:border-box;"><span>Commit</span></div><div class="dg-data" style="font-size:0.3em;padding:3px 7px;width:52px;box-sizing:border-box;background:#fdeef1;border-color:#e94560;color:#7a2233;"><span>Commit</span></div><div class="dg-data" style="font-size:0.3em;padding:3px 7px;width:52px;box-sizing:border-box;"><span>Commit</span></div><div class="dg-data" style="font-size:0.3em;padding:3px 7px;width:52px;box-sizing:border-box;"><span>Commit</span></div><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:600;color:#1e7a44;max-width:270px;text-align:left;">einer ist falsch &mdash; man kann ihn datieren, benennen, beheben</span></div>
+<div class="dg" style="margin:0;gap:5px;justify-content:flex-start;flex-wrap:nowrap;align-items:center;"><span class="dg-cap" style="width:104px;text-align:right;text-transform:none;letter-spacing:0;">Slop Creep</span><div class="dg-data" style="font-size:0.3em;padding:3px 7px;width:52px;box-sizing:border-box;background:#fdf6ec;"><span>Commit</span></div><div class="dg-data" style="font-size:0.3em;padding:3px 7px;width:52px;box-sizing:border-box;background:#fbeedd;"><span>Commit</span></div><div class="dg-data" style="font-size:0.3em;padding:3px 7px;width:52px;box-sizing:border-box;background:#f7e3c8;"><span>Commit</span></div><div class="dg-data" style="font-size:0.3em;padding:3px 7px;width:52px;box-sizing:border-box;background:#f2d6ae;"><span>Commit</span></div><div class="dg-data" style="font-size:0.3em;padding:3px 7px;width:52px;box-sizing:border-box;background:#ecc78f;"><span>Commit</span></div><span class="dg-cap" style="text-transform:none;letter-spacing:0;font-weight:600;color:#8a6d1f;max-width:270px;text-align:left;">keiner ist falsch &mdash; der <strong>Stand</strong> ist es. Kein Datum, kein Schuldiger</span></div>
+</div>
+<div class="dg-legend-in"><span>je dunkler, desto mehr ungeprüfter Output steckt darin</span></div>
+</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-brain icon-large"></i> „Cognitive Debt"</h2>
+                <div class="lead"><p><strong>Kompetenzverlust durch Delegation.</strong> Wer nur noch abnimmt, versteht das System irgendwann nicht mehr &mdash; und merkt es zuletzt.</p></div>
+<div class="loop">
+<div class="node">Mehr delegieren</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">Weniger selbst<br/>verstehen</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">Abnahme wird<br/>oberflächlicher</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">Fehler fallen<br/>später auf</div>
+<span class="arrow"><i class="las la-redo-alt"></i></span>
+<div class="node human">… also noch<br/>mehr delegieren</div>
+</div>
+<div class="left-80 small">
+<ol class="punkte">
+<li><strong>Manches bewusst selbst machen</strong> — nicht aus Nostalgie: Verständnis entsteht beim Tun. Kandidaten sind die Bereiche, für die ihr geradesteht.</li>
+<li><strong>Junioren nicht dem Agenten überlassen</strong> — wer nie selbst gesucht hat, kann später nicht beurteilen. Onboarding ist Menschenarbeit.</li>
+<li><strong>Erklären können als Kriterium</strong> — wer den eigenen Pull Request nicht erklären kann, hat ihn nicht verstanden.</li>
+</ol>
+</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-people-carry icon-large"></i> Respectful Pull Requests</h2>
+                <div class="lead"><p>Ein Werkzeug, das den Autor schneller macht, <strong>verschiebt</strong> Aufwand &mdash; es beseitigt ihn nicht.</p></div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-rocket"></i> Beim Autor</h4>
+                        <p>2000 Zeilen, generiert in 20 Minuten. Fühlt sich nach einem außergewöhnlich produktiven Vormittag an.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-glasses"></i> Beim Reviewer</h4>
+                        <p>2000 Zeilen fremde Logik, zwei Stunden konzentriertes Lesen &mdash; aus einem anderen Kontext heraus, mit eigener Arbeit auf dem Tisch.</p>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-balance-scale"></i> Der Geschwindigkeitsgewinn beim Autor ist ein <strong>Kostenanstieg beim Reviewer</strong>.<br>Ein Pull Request, der in 20 Minuten entstanden ist, darf trotzdem in fünf zerlegt werden &mdash; und die <strong>Beschreibung kommt vom Menschen</strong>, nicht vom Agenten.</div>
+            </section>
+
+            <section id="s-uebung">
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 10 &mdash; Workflow-Definition als Pull Request</h2>
+<div class="uebung">
+<h3><i class="las la-tasks"></i> Aufgabe</h3>
+<p>Nehmt eine <strong>Workflow-Definition, die ihr in den letzten beiden Tagen gebaut habt</strong>
+                    — einen Skill, einen Command oder eine Rule — und bringt sie als
+                    Pull Request in das Repo <code>seminar-api</code> ein.</p>
+<p style="margin-top:6px;"><strong>Pflichtbestandteile:</strong> Beschreibung vom Menschen
+                    (warum diese Regel, welcher <em>konkrete</em> Auslöser), kleiner Diff, ein Thema.
+                    Anschließend <strong>reviewt ihr paarweise gegenseitig</strong> — mit Kommentaren,
+                    nicht mit „passt".</p>
+<div class="ziel">
+<strong>Verifizierbares Ergebnis:</strong> Ein gemergter Pull Request, dessen
+                        Beschreibung einen <strong>datierten Auslöser</strong> nennt — und mindestens
+                        ein Review-Kommentar, der eine <strong>Rückfrage</strong> stellt statt zuzustimmen.
+                    </div>
+</div>
+<p class="small muted">Dauer ca. 25 Minuten · Paararbeit · danach Auflösung und Diskussion im Plenum</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-comments icon-large"></i> Auflösung und Diskussionsrunde</h2>
+                <div class="lead"><p>Der Lerneffekt steckt im <strong>Review</strong>, nicht im Pull Request.<br>Zwei Dinge werden dabei erfahrbar, und beide sind unbequem.</p></div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-pen"></i> Eine Regel verständlich zu formulieren ist schwer</h4>
+                        <p>Wer beim Lesen zurückfragen muss, hat einen Auslöser-Text vor sich, der den Vorfall nicht trägt &mdash; nicht einen begriffsstutzigen Reviewer.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-glasses"></i> Fremden generierten Diff zu lesen ist unangenehm</h4>
+                        <p>Genau das ist <em>Respectful Pull Requests</em> am eigenen Leib &mdash; eine Folie vorher war es noch eine Behauptung.</p>
+                    </div>
+                </div>
+<div class="left-80 small" style="margin-top:10px;">
+<p style="margin:0 0 4px;"><strong>Moderierte Runde — ihr kommt aus verschiedenen Unternehmen, das ist der wertvollste Teil:</strong></p>
+<ol class="punkte">
+<li><strong>Ablage</strong> — liegt eure Konfiguration im Repo oder auf Laptops? Was hindert den Umzug?</li>
+<li><strong>Eigentümerschaft</strong> — wer entscheidet bei euch, was in die <code>CLAUDE.md</code> kommt und was raus?</li>
+<li><strong>Slop Creep und Cognitive Debt</strong> — Anzeichen gesehen? Wo würdet ihr bewusst <em>nicht</em> delegieren?</li>
+</ol>
+</div>
+            </section>
+
+            <section class="section-slide" id="s-abschluss">
+                <h2><i class="las la-flag-checkered"></i> Kursabschluss</h2>
+                <p>Zehn Module, zehn Lernziele</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ol icon-large"></i> Zehn Module, zehn Lernziele</h2>
+                <table class="compact" style="font-size:0.42em;">
+                <thead><tr>
+                <th>Modul</th>
+                <th>Das könnt ihr jetzt</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><strong>1</strong> Grundlagen</td><td>Verstehen, warum Modelle zustandslos und nicht-deterministisch sind &mdash; und die typischen Einstiegsfehler daraus ableiten.</td></tr>
+                <tr><td><strong>2</strong> Baukasten</td><td>Jedes Primitiv benennen und das richtige Werkzeug für den Zweck wählen.</td></tr>
+                <tr><td><strong>3</strong> Prompting &amp; Context</td><td>Prompts strukturieren, Context kuratieren, Qualitätsverfall bei vollem Fenster erkennen.</td></tr>
+                <tr><td><strong>4</strong> Praktische Arbeit</td><td>Den täglichen Zyklus beherrschen &mdash; Review-Loops, Approvals, Session-Management.</td></tr>
+                <tr><td><strong>5</strong> Agentic SDLC</td><td>Den Phasen-Workflow von Analyse bis Deploy mit Gates und Artefakten durchführen.</td></tr>
+                <tr><td><strong>6</strong> Workflow-Frameworks</td><td>QRSPI, BMAD und OpenSpec nach Philosophie einordnen und begründet wählen.</td></tr>
+                <tr><td><strong>7</strong> Codebase</td><td>Eine Codebase agent-ready machen &mdash; navigierbar, verifizierbar, mit Handoff-Artefakten.</td></tr>
+                <tr><td><strong>8</strong> Skills &amp; Infrastruktur</td><td>Skills, Rules, Commands und Hooks pro Phase bauen; Git-Handling autonom gestalten.</td></tr>
+                <tr><td><strong>9</strong> Testing &amp; Security</td><td>Tests und Security-Checks als Gates einbauen, agentische Review-Loops aufsetzen.</td></tr>
+                <tr><td><strong>10</strong> Team-Workflows</td><td>Konfiguration versionieren, per Pull Request weiterentwickeln, über Teams konsolidieren.</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten sm"><i class="las la-compass"></i> Die Kursklammer: <strong>den Agenten steuern statt ihm zu folgen</strong> &mdash; Aufgaben zuschneiden, Zwischenergebnisse prüfen, Fehlläufe erkennen und korrigieren.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-binoculars icon-large"></i> Was bleibt, was veraltet</h2>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-check-circle"></i> Hält</h4>
+                        <p>Context ist ein Budget. Permissions sind eine Vertrauensgrenze. Wissen gehört ins Repo. Gates schlagen Vorsätze. Verifizierbare Ergebnisse statt reproduzierbarer Wege.</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-ban"></i> Veraltet</h4>
+                        <p>Flags, Settings-Schlüssel, Hook-Ereignisse, Modell-Kennungen, Slash-Commands, Plugin-Mechanik, Preise. Alles, was in diesem Kurs in einem gestempelten Kasten stand.</p>
+                    </div>
+                </div>
+<div class="left-80 small" style="margin-top:10px;">
+<p style="margin:0 0 4px;"><strong>Bevor ihr geht — vier Fragen:</strong></p>
+<ol class="punkte">
+<li><strong>Was nehmt ihr Montag konkret mit</strong> in euer Projekt?</li>
+<li><strong>Was blieb unklar</strong> — wo hättet ihr mehr Zeit oder ein anderes Beispiel gebraucht?</li>
+<li><strong>Was hat gefehlt?</strong> Welche Frage aus eurem Alltag ist offen geblieben?</li>
+<li><strong>Tempo</strong> — zu schnell, zu langsam, und an welcher Stelle?</li>
+</ol>
+</div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Der beste erste Schritt am Montag: <strong>ein Repo agent-ready machen</strong> &mdash; nicht zehn.</div>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Modul 10 &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>

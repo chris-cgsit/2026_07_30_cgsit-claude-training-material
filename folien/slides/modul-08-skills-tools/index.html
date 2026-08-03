@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><i class="las la-tools" style="color:rgba(255,255,255,0.6);"></i> Modul 8 — Skills, Tools & Infrastruktur</title>
+    <!-- GENERIERT aus slides-src/modul-08-skills-tools/deck.md — nicht von Hand aendern. -->
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../assets/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reset.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/reveal.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/theme/white.min.css">
+    <link rel="stylesheet" href="../assets/vendor/reveal.js-5.1.0/plugin/highlight/monokai.min.css">
+    <link rel="stylesheet" href="../assets/vendor/line-awesome-1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/training-extras.css">
+</head>
+<body>
+    <img src="../assets/img/cgs-logo.svg" alt="CGS IT" class="cgs-logo">
+    <div class="cgs-footer"><i class="las la-copyright"></i> CGS IT Solutions GmbH &mdash; Claude Code Training &middot; <i class="las la-tools" style="color:rgba(255,255,255,0.6);"></i> Modul 8 &middot; Skills, Tools & Infrastruktur &middot; v0.11.5</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section class="section-slide">
+                <h1><i class="las la-tools" style="color:rgba(255,255,255,0.6);"></i> <i class="las la-tools" style="color:rgba(255,255,255,0.6);"></i> Modul 8</h1>
+                <h2>Skills, Tools &amp; Infrastruktur</h2>
+                <p>Tag 3 · ca. 105 Minuten</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-list-ul icon-large"></i> Inhalt</h2>
+                <div class="steps" style="max-width:84%;font-size:0.6em;">
+                    <a class="step toc-link" href="#/s-primitive"><span class="num">1</span><span class="what"><strong>Die Primitive</strong> — der Bauplan des Moduls</span></a>
+                    <a class="step toc-link" href="#/s-skills"><span class="num">2</span><span class="what"><strong>Skills bauen</strong> — Herkunft, Anatomie, Inhaltssorten, Lebenszyklus, Frontmatter, Subagenten, Verkettung, Fehlersuche</span></a>
+                    <a class="step toc-link" href="#/s-phasen"><span class="num">3</span><span class="what"><strong>Skills pro Phase &amp; Delivery</strong> — von der Analyse bis <code>/ship</code></span></a>
+                    <a class="step toc-link" href="#/s-rules-hooks"><span class="num">4</span><span class="what"><strong>Rules &amp; Hooks</strong> — Glob-Autoloading, exit-Codes, fail open</span></a>
+                    <a class="step toc-link" href="#/s-git"><span class="num">5</span><span class="what"><strong>Autonomes Git-Handling</strong> — Freigabetabelle, Denylist, Commit-Skill</span></a>
+                    <a class="step toc-link" href="#/s-mcp"><span class="num">6</span><span class="what"><strong>MCP</strong> — Vokabular, Praxis, MCP vs. CLI, Open Source &amp; Lock-in</span></a>
+                    <a class="step toc-link gate" href="#/s-uebung"><span class="num"><i class="las la-dumbbell"></i></span><span class="what"><strong>Übung 8</strong> — Skill und Hook bauen</span></a>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-bullseye icon-large"></i> Lernziel Modul 8</h2>
+                <div class="lead"><p>Der Teilnehmer kann <strong>Skills, Rules, Commands und Hooks pro Workflow-Phase bauen</strong> und das <strong>Git-Handling weitgehend autonom</strong> gestalten.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Bauen statt benennen</strong> &mdash; Modul 2 hat die Primitive vorgestellt, hier entstehen sie als Dateien im Repo.</li>
+                    <li><strong>Pro Workflow-Phase</strong> &mdash; jede Phase aus Modul 5 bekommt ihr Werkzeug, statt einer Sammlung einzelner Kunststücke.</li>
+                    <li><strong>Git-Handling</strong> &mdash; Commit und Push laufen weitgehend ohne Rückfrage.</li>
+                </ol>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Wer dem Agenten <code>git push</code> überlässt, muss alle anderen Primitive vorher im Griff haben.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-th-large icon-large"></i> Nur der Hook erzwingt etwas</h2>
+                <div class="lead"><p>Drei Primitive legen <strong>Text in den Kontext</strong> und hoffen.<br>Das vierte läuft <strong>außerhalb des Modells</strong> &mdash; und wird deshalb ausgeführt, nicht gelesen.</p></div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:14px;align-items:flex-start;margin:10px auto 6px;">
+<div class="dg-zone" style="align-items:flex-start;gap:14px;padding-top:24px;">
+<span class="zone-badge" style="white-space:nowrap;">im Kontext des Modells</span>
+<div class="dg-col" style="gap:4px;"><span class="dg-cap" style="max-width:132px;min-height:2.6em;display:flex;align-items:flex-end;justify-content:center;text-align:center;line-height:1.3;">bei jedem Aufruf</span><div class="dg-proc" style="min-width:112px;padding:9px 12px;">CLAUDE.md</div><span class="dg-cap" style="max-width:142px;min-height:3.2em;text-align:center;line-height:1.3;text-transform:none;letter-spacing:0;font-weight:400;">niemand entscheidet — ist einfach da</span></div>
+<div class="dg-col" style="gap:4px;"><span class="dg-cap" style="max-width:132px;min-height:2.6em;display:flex;align-items:flex-end;justify-content:center;text-align:center;line-height:1.3;">wenn ein Glob passt</span><div class="dg-proc" style="min-width:112px;padding:9px 12px;">Rule</div><span class="dg-cap" style="max-width:142px;min-height:3.2em;text-align:center;line-height:1.3;text-transform:none;letter-spacing:0;font-weight:400;">das Tool entscheidet, anhand des Pfads</span></div>
+<div class="dg-col" style="gap:4px;"><span class="dg-cap" style="max-width:132px;min-height:2.6em;display:flex;align-items:flex-end;justify-content:center;text-align:center;line-height:1.3;">beim Aufruf</span><div class="dg-proc" style="min-width:112px;padding:9px 12px;">Skill</div><span class="dg-cap" style="max-width:142px;min-height:3.2em;text-align:center;line-height:1.3;text-transform:none;letter-spacing:0;font-weight:400;">Modell über die Beschreibung oder Mensch per Slash-Befehl</span></div>
+</div>
+<div class="dg-zone" style="align-items:flex-start;border-color:#e94560;background:#fffafb;padding-top:24px;">
+<span class="zone-badge" style="border-color:#e94560;color:#e94560;white-space:nowrap;">außerhalb des Modells</span>
+<div class="dg-col" style="gap:4px;"><span class="dg-cap" style="max-width:132px;min-height:2.6em;display:flex;align-items:flex-end;justify-content:center;text-align:center;line-height:1.3;">an einem Tool-Event</span><div class="dg-proc" style="min-width:112px;padding:9px 12px;background:#e94560;"><i class="las la-bolt"></i>Hook</div><span class="dg-cap" style="max-width:142px;min-height:3.2em;text-align:center;line-height:1.3;text-transform:none;letter-spacing:0;font-weight:400;">kommt gar nicht in den Kontext — läuft als Programm</span></div>
+</div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:2px;"></span>Anweisung, kein Zwang</span><span><span class="sw" style="width:11px;height:11px;background:#e94560;border-radius:2px;"></span>deterministisch erzwungen</span></div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> <code>CLAUDE.md</code>, Rule und Skill sind <strong>Bitten</strong> an ein nicht-deterministisches Modell &mdash; der Hook ist <strong>Code</strong>.</div>
+            </section>
+
+            <section class="section-slide" id="s-skills">
+                <h2><i class="las la-magic"></i> Skills bauen</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-box-open icon-large"></i> Woher Skills kommen</h2>
+                <div class="lead"><p>Drei Wege, dieselbe Bauform: <strong>mitgeliefert</strong>, <strong>installiert</strong> oder <strong>selbst geschrieben</strong> &mdash; am Ende ist es immer eine <code>SKILL.md</code>.</p></div>
+                <div class="duo" style="grid-template-columns:1.45fr 1fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Mitgeliefert:</strong> Claude Code bringt eigene mit &mdash; <code>/review</code>, <code>/security-review</code>, <code>/init</code>. Was geladen ist, zeigt <code>/skills</code>.</li>
+                            <li><strong>Installiert:</strong> <em>Plugins</em> aus einem Marktplatz bündeln Skills, Agents, Hooks und MCP-Server. Der offizielle Marktplatz ist ab Werk da &mdash; echtes Beispiel: <code>claude-md-management</code> von Anthropic (Modul 7).</li>
+                            <li><strong>Selbst gebaut:</strong> <code>.claude/skills/&lt;name&gt;/SKILL.md</code> im Repo (Team) oder unter <code>~/.claude/</code> (nur ihr).</li>
+                            <li><strong>Namensraum &amp; Vorrang:</strong> Plugin-Skills heißen <code>/plugin:skill</code>. Sonst gilt: persönlich schlägt Projekt, und <strong>jeder eigene Skill überschreibt einen mitgelieferten gleichen Namens</strong>.</li>
+                            <li><strong>Änderungen greifen sofort</strong> &mdash; kein Neustart nötig. Nur ein <em>neu angelegtes</em> Skill-Verzeichnis braucht einen.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="k">/skills</span>   <span class="c"># was ist gerade geladen?</span><br>
+                    <span class="k">/plugin</span>   <span class="c"># Marktplatz durchsehen (Discover)</span><br>
+                    <span class="k">/plugin install</span> github@claude-plugins-official<br>
+                    <span class="k">/reload-plugins</span> <span class="c"># ohne Neustart aktivieren</span><br>
+                    <br>
+                    <span class="c"># selbst gebaut</span><br>
+                    .claude/skills/deploy/<span class="hl">SKILL.md</span> <span class="c"># Repo = Team</span><br>
+                    ~/.claude/skills/…/<span class="hl">SKILL.md</span> <span class="c"># nur ihr</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Fremder Code läuft mit <strong>euren Rechten</strong> &mdash; das gilt für Plugins <em>und</em> für eingecheckte Projekt-Skills: ein Skill kann sich per <code>allowed-tools</code> <strong>selbst breite Rechte geben</strong>, sobald ihr dem Ordner vertraut.<br>Vorher lesen.</div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/discover-plugins</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-code icon-large"></i> Anatomie einer <code>SKILL.md</code></h2>
+                <div class="lead"><p>Ein Skill ist ein Ordner mit einer Markdown-Datei: <code>.claude/skills/&lt;ordner&gt;/SKILL.md</code> &mdash; und die hat genau zwei Teile:</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>YAML-Frontmatter</strong> zwischen den <code>---</code>-Zeilen: die Metadaten, nach denen ausgewählt wird &mdash; Name, Beschreibung, erlaubte Werkzeuge. <em>Nur die Beschreibung liegt dauerhaft im Kontext.</em></li>
+                    <li><strong>Markdown-Body</strong> darunter: die eigentliche Anleitung an das Modell. <em>Lädt erst beim Aufruf</em> &mdash; ausführliches Referenzmaterial gehört trotzdem daneben (Folie „Wo das Wissen liegt").</li>
+                </ol>
+<div class="codeblock" style="font-size:0.42em;margin:4px auto;">
+<span class="c">---</span><br/>
+<span class="k">name:</span> build<br/>
+<span class="k">description:</span> <span class="s">Build + push images to GHCR — local Docker build or CI.</span><br/>
+                      <span class="hl">Use when the user wants to build/push images (not deploy).</span><br/>
+<span class="k">allowed-tools:</span> Bash(*), Read, Agent  ·  <span class="k">argument-hint:</span> [local | ci]<br/>
+<span class="c">---</span><br/>
+<br/>
+<span class="k"># Build + Push Images</span><br/>
+<span class="c">## Help (no-op path)</span><br/>
+                    If the argument is `help`: print ONLY this usage and STOP — build nothing.<br/>
+<br/>
+<span class="hl">**This skill only BUILDS + PUSHES. It does NOT deploy.**</span><br/>
+                    Deploy is a separate, human-gated step (`/deploy`).<br/>
+                    | Mode | Invocation | When | <span class="c">… ganz normale Markdown-Tabelle</span>
+</div>
+<p class="small muted"><code>cgsit-finance/.claude/skills/build/SKILL.md</code> — gekürzt.
+                · Feldreferenz: <a href="https://code.claude.com/docs/en/skills">code.claude.com/docs/en/skills</a></p>
+            </section>
+
+            <section>
+                <h2><i class="las la-columns icon-large"></i> Wissen oder Ablauf</h2>
+                <div class="lead"><p>Bevor ihr Felder setzt: <strong>welche Sorte Inhalt</strong> steht im Body?<br>Die Antwort entscheidet fast jede Frontmatter-Wahl danach.</p></div>
+                <table class="compact" style="font-size:0.52em;">
+                <thead><tr>
+                <th></th>
+                <th>Reference content &mdash; <em>Wissen</em></th>
+                <th>Task content &mdash; <em>Ablauf</em></th>
+                </tr></thead>
+                <tbody>
+                <tr><td><strong>Was drinsteht</strong></td><td>Konventionen, Muster, Style Guides, Domänenwissen</td><td>Schritt für Schritt für <em>eine</em> Aktion</td></tr>
+                <tr><td><strong>Beispiel</strong></td><td><code>api-conventions</code>, <code>testing-guardrails</code></td><td><code>/deploy</code>, <code>/commit</code>, <code>/test</code></td></tr>
+                <tr><td><strong>Wer löst aus</strong></td><td>meist das Modell, wenn es zur Arbeit passt</td><td>meist ihr, per <code>/name</code></td></tr>
+                <tr><td><strong>Typische Felder</strong></td><td><code>user-invocable: false</code> · von einem Agenten <strong>vorladbar</strong></td><td><code>disable-model-invocation: true</code> · ggf. <code>context: fork</code></td></tr>
+                <tr><td><strong>Läuft</strong></td><td><strong>inline</strong>, neben dem Gesprächskontext</td><td>inline oder im Subagenten</td></tr>
+                </tbody>
+                </table>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Fork nur für Ablauf:</strong> ein Wissens-Skill im Fork bekommt Regeln, aber keine Aufgabe &mdash; und kommt ohne Ergebnis zurück.</li>
+                    <li><strong>Jede Zeile kostet wiederkehrend:</strong> ein geladener Skill bleibt <em>über die Turns hinweg</em> im Kontext. Schreibt, <em>was</em> zu tun ist &mdash; nicht, warum.</li>
+                </ol>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> <strong>Wissen wird angewandt, Ablauf wird ausgeführt.</strong> Wer das vorab entscheidet, muss die Felder danach nicht mehr raten.</div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/skills</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-sitemap icon-large"></i> Wo das Wissen liegt</h2>
+                <div class="lead"><p>Nicht alles gehört in die <code>SKILL.md</code>.<br>Die Frage ist immer dieselbe: <strong>wer braucht es sonst noch?</strong></p></div>
+                <div class="duo" style="grid-template-columns:1.25fr 1fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Nebendateien</strong> &mdash; nur für <em>diesen</em> Skill. Die <code>SKILL.md</code> bleibt Übersicht und Wegweiser, Details liegen daneben und laden <strong>erst bei Bedarf</strong>. Faustregel: unter 500 Zeilen.</li>
+                            <li><strong>Verlinken nicht vergessen:</strong> im Body muss stehen, <em>was</em> in welcher Datei steht &mdash; sonst weiß Claude Code nicht, wann es sie öffnen soll.</li>
+                            <li><strong>Zentrales Dokument</strong> &mdash; brauchen es mehrere Wege, gehört es nach <code>docs/</code>. Bei CGS hängt <code>docs/testing.md</code> an <strong>sechs</strong> Stellen.</li>
+                            <li><strong>Die Wahl:</strong> braucht es nur dieser eine Skill? Nebendatei. Brauchen es <em>Menschen</em> und mehrere Werkzeuge? <code>docs/</code> plus Verweise (Modul 7).</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.4em;">
+                    <span class="c"># 1) Nebendateien — gehören zu EINEM Skill</span><br>
+                    my-skill/<br>
+                    &nbsp;&nbsp;<span class="hl">SKILL.md</span>      <span class="c"># Übersicht + Wegweiser</span><br>
+                    &nbsp;&nbsp;reference.md  <span class="c"># lädt erst bei Bedarf</span><br>
+                    &nbsp;&nbsp;scripts/helper.py <span class="c"># ausgeführt, nicht geladen</span><br>
+                    <br>
+                    <span class="c">## Additional resources</span><br>
+                    <span class="c">- For complete API details, see reference.md</span><br>
+                    <br>
+                    <span class="c"># 2) zentrales Wissen — cgsit-finance</span><br>
+                    <span class="hl">docs/testing.md</span> <span class="c"># eine Wahrheit</span><br>
+                    &nbsp;&nbsp;referenziert aus <span class="k">CLAUDE.md</span><br>
+                    &nbsp;&nbsp;· <span class="k">rules/</span>testing-rules.md<br>
+                    &nbsp;&nbsp;· <span class="k">agents/</span>test-engineer.md<br>
+                    &nbsp;&nbsp;· <span class="k">skills/</span>test · test-generator<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;· architecture-reviewer · doc-initializer
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> <strong>Eine Wahrheit, viele Eingänge.</strong> Kopiertes Wissen driftet &mdash; verlinktes nicht.</div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/skills + cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-hourglass-half icon-large"></i> Ein geladener Skill <em>bleibt</em></h2>
+                <div class="lead"><p>Beim Aufruf wandert der gerenderte Body als <strong>eine Nachricht</strong> in die Unterhaltung &mdash; und bleibt dort.<br>Er wird <strong>nicht neu gelesen</strong>.</p></div>
+                <div class="duo" style="grid-template-columns:1.3fr 1fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Schreibt stehende Anweisungen</strong>, keine Einmal-Schritte &mdash; was während der ganzen Aufgabe gelten soll, muss auch so formuliert sein.</li>
+                            <li><strong>Zweimal aufrufen kostet nichts extra:</strong> bei identischem Inhalt kommt nur ein Hinweis „schon geladen", keine zweite Kopie.</li>
+                            <li><strong>Nach <code>/compact</code></strong> werden die zuletzt aufgerufenen Skills wieder angehängt &mdash; je die ersten <strong>5.000 Tokens</strong>, gemeinsames Budget <strong>25.000</strong>. Ältere fallen dabei heraus.</li>
+                            <li><strong>„Der Skill wirkt nicht mehr":</strong> meist ist der Inhalt noch da, das Modell wählt nur anders. Antwort: <code>description</code> schärfen &mdash; oder einen <strong>Hook</strong>, wenn es garantiert sein muss.</li>
+                        </ol>
+                    </div>
+<div class="small">
+<div class="merksatz sm">
+<i class="las la-key"></i>
+                            Ein Skill ist keine Funktion, die aufgerufen und beendet wird — er ist <strong>Text, der ab jetzt mitfährt</strong>.
+                            Deshalb zählt jede Zeile, und deshalb ist die Wirkung nie garantiert.
+                        </div>
+</div>
+                </div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/skills</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-sliders-h icon-large"></i> Die Frontmatter-Felder</h2>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Feld</th>
+                <th>Wirkung</th>
+                <th>Beispiel aus dem Repo</th>
+                </tr></thead>
+                <tbody>
+                <tr><td><code>name</code></td><td>Aufrufname (<code>/name</code>) &mdash; <strong>nicht</strong> zwingend der Ordnername</td><td>Ordner <code>architecture-reviewer</code>, name <code>review-architecture</code></td></tr>
+                <tr><td><code>description</code></td><td>Wofür &amp; <em>wann</em>. Danach entscheidet das Modell, ob es den Skill zieht.</td><td>„Use when the user asks to commit changes."</td></tr>
+                <tr><td><code>allowed-tools</code></td><td><strong>Vorab-Freigabe</strong> für den Turn des Aufrufs &mdash; keine Beschränkung. Entziehen: <code>disallowed-tools</code></td><td><code>Bash(git *)</code> beim <code>commit</code>-Skill</td></tr>
+                <tr><td><code>argument-hint</code></td><td>Erwartete Argumente, wird beim Aufruf angezeigt</td><td><code>[backend | frontend | all]</code></td></tr>
+                <tr><td><code>disable-model-invocation</code></td><td><code>true</code> = nur der Mensch startet ihn &mdash; <em>siehe nächste Folie</em></td><td><code>commit</code>, <code>tag</code>: <code>true</code></td></tr>
+                <tr><td><code>user-invocable</code></td><td><code>false</code> = nur das Modell zieht ihn &mdash; <em>siehe nächste Folie</em></td><td>überall <code>true</code></td></tr>
+                <tr><td><code>context</code></td><td><code>fork</code> = der Skill läuft im Subagenten (dazu <code>agent</code>, <code>background</code>)</td><td>Kapitel „Context-Firewall"</td></tr>
+                </tbody>
+                </table>
+<p class="small muted">Vollständige Feldreferenz: <a href="https://code.claude.com/docs/en/skills">code.claude.com/docs/en/skills</a></p>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/skills + cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-lock icon-large"></i> Auslöser und Katalogeintrag</h2>
+                <div class="lead"><p>Zwei Felder steuern, <strong>wer</strong> den Skill starten darf &mdash; und ob seine Zeile im <strong>Skill-Katalog</strong> steht, den das Modell in jedem Request mitliest:</p></div>
+                <table class="compact" style="font-size:0.54em;">
+                <thead><tr>
+                <th>Frontmatter</th>
+                <th>Du</th>
+                <th>Claude Code</th>
+                <th>Was im Kontext liegt</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>(Default)</td><td>ja</td><td>ja</td><td><code>description</code> immer · voller Skill beim Aufruf</td></tr>
+                <tr><td><code>disable-model-invocation: true</code></td><td>ja</td><td><strong>nein</strong></td><td><code>description</code> <strong>gar nicht</strong> · voller Skill, wenn <em>du</em> aufrufst</td></tr>
+                <tr><td><code>user-invocable: false</code></td><td><strong>nein</strong></td><td>ja</td><td><code>description</code> immer · voller Skill beim Aufruf</td></tr>
+                </tbody>
+                </table>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Der Katalog</strong> ist je Skill <em>eine Zeile</em> aus <code>name</code> + <code>description</code> &mdash; der volle Text lädt erst beim Aufruf (Kontext-Anatomie: Modul 3).</li>
+                    <li><strong>Gesperrt heißt: fehlt im Katalog.</strong> Mit <code>disable-model-invocation: true</code> steht die Zeile gar nicht erst im Kontext.</li>
+                    <li><strong>Was nicht im Katalog steht, kann das Modell nicht ziehen</strong> &mdash; es weiß nicht, dass es den Skill gibt.</li>
+                </ol>
+<p class="small muted"><a href="https://code.claude.com/docs/en/skills#control-who-invokes-a-skill">code.claude.com/docs/en/skills</a></p>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/skills</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-life-ring icon-large"></i> Pflicht für eigene Skills: der Help-Pfad</h2>
+                <div class="lead"><p><strong>Gebt jedem eigenen Skill einen <code>help</code>-Pfad</strong> &mdash; sonst <em>führt</em> ein <code>/name help</code> den Skill aus, statt ihn zu erklären.</p></div>
+                <ol class="punkte" style="max-width:88%;">
+                    <li><strong>Warum:</strong> Ein hilfsbereites Modell liest <code>/test help</code> als „führe die Tests aus und erkläre es dabei" &mdash; Hilfsbereitschaft ist antrainiert (Modul 1).</li>
+                    <li><strong>Wie:</strong> als <em>erste</em> Anweisung im Body, und ausdrücklich als Nichts-Tun formuliert: <code>print ONLY this usage and STOP</code>.</li>
+                    <li><strong>Was hineingehört:</strong> Aufrufformen und Argumente, was der Skill <strong>nicht</strong> tut, und wohin man stattdessen geht.</li>
+                </ol>
+<div class="codeblock" style="font-size:0.44em;margin:4px auto;">
+<span class="k">## Help (no-op path)</span><br/>
+                    If the argument is `help`, `-h` or `--help`: <span class="hl">print ONLY this usage and STOP</span> — run no tests.<br/>
+<span class="c">&gt; **Usage:** `/test [backend|frontend|all]` — run local unit tests, compact pass/fail.</span><br/>
+<span class="c">&gt; • `all` (default) — backend `mvn test` + frontend `ng test` • `backend` / `frontend` — one only</span><br/>
+<span class="c">&gt; • e2e is NOT here (CI job). Run before `/build` — the local build does not test.</span>
+</div>
+                <div class="merksatz nogo sm"><i class="las la-ban"></i> Bei <code>/deploy</code> ist dieser Block der Unterschied zwischen einer <strong>Frage</strong> und einem <strong>Produktionsrollout</strong>.</div>
+<p class="small muted">Wörtlich aus <code>cgsit-finance/.claude/skills/test/SKILL.md</code> — dasselbe Muster in <code>build</code>, <code>deploy</code>, <code>ship</code>.</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-balance-scale-right icon-large"></i> Was der Slash-Befehl garantiert</h2>
+                <div class="lead"><p>Der <code>/</code>-Befehl macht das <strong>Laden</strong> einer Prozedur sicher.<br>Ihre <strong>korrekte Verwendung</strong> macht er nicht sicher: im Kontext ist auch eine Anleitung nur Text.</p></div>
+                <div class="duo">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Geladen?</strong> <code>/deploy</code> getippt: sicher. Vom Modell über die <code>description</code> gezogen: wahrscheinlich, nicht sicher. <code>disable-model-invocation: true</code>: nur der Mensch.</li>
+                            <li><strong>Befolgt?</strong> Nie garantiert. Das Modell <em>liest</em> die Schritte &mdash; auch bei einem perfekten Skill.</li>
+                            <li><strong>Wirkung verhindert?</strong> Permissions greifen am <em>Befehl</em>. Sie fangen den groben Fehlgriff (Force-Push, <code>rm -rf</code>), nicht die übersprungene Prüfung.</li>
+                            <li><strong>Also:</strong> was garantiert sein muss, gehört ins <strong>Shell-Skript</strong> &mdash; Prüfungen, Reihenfolge, Abbruch bei Fehlschlag.</li>
+                            <li><strong>Faustregel:</strong> was schiefgehen <em>darf</em>, darf im Skill stehen &mdash; was <strong>nicht</strong> schiefgehen darf, gehört ins Skript.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c"># Leiter der Verbindlichkeit</span><br>
+                    <span class="k">CLAUDE.md</span>       <span class="c"># wird gelesen, vielleicht befolgt</span><br>
+                    <span class="k">/deploy</span> (Skill) <span class="c"># sicher geladen, interpretiert</span><br>
+                    <span class="k">deny / ask</span>     <span class="c"># blockt den Befehl, nicht den Denkfehler</span><br>
+                    <span class="hl">deploy.sh</span>      <span class="c"># prüft, bricht ab, oder liefert</span><br>
+                    <span class="k">Hook</span>          <span class="c"># erzwingt es auch ungefragt</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Der Slash-Befehl macht das <strong>Laden</strong> sicher, die Permission die <strong>Wirkung</strong> &mdash; dazwischen liegt Text, den ein Modell liest.</div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/skills</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-shield-alt icon-large"></i> Skills als Context-Firewall</h2>
+                <div class="lead"><p>Ein Skill ist nicht nur eine Anleitung &mdash; er ist der Ort, an dem man <strong>Output aus dem Hauptkontext heraushält</strong>.</p></div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:12px;margin:10px auto 4px;">
+<div class="dg-proc" style="min-width:118px;"><i class="las la-comments"></i>Hauptkontext<span class="sub">bleibt schlank</span></div>
+<div class="dg-col" style="gap:3px;"><span class="dg-cap">Skill sagt: im Subagenten</span><i class="las la-long-arrow-alt-right dg-arr"></i></div>
+<div class="dg-zone" style="gap:10px;padding-top:24px;">
+<span class="zone-badge" style="white-space:nowrap;">eigener Kontext &middot; wird verworfen</span>
+<div class="dg-proc" style="min-width:96px;"><i class="las la-vial"></i>mvn test</div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-data" style="font-size:0.44em;"><span>hunderte Zeilen<br/>Maven-Ausgabe</span></div>
+</div>
+<div class="dg-col" style="gap:3px;"><span class="dg-cap">zurück kommt nur</span><i class="las la-long-arrow-alt-left dg-arr"></i></div>
+<div class="dg-data out" style="font-size:0.44em;"><span>{scope, passed, failed,<br/>failing_tests[], rc}</span></div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:2px;"></span>arbeitet</span><span><span class="sw" style="width:11px;height:11px;background:#eef3f8;border:1.5px solid #9db4d6;border-radius:2px;"></span>Ausgabe</span><span><span class="sw" style="width:11px;height:11px;background:#fdeef1;border:1.5px solid #e94560;border-radius:2px;"></span>was ankommt</span></div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-compress-arrows-alt"></i> Ein <code>mvn test</code> im Hauptthread belastet den Kontext dauerhaft, im Subagenten einmal &mdash; zurück kommen fünf Zeilen.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-code-branch icon-large"></i> Erzwingen statt bitten: <code>context: fork</code></h2>
+                <div class="lead"><p>Die Anweisung im Body ist eine <strong>Bitte</strong>.<br>Ein Frontmatter-Feld macht daraus eine Zusage: der Skill <strong>läuft</strong> dann im Subagenten.</p></div>
+                <div class="duo" style="grid-template-columns:1.45fr 1fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><code>context: fork</code> &mdash; der Skill selbst läuft im Subagenten, sein Body wird dessen Prompt &mdash; <strong>ohne eure Konversationshistorie</strong>.</li>
+                            <li><strong>Standard ist Hintergrund:</strong> ihr arbeitet weiter, das Ergebnis kommt später an. <code>background: false</code> wartet im selben Zug.</li>
+                            <li><code>agent: &lt;typ&gt;</code> wählt den Subagenten-Typ &mdash; <strong>optional</strong>: ohne das Feld braucht ihr keine eigene Agent-Definition.</li>
+                            <li><strong>Nur für Task content</strong> (Folie „Zwei Sorten Inhalt"): ein reiner Wissens-Skill bekommt im Fork keine Aufgabe und liefert nichts zurück.</li>
+                            <li><strong>Gegenbeispiel</strong> (fortgeschritten): das <code>test</code>-Skill in <code>cgsit-finance</code> forkt <em>nicht</em> &mdash; es steuert <strong>zwei parallele</strong> Subagenten und führt deren Ergebnisse zusammen. Ein Fork kann nur <em>einen</em> Auftrag &mdash; <strong>nächste Folie im Detail</strong>.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.44em;">
+                    <span class="c">---</span><br>
+                    <span class="k">name:</span> run-tests<br>
+                    <span class="k">description:</span> <span class="s">Run the full suite, return a compact result.</span><br>
+                    <span class="k">context:</span> <span class="hl">fork</span>      <span class="c"># läuft im Subagenten</span><br>
+                    <span class="k">agent:</span> test-engineer <span class="c"># optional: welcher Typ</span><br>
+                    <span class="k">background:</span> false <span class="c"># im selben Zug warten</span><br>
+                    <span class="c">---</span><br>
+                    <br>
+                    <span class="c"># der Body ist jetzt der Auftrag des Subagenten</span><br>
+                    Run `mvn test`. Return ONLY {passed, failed, failing_tests[]}.
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten nogo sm"><i class="las la-ban"></i> Änderungen eines <strong>Hintergrund</strong>-Forks liegen außerhalb der Checkpoints &mdash; <code>/rewind</code> holt sie nicht zurück.<br>Dafür ist Git zuständig.</div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/skills</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-sitemap icon-large"></i> Praxisfall: ein Skill orchestriert Subagenten</h2>
+                <div class="lead"><p>Das <code>test</code>-Skill aus <code>cgsit-finance</code> bleibt im Hauptkontext &mdash; und schickt <strong>zwei parallele Subagenten</strong> in die laute Arbeit.</p></div>
+                <div class="duo" style="grid-template-columns:1.15fr 1fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Warum überhaupt auslagern:</strong> Maven- und Karma-Ausgabe sind hunderte Zeilen &mdash; und sie bleiben für immer im Kontext.</li>
+                            <li><strong>Zwei Suiten, zwei Subagenten:</strong> Backend und Frontend sind unabhängig, also laufen sie gleichzeitig.</li>
+                            <li><strong>Randbedingungen werden mitgegeben</strong> &mdash; jede mit einem <em>datierten Vorfall</em> als Begründung, nicht als Prinzip.</li>
+                            <li><strong>Zurück kommt ein vereinbartes Format,</strong> keine Rohlogs: <code>{scope, passed, failed, failing_tests[], rc}</code>.</li>
+                            <li><strong>Danach entscheidet der Skill:</strong> etwas rot? Dann kein <code>/build</code> und kein <code>/deploy</code>.</li>
+                            <li><strong>Das sind generische Subagenten</strong> &mdash; professioneller geht es mit einem eigenen Agent-Typ: nächste Folie.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.4em;">
+                    <span class="k">allowed-tools:</span> Bash(*), Read, <span class="hl">Agent</span> <span class="c"># darf Subagenten starten</span><br>
+                    <br>
+                    <span class="k">## How to run — in a SUBAGENT (context hygiene)</span><br>
+                    Run each suite in a <span class="hl">subagent</span> that returns <span class="hl">ONLY</span> a compact<br>
+                    result: `{scope, passed, failed, failing_tests[], rc}`.<br>
+                    <span class="s">Do NOT paste raw test logs into the main thread.</span><br>
+                    <br>
+                    For `all`: the two suites are independent<br>
+                    <span class="c">--&gt;</span> run them as <span class="hl">two parallel subagents</span>.<br>
+                    <br>
+                    <span class="k">**Guardrails to pass to the subagent(s):**</span><br>
+                    1. Run from the repo root, NOT `-pl`-scoped.<br>
+                    &nbsp;&nbsp;&nbsp;<span class="c">(lesson 2026-05-18, RFC-163: rot in CI, grün lokal)</span><br>
+                    2. Backend needs Docker (DevServices/Testcontainers).
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Der Skill <strong>orchestriert</strong>: starten, Randbedingungen mitgeben, einsammeln, entscheiden.<br>Genau deshalb darf er <em>nicht</em> selbst forken &mdash; im Subagenten könnte er nichts mehr zusammenführen.</div>
+                <div class="stamp">checked am 2026-07-26 gegen cgsit-finance/.claude/skills/test/SKILL.md</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-compress-arrows-alt icon-large"></i> Der Master-Skill schrumpft</h2>
+                <div class="lead"><p>Dieselbe Aufgabe wie auf der Folie zuvor &mdash; aber die Randbedingungen sind ausgezogen.<br>Übrig bleibt <strong>reine Orchestrierung</strong>.</p></div>
+                <div class="duo" style="grid-template-columns:1fr 1.2fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Was bleibt:</strong> <em>wen</em> starten, wie viele parallel, was mit dem Ergebnis geschieht.</li>
+                            <li><strong>Was weg ist:</strong> Repo-Root-Regel, Docker-Hinweis, <code>CHROME_BIN</code>-Kniff &mdash; alles, was <em>wie</em> beschreibt statt <em>was</em>.</li>
+                            <li><strong>Warum das zählt:</strong> ein zweiter Aufrufer (etwa <code>/ship</code>) müsste dieselben Randbedingungen sonst kopieren &mdash; und die Kopien driften.</li>
+                            <li><strong><code>Agent</code> in <code>allowed-tools</code></strong> bleibt Pflicht &mdash; ohne das startet der Skill keinen Subagenten.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.4em;">
+                    <span class="c"># .claude/skills/test/SKILL.md — die abgespeckte Fassung</span><br>
+                    <span class="c">---</span><br>
+                    <span class="k">name:</span> test<br>
+                    <span class="k">description:</span> <span class="s">Runs the local suites, reports compact pass/fail.</span><br>
+                    <span class="k">allowed-tools:</span> Bash(*), Read, <span class="hl">Agent</span><br>
+                    <span class="k">argument-hint:</span> [backend | frontend | all]<br>
+                    <span class="c">---</span><br>
+                    <br>
+                    Backend suite  <span class="c">--&gt;</span> subagent (<span class="hl">subagent_type: backend-test-runner</span>).<br>
+                    Frontend suite <span class="c">--&gt;</span> subagent (<span class="hl">subagent_type: frontend-test-runner</span>).<br>
+                    For `all`: both are independent <span class="c">--&gt;</span> run them in parallel.<br>
+                    <br>
+                    Relay the compact result per scope.<br>
+                    If anything is red: <span class="hl">no `/build`, no `/deploy`</span> — surface the failures.
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Ein guter Orchestrator ist <strong>kurz</strong>: er sagt <em>wen</em> und <em>was danach</em> &mdash; nicht <em>wie</em>.<br>Das <em>Wie</em> gehört zum Ausführenden.</div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/sub-agents</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-tie icon-large"></i> Wohin die Randbedingungen wandern</h2>
+                <div class="lead"><p>In <strong>je einen Agent-Typ pro Umgebung</strong> &mdash; und jeder lädt sein Fachwissen als <strong>Skill</strong> vor, statt es im eigenen Text zu vergraben.</p></div>
+                <div class="duo" style="grid-template-columns:1fr 1.15fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Zwei Suiten, zwei Spezialisten:</strong> Backend braucht Docker, Frontend einen headless Chromium &mdash; die Randbedingungen sind <strong>disjunkt</strong>.</li>
+                            <li><strong><code>skills:</code> lädt den vollen Inhalt</strong> beim Start &mdash; jeder Agent bekommt <em>nur</em> sein eigenes Wissen, kein Ballast.</li>
+                            <li><strong>Warum als Skill statt im Agent-Text:</strong> so ist dasselbe Wissen auch für Menschen und andere Agenten verfügbar &mdash; das ist <em>Reference content</em> in Reinform.</li>
+                            <li><strong>Grenzen im Agenten:</strong> <code>tools</code> bestimmt, was er <em>kann</em>; <code>model</code> und <code>maxTurns</code>, was er <em>kostet</em>.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.4em;">
+                    <span class="c"># .claude/agents/backend-test-runner.md</span><br>
+                    <span class="k">name:</span> backend-test-runner  <span class="k">tools:</span> Bash, Read  <span class="k">model:</span> haiku<br>
+                    <span class="k">skills:</span> [ <span class="hl">backend-test-guardrails</span> ] <span class="c"># Repo-Root, Docker</span><br>
+                    Run `mvn test` from the repo root. Return <span class="hl">ONLY</span> {…}.<br>
+                    <br>
+                    <span class="c"># .claude/agents/frontend-test-runner.md</span><br>
+                    <span class="k">name:</span> frontend-test-runner <span class="k">tools:</span> Bash, Read  <span class="k">model:</span> haiku<br>
+                    <span class="k">skills:</span> [ <span class="hl">frontend-test-guardrails</span> ] <span class="c"># CHROME_BIN, vitest</span><br>
+                    Run `npx ng test --watch=false`. Return <span class="hl">ONLY</span> {…}.<br>
+                    <br>
+                    <span class="c"># die beiden Wissens-Skills — disjunkt, kein Ballast</span><br>
+                    <span class="c">  backend:  Repo-Root statt `-pl` (RFC-163) · DevServices</span><br>
+                    <span class="c">  frontend: CHROME_BIN setzen · fehlender Browser = rc 126</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Faustregel: Wiederholte Randbedingungen gehören in einen <strong>Agenten</strong> &mdash; und wenn Menschen sie auch brauchen, in einen <strong>Skill</strong>, den der Agent vorlädt.</div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/sub-agents</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-sliders-h icon-large"></i> Parameter: übergeben, prüfen, einsetzen</h2>
+                <div class="lead"><p>Ein Skill nimmt Argumente entgegen &mdash; aber es gibt <strong>keine Schema-Prüfung</strong>: Validierung ist eine Anweisung im Body, die harte Grenze bleiben die Freigaben.</p></div>
+                <div class="duo" style="grid-template-columns:1.35fr 1fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Deklarieren:</strong> <code>argument-hint</code> zeigt die erwartete Form beim Tippen, <code>arguments</code> benennt sie (<code>[issue, branch]</code>).</li>
+                            <li><strong>Einsetzen:</strong> <code>$ARGUMENTS</code>, <code>$0</code>/<code>$1</code> nach Position, <code>$name</code> für benannte &mdash; plus <code>${CLAUDE_SKILL_DIR}</code>/<code>${CLAUDE_PROJECT_DIR}</code> für Pfade.</li>
+                            <li><strong>Prüfen:</strong> als erste Anweisung im Body &mdash; „ist das Argument nicht <code>local</code> oder <code>ci</code>: nachfragen und stoppen". Das ist eine Bitte, kein Gate.</li>
+                            <li><strong>Sicher einsetzen:</strong> ein Argument ist <strong>Fremdtext</strong>. Nie ungeprüft in eine Befehlszeile &mdash; und <code>allowed-tools</code> so eng wie möglich fassen.</li>
+                            <li><strong>Vorsicht bei <code>!</code>befehl``:</strong> dessen Ausgabe wird <em>vor</em> dem Senden in den Prompt eingesetzt. Was da hineinläuft (Text aus einem Pull Request, Logs), ist ungeprüfter Input &mdash; Modul 9.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.42em;">
+                    <span class="c">---</span><br>
+                    <span class="k">argument-hint:</span> [local | ci]<br>
+                    <span class="k">arguments:</span> [mode]<br>
+                    <span class="k">allowed-tools:</span> Bash(<span class="hl">${CLAUDE_SKILL_DIR}</span>/scripts/build.sh *)<br>
+                    <span class="c">---</span><br>
+                    <br>
+                    Ist <span class="k">$mode</span> weder `local` noch `ci`:<br>
+                    <span class="hl">nachfragen und STOPPEN</span> — nichts bauen.<br>
+                    <br>
+                    Sonst: <span class="k">${CLAUDE_SKILL_DIR}</span>/scripts/build.sh <span class="k">$mode</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Der Trick mit <code>${CLAUDE_SKILL_DIR}</code>: dieselbe Variable in <code>allowed-tools</code> <em>und</em> im Body &mdash; dann trifft die Freigabe genau den Befehl, den der Skill startet.</div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/skills</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-link icon-large"></i> Skills, die Skills verwenden</h2>
+                <div class="lead"><p>Ein Skill darf andere Skills aufrufen &mdash; damit werden aus einzelnen Schritten eine <strong>Kette mit einem menschlichen Tor</strong> darin.</p></div>
+                <div class="duo" style="grid-template-columns:1.35fr 1fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Voraussetzung:</strong> das <code>Skill</code>-Werkzeug in <code>allowed-tools</code> &mdash; ohne das ruft ein Skill keinen anderen auf.</li>
+                            <li><strong>Echtes Beispiel:</strong> <code>/ship</code> in <code>cgsit-finance</code> verkettet <code>/test</code>, <code>/build</code>, <code>/deploy</code> und die Verifikation.</li>
+                            <li><strong>Rot stoppt die Kette:</strong> nie auf roten Tests bauen, nie auf fehlgeschlagenem Build deployen.</li>
+                            <li><strong>Das Tor bleibt menschlich:</strong> vor dem Deploy fragt die Kette &mdash; genau dort, wo es unumkehrbar wird.</li>
+                            <li><strong>Freigaben gelten auch hier:</strong> <code>Skill(commit)</code> erlaubt gezielt, ein <code>deny</code> auf <code>Skill</code> schaltet alle ab.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.42em;">
+                    <span class="c"># cgsit-finance/.claude/skills/ship/SKILL.md</span><br>
+                    <span class="k">allowed-tools:</span> Bash(*), Read, Agent, AskUserQuestion, <span class="hl">Skill</span><br>
+                    <br>
+                    &nbsp;/test <span class="c">--&gt;</span> /build <span class="c">--&gt;</span> <span class="hl">[HUMAN GATE</span>] <span class="c">--&gt;</span> /deploy <span class="c">--&gt;</span> verify<br>
+                    &nbsp;(grün?)    (nach GHCR)  <span class="c">(fragt nach)</span>   (rollout)<br>
+                    <br>
+                    <span class="c"># Eine rote Stufe STOPPT die Kette.</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten sm"><i class="las la-key"></i> Verkettung lohnt sich dort, wo die Reihenfolge <strong>Bedeutung</strong> hat.</div>
+                <div class="stamp">checked am 2026-07-26 gegen cgsit-finance + code.claude.com/docs/skills</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-search icon-large"></i> Warum der Skill nicht zieht</h2>
+                <div class="lead"><p>Der häufigste Frust beim ersten eigenen Skill &mdash; und er hat meist eine <strong>mechanische</strong> Ursache, keine inhaltliche.</p></div>
+                <div class="duo" style="grid-template-columns:1.25fr 1fr;">
+                    <div class="small">
+                        <ol class="punkte">
+                            <li><strong>Zieht gar nicht:</strong> stehen in der <code>description</code> die Wörter, die ihr wirklich sagt? Gegenprobe: <em>„Welche Skills gibt es?"</em> fragen &mdash; taucht er auf?</li>
+                            <li><strong>Zieht zu oft:</strong> <code>description</code> enger fassen, oder <code>disable-model-invocation: true</code>, wenn nur ihr ihn starten sollt.</li>
+                            <li><strong>Der Katalog hat ein Budget</strong> &mdash; rund <strong>1 %</strong> des Kontextfensters. Bei vielen Skills werden Beschreibungen <strong>gekürzt</strong>, zuerst bei den selten genutzten. Damit fallen genau die Stichworte weg, die zum Treffen nötig wären.</li>
+                            <li><strong>Kaputtes Frontmatter</strong> lädt den Body <em>ohne</em> Metadaten: <code>/name</code> geht noch, aber das Modell hat keine Beschreibung zum Matchen. <code>--debug</code> zeigt den Parse-Fehler.</li>
+                        </ol>
+                    </div>
+                    <div class="codeblock" style="font-size:0.42em;">
+                    <span class="c"># findet Claude Code den Skill überhaupt?</span><br>
+                    <span class="k">/skills</span><br>
+                    <span class="c">&gt; „Welche Skills gibt es?"</span><br>
+                    <br>
+                    <span class="c"># was kostet der Katalog, wer sind die Treiber?</span><br>
+                    <span class="k">/doctor</span><br>
+                    <span class="k">/context</span> <span class="c"># Zeile „Skills"</span><br>
+                    <br>
+                    <span class="c"># Budget anheben (settings.json)</span><br>
+                    <span class="k">skillListingBudgetFraction</span>: <span class="hl">0.02</span> <span class="c"># = 2 %</span><br>
+                    <br>
+                    <span class="c"># Parse-Fehler sichtbar machen</span><br>
+                    claude <span class="k">--debug</span>
+                    </div>
+                </div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Die <code>description</code> ist kein Kommentar, sondern die <strong>Suchoberfläche</strong>.<br>Wichtigster Anwendungsfall zuerst &mdash; der Text wird bei 1.536 Zeichen ohnehin gekappt.</div>
+                <div class="stamp">checked am 2026-07-26 gegen code.claude.com/docs/skills</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-project-diagram icon-large"></i> Skills pro Phase</h2>
+                <div class="lead"><p>Der Phasen-Workflow aus Modul 5 ist die Landkarte.<br><strong>Jede Phase mit Wiederholung und Zeremonie bekommt einen Skill.</strong></p></div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:7px;align-items:flex-start;margin:10px auto 4px;">
+<div class="dg-col" style="gap:4px;"><div class="dg-proc" style="min-width:92px;padding:7px 9px;font-size:0.44em;">Analyse</div><div class="dg-data" style="font-size:0.38em;padding:6px 10px;min-width:86px;"><span><code>/rfcs</code></span></div><span class="dg-cap" style="max-width:104px;text-align:center;line-height:1.3;text-transform:none;letter-spacing:0;font-weight:400;">RFC oder Ticket, Artefakt, Issue</span></div>
+<i class="las la-long-arrow-alt-right dg-arr" style="margin-top:14px;"></i>
+<div class="dg-col" style="gap:4px;"><div class="dg-proc" style="min-width:92px;padding:7px 9px;font-size:0.44em;">Architecture-<br/>Review</div><div class="dg-data" style="font-size:0.38em;padding:6px 10px;min-width:86px;"><span><code>review-architecture</code><br/><code>ux-reviewer</code></span></div><span class="dg-cap" style="max-width:104px;text-align:center;line-height:1.3;text-transform:none;letter-spacing:0;font-weight:400;">gegen Architektur-Doku</span></div>
+<i class="las la-long-arrow-alt-right dg-arr" style="margin-top:14px;"></i>
+<div class="dg-col" style="gap:4px;"><div class="dg-proc" style="min-width:92px;padding:7px 9px;font-size:0.44em;">Planung</div><div class="dg-data" style="font-size:0.38em;padding:6px 10px;min-width:86px;"><span><code>/rfcs update</code><br/><code>/plan-feature</code></span></div><span class="dg-cap" style="max-width:104px;text-align:center;line-height:1.3;text-transform:none;letter-spacing:0;font-weight:400;">Status-Gate, Zerlegung</span></div>
+<i class="las la-long-arrow-alt-right dg-arr" style="margin-top:14px;"></i>
+<div class="dg-col" style="gap:4px;"><div class="dg-proc" style="min-width:92px;padding:7px 9px;font-size:0.44em;">Implementierung</div><div class="dg-data" style="font-size:0.38em;padding:6px 10px;min-width:86px;"><span><code>generate-tests</code><br/>+ Rules (auto)</span></div><span class="dg-cap" style="max-width:104px;text-align:center;line-height:1.3;text-transform:none;letter-spacing:0;font-weight:400;">Testgerüst, Konventionen</span></div>
+<i class="las la-long-arrow-alt-right dg-arr" style="margin-top:14px;"></i>
+<div class="dg-col" style="gap:4px;"><div class="dg-proc" style="min-width:92px;padding:7px 9px;font-size:0.44em;">Delivery</div><div class="dg-data" style="font-size:0.38em;padding:6px 10px;min-width:86px;"><span><code>/test</code> <code>/build</code><br/><code>/deploy</code> <code>/ship</code></span></div><span class="dg-cap" style="max-width:104px;text-align:center;line-height:1.3;text-transform:none;letter-spacing:0;font-weight:400;">Release-Kette mit Gate</span></div>
+<i class="las la-long-arrow-alt-right dg-arr" style="margin-top:14px;"></i>
+<div class="dg-col" style="gap:4px;"><div class="dg-proc" style="min-width:92px;padding:7px 9px;font-size:0.44em;">Abschluss</div><div class="dg-data" style="font-size:0.38em;padding:6px 10px;min-width:86px;"><span><code>/commit</code> <code>/tag</code></span></div><span class="dg-cap" style="max-width:104px;text-align:center;line-height:1.3;text-transform:none;letter-spacing:0;font-weight:400;">Commit-Konvention, Tags</span></div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#0f3460;border-radius:2px;"></span>Phase aus Modul 5</span><span><span class="sw" style="width:11px;height:11px;background:#eef3f8;border:1.5px solid #9db4d6;border-radius:2px;"></span>Skill bei CGS</span></div>
+</div>
+                <div class="merksatz bodenkasten tipp sm"><i class="las la-lightbulb"></i> Die Bau-Regel: <strong>erst dreimal von Hand, dann Skill.</strong> Wer vorher automatisiert, baut Skills für Abläufe, die es noch nicht gibt (Zeremonie-Falle, Modul 6).</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-clipboard-list icon-large"></i> Analyse &amp; Planung: der <code>rfcs</code>-Skill</h2>
+<div class="codeblock" style="font-size:0.46em;margin:4px auto;">
+<span class="c">---</span><br/>
+<span class="k">name:</span> rfcs<br/>
+<span class="k">description:</span> <span class="s">Manage cgsit-finance RFCs and GitHub Tickets. Decide RFC vs</span><br/>
+                      <span class="s">ticket-only, create/update specs in docs/rfcs/, create/link/close GitHub</span><br/>
+                      <span class="s">Issues, manage sub-tickets under an RFC.</span><br/>
+<span class="k">user-invocable:</span> true<br/>
+<span class="k">allowed-tools:</span> Read, Edit, Write, Glob, Grep, Bash(ls *), <span class="hl">Bash(gh issue *), Bash(gh label *)</span><br/>
+<span class="k">argument-hint:</span> [list|status|new "title"|ticket "title"|update NNN status|close NNN]<br/>
+<span class="c">---</span>
+</div>
+<div class="split">
+<div>
+<h4><i class="las la-code-branch"></i> Der Kern ist eine Entscheidung</h4>
+<p>Der Skill enthält eine Tabelle „RFC + Ticket vs. Ticket-only" —
+                        neues Feature, Refactoring, DB-Migration werden zum RFC; Bugfix und UI-Polish
+                        bleiben nur Ticket.</p>
+</div>
+<div>
+<h4><i class="las la-user-shield"></i> Und eine Tool-Allowlist</h4>
+<p><code>allowed-tools</code> erlaubt <code>gh issue</code> und
+                        <code>gh label</code> — sonst nichts von <code>gh</code>.
+                        Kein <code>gh repo delete</code>, kein <code>gh pr merge</code>.</p>
+</div>
+</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-drafting-compass icon-large"></i> Architecture-Review als Skill</h2>
+<div class="codeblock" style="font-size:0.5em;margin:4px auto;">
+<span class="c">---</span><br/>
+<span class="k">name:</span> review-architecture<br/>
+<span class="k">description:</span> <span class="s">Review code changes against the project's architecture definition</span><br/>
+                      <span class="s">and Sensitive-Area invariants. </span><span class="hl">Use when reviewing PRs, after implementing a</span><br/>
+                      <span class="hl">feature, or as PFLICHT-Subagent-Review</span><span class="s"> in RFC-169 Self-Review Discipline</span><br/>
+                      <span class="s">(Stripe / Auth / Securities-Core / Portfolio-Ledger / Money /</span><br/>
+                      <span class="s">Migration-on-Large-Table / Cross-Tenant).</span><br/>
+<span class="c">---</span>
+</div>
+                <div class="merksatz"><i class="las la-user-friends"></i> Der Skill sagt dem Modell nicht nur <em>was</em> zu prüfen ist, sondern <strong>wie der Subagent zu briefen ist</strong>: Trigger, geänderte Dateien, Aufgabenkontext, klare Frage &mdash; „review against architecture, report per finding".</div>
+                <div class="incident">
+                    <span class="datum">2026-07-10</span>
+                    Ein UI-Label zeigte „1 Gruppe" &mdash; „Gruppe" ist ein internes RBAC-Konzept, kundenseitig existiert nur „Subscriber". Tests waren grün, die Architektur war korrekt, trotzdem war es falsch.
+                    <span class="lehre">Daraus entstand der zweite Review-Skill: <code>ux-reviewer</code> prüft die Kundenoberfläche auf geleakte interne Begriffe. Ein Reviewer pro Blickwinkel.</span>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="las la-shipping-fast icon-large"></i> Delivery-Phase: die Kette</h2>
+<div class="loop">
+<div class="node">/test</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">/build</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node human">HUMAN<br/>GATE</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">/deploy</div>
+<span class="arrow"><i class="las la-arrow-right"></i></span>
+<div class="node">verify</div>
+</div>
+<div class="left-80 small">
+<p><code>/ship</code> ist die Klammer über alle vier — und lässt das
+                    Gate trotzdem stehen:</p>
+</div>
+<div class="codeblock" style="font-size:0.5em;margin:4px auto;">
+                    Chains the three stages into one flow. <span class="hl">**The deploy gate is always an</span><br/>
+<span class="hl">interactive human confirmation**</span> (CLAUDE.md Push &amp; Deploy Policy — deploy is<br/>
+                    never autonomous).
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-cut"></i> Der Schnitt zwischen <code>/build</code> und <code>/deploy</code> ist bewusst: <strong>Bauen ist wiederholbar, Ausrollen ist es nicht.</strong></div>
+            </section>
+
+            <section>
+                <h2><i class="las la-terminal icon-large"></i> Commands vs. Skills</h2>
+<div class="split">
+<div>
+<h4><i class="las la-magic"></i> Skill</h4>
+<p>Kann vom <strong>Modell selbst</strong> gezogen werden, hat
+                        Frontmatter, Tool-Allowlist, Argumente. Trägt die Logik.</p>
+</div>
+<div>
+<h4><i class="las la-keyboard"></i> Command</h4>
+<p>Nur vom <strong>Menschen</strong> per <code>/name</code>. Bei CGS
+                        oft nur eine kurze Einstiegs-Anweisung, die auf einen Skill zeigt.</p>
+</div>
+</div>
+<div class="codeblock" style="font-size:0.46em;margin:4px auto;">
+<span class="k"># Review Current Changes</span><br/>
+<br/>
+                    Review the code changes in the current branch against project standards.<br/>
+<br/>
+                    1. Run <span class="s">`git diff main --name-only`</span> to see changed files<br/>
+                    2. Use the code-reviewer agent (<span class="s">`.claude/agents/code-reviewer.md`</span>) checklist<br/>
+                    3. Use the architecture-reviewer skill to check architecture compliance<br/>
+                    4. Read <span class="s">`.claude/rules/`</span> for relevant coding rules<br/>
+<br/>
+                    Report findings grouped by severity (Critical -&gt; Warning -&gt; Suggestion).<br/>
+<span class="hl">If everything looks good, say so — don't invent issues.</span>
+</div>
+<p class="small muted"><code>cgsit-finance/.claude/commands/review.md</code> — wörtlich, gekürzt. Vier Commands im Repo, elf Skills.</p>
+            </section>
+
+            <section class="section-slide" id="s-rules-hooks">
+                <h2><i class="las la-bolt"></i> Rules &amp; Hooks</h2>
+            </section>
+
+            <section>
+                <h2><i class="las la-book icon-large"></i> Rules: Wissen, das sich selbst holt</h2>
+                <div class="lead"><p>Eine Rule ist eine Markdown-Datei unter <code>.claude/rules/</code> mit <strong>Glob-Mustern</strong> (<code>paths:</code>) im Frontmatter.<br>Wird eine passende Datei angefasst, ist die Regel im Kontext &mdash; ohne dass jemand daran denkt.</p></div>
+<div class="codeblock" style="font-size:0.48em;margin:4px auto;">
+<span class="c">---</span><br/>
+<span class="k">paths:</span> [<span class="s">"**/db/migration/**/*.sql"</span>,<br/>
+                            <span class="s">"**/db/migration/**/V*.sql"</span>,<br/>
+                            <span class="s">"**/src/main/resources/**/V*.sql"</span>]<br/>
+<span class="c">---</span><br/>
+<br/>
+<span class="k"># Flyway Migration Safety (Quarkus + Postgres)</span><br/>
+<br/>
+<span class="hl">**Auto-loaded**</span> for every <span class="s">`V*.sql`</span> edit. This is the <span class="hl">**load-bearing**</span> rule:<br/>
+                    a bad migration can put prod into a Flyway crash-loop until the next hotfix,<br/>
+                    lock big tables for minutes, or silently corrupt cross-tenant data.
+                </div>
+<p class="small muted">Neun Rules im Repo: <code>java-conventions</code>, <code>quarkus-backend</code>, <code>api-rules</code>, <code>database-rules</code>, <code>testing-rules</code>, <code>angular-conventions</code>, <code>ui-theming</code>, <code>money-fx</code>, <code>migration-safety</code>.</p>
+                <div class="merksatz bodenkasten"><i class="las la-volume-mute"></i> Die Grenze steht wörtlich in der CLAUDE.md: <em>„If you edit a file outside these globs, <strong>no rule auto-loads</strong> &mdash; read the relevant rule file manually."</em> Der Fehlerfall einer Rule ist <strong>stumm</strong>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-bolt icon-large"></i> Hooks: bitten vs. garantieren</h2>
+                <div class="lead"><p>Ein Skill schreibt eine Bitte in den Kontext.<br>Ein Hook startet ein <strong>Programm am Tool-Event</strong> &mdash; und fragt das Modell nicht.</p></div>
+<div class="dg-wrap">
+<div class="dg compact" style="gap:12px;margin:12px auto 6px;">
+<div class="dg-actor"><i class="las la-user"></i>Mensch</div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-zone" style="gap:10px;">
+<span class="zone-badge">im Modell &middot; Wahrscheinlichkeit</span>
+<div class="dg-col" style="gap:4px;"><span class="dg-cap">liest</span><div class="dg-data" style="font-size:0.46em;"><span>CLAUDE.md &middot; Rule<br/>Skill-Body</span></div></div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-proc" style="min-width:96px;"><i class="las la-robot"></i>Modell<span class="sub">entscheidet</span></div>
+</div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-col" style="gap:4px;"><span class="dg-cap">Tool-Call</span><div class="dg-data" style="font-size:0.46em;"><span>Bash &middot; Edit<br/>Write</span></div></div>
+<div class="dg-gate"><i class="las la-bolt"></i>Hook<br/>exit 2 blockt</div>
+<i class="las la-long-arrow-alt-right dg-arr"></i>
+<div class="dg-data out" style="font-size:0.46em;"><span>ausgeführt<br/>oder nicht</span></div>
+</div>
+<div class="dg-legend-in"><span><span class="sw" style="width:11px;height:11px;background:#fbfcfd;border:1.5px solid #c3cddb;border-radius:2px;"></span>was das Modell liest</span><span><i class="las la-bolt" style="color:#e94560;"></i> Hook &middot; Programm, kein Text</span></div>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Ein Hook ist das <strong>einzige Primitiv</strong>, dessen Wirkung nicht davon abhängt, ob das Modell gerade gut drauf ist.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-plug icon-large"></i> Hooks registrieren: <code>settings.json</code></h2>
+<div class="codeblock" style="font-size:0.46em;margin:4px auto;">
+<span class="k">"hooks"</span>: {<br/>
+                      <span class="k">"PreToolUse"</span>: [<br/>
+                        { <span class="k">"matcher"</span>: <span class="s">"Bash"</span>,<br/>
+                          <span class="k">"hooks"</span>: [<br/>
+                            { <span class="k">"type"</span>: <span class="s">"command"</span>,<br/>
+                              <span class="k">"command"</span>: <span class="s">"python3 \"$CLAUDE_PROJECT_DIR/scripts/claude-hooks/block-prod-compose-down.py\""</span> },<br/>
+                            { <span class="k">"type"</span>: <span class="s">"command"</span>,<br/>
+                              <span class="k">"command"</span>: <span class="s">"python3 \"$CLAUDE_PROJECT_DIR/scripts/claude-hooks/block-parallel-docker-build.py\""</span> }<br/>
+                          ] }<br/>
+                      ],<br/>
+                      <span class="k">"PostToolUse"</span>: [<br/>
+                        { <span class="k">"matcher"</span>: <span class="s">"Edit|Write|MultiEdit"</span>,<br/>
+                          <span class="k">"hooks"</span>: [<br/>
+                            { <span class="k">"type"</span>: <span class="s">"command"</span>,<br/>
+                              <span class="k">"command"</span>: <span class="s">"python3 \"$CLAUDE_PROJECT_DIR/scripts/claude-hooks/postedit-guardrails.py\""</span> },<br/>
+                            { <span class="k">"type"</span>: <span class="s">"command"</span>,<br/>
+                              <span class="k">"command"</span>: <span class="s">"python3 \"$CLAUDE_PROJECT_DIR/scripts/claude-hooks/rfc-gate-guardrails.py\""</span> }<br/>
+                          ] }<br/>
+                      ]<br/>
+                    }
+                </div>
+                <div class="stamp">checked am 2026-07-21 gegen cgsit-finance</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-exchange-alt icon-large"></i> Der Vertrag: stdin, exit-Code, fail open</h2>
+                <div class="lead"><p>Ein Hook liest <strong>JSON auf stdin</strong> und antwortet mit einem <strong>exit-Code</strong>.<br>Mehr Schnittstelle gibt es nicht.</p></div>
+<div class="codeblock" style="font-size:0.48em;margin:4px auto;">
+<span class="c">"""Contract: reads the PreToolUse JSON on stdin. Exit 0 = allow, exit 2 = block</span><br/>
+<span class="c">(stderr shown to the model). Fails OPEN on any error so it never blocks</span><br/>
+<span class="c">unrelated work."""</span><br/>
+<span class="k">try:</span><br/>
+                        payload = json.load(sys.stdin)<br/>
+<span class="k">except</span> Exception:<br/>
+                        <span class="hl">sys.exit(0)</span>         <span class="c"># fail-open: never block on a parsing hiccup</span><br/>
+                </div>
+<div class="layers" style="width:95%;">
+<div class="tool">JSON auf stdin<br/>Tool-Name, Tool-Input</div><div class="lay"><b>exit 0</b><span>erlauben</span></div><div class="acc">PreToolUse: der Call läuft<br/>PostToolUse: alles in Ordnung, still</div>
+<div class="tool">dasselbe JSON,<br/>Regel greift</div><div class="lay" style="background:#e94560;"><b>exit 2</b><span>eingreifen</span></div><div class="acc" style="color:#7a2233;">PreToolUse: <strong>blockiert</strong>, stderr geht ans Modell<br/>PostToolUse: Edit ist schon passiert <i class="las la-long-arrow-alt-right ar"></i> <strong>Nudge</strong> ans Modell</div>
+<div class="tool">Parsing-Fehler,<br/>Absturz, Timeout</div><div class="lay" style="background:#7f8c8d;"><b>exit 0</b><span>fail open</span></div><div class="acc" style="color:#5b6b85;">nichts wird blockiert — ein kaputter Hook<br/>darf nie die ganze Arbeit anhalten</div>
+</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-edit icon-large"></i> Ein echter PostToolUse-Hook</h2>
+<div class="codeblock" style="font-size:0.46em;margin:4px auto;">
+<span class="c"># PostToolUse = the edit already happened; this is a **nudge**, not a block.</span><br/>
+<span class="c"># Exit 0 = clean/irrelevant, exit 2 = surface the reminder to the model.</span><br/>
+<br/>
+                    fp = payload.get(<span class="s">"tool_input"</span>, {}).get(<span class="s">"file_path"</span>, <span class="s">""</span>)<br/>
+<br/>
+<span class="c"># --- SCSS (cgsit-finance-web) — ui-theming.md ---</span><br/>
+<span class="k">if</span> fp.endswith(<span class="s">".scss"</span>) <span class="k">and</span> <span class="s">"cgsit-finance-web"</span> <span class="k">in</span> fp:<br/>
+                        <span class="k">for</span> i, ln <span class="k">in</span> enumerate(lines, 1):<br/>
+                            <span class="k">if</span> varfallback.search(ln):<br/>
+                                findings.append(f<span class="s">"  L{i}: var(--cgs-*, &lt;fallback&gt;) — hex-Fallback "</span><br/>
+                                            f<span class="s">"versteckt fehlende Var im Dark-Mode (ui-theming.md §4.2)"</span>)<br/>
+                            <span class="k">elif</span> hexrgb.search(ln):<br/>
+                                findings.append(f<span class="s">"  L{i}: rohe Farbe (#hex/rgb) — via var(--cgs-*) lösen"</span>)<br/>
+<br/>
+<span class="k">if</span> findings:<br/>
+                        sys.stderr.write(f<span class="s">"Guardrail-Grep für {fp} — bitte prüfen (Nudge, kein Block):\n"</span> ...)<br/>
+                        <span class="hl">sys.exit(2)</span><br/>
+<span class="hl">sys.exit(0)</span>
+</div>
+                <div class="merksatz bodenkasten"><i class="las la-sync"></i> Der Hook führt genau die Greps aus, die in <code>ui-theming.md</code> und <code>migration-safety.md</code> als Prosa stehen &mdash; damit ein Verstoß <strong>sofort</strong> auffällt statt beim Review oder beim Deploy.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-first-aid icon-large"></i> Gute Hooks haben ein Datum und ein Predicate</h2>
+                <div class="incident" style="font-size:0.54em;margin:8px auto;">
+                    <span class="datum">2026-07-01</span>
+                    Zwei parallel laufende <code>docker build</code> haben WSL per OOM-Kill beendet. Der <code>/build</code>-Skill baut zwar sequenziell &mdash; aber ein beiläufig getipptes <code>docker build</code> umgeht den Skill.
+                    <span class="lehre">PreToolUse-Hook <code>block-parallel-docker-build.py</code> blockt einen zweiten Build, solange ein anderer läuft. Der Skill ist die Bitte, der Hook ist das Netz darunter.</span>
+                </div>
+                <div class="incident" style="font-size:0.54em;margin:8px auto;">
+                    <span class="datum">2026-07-01</span>
+                    Derselbe Hook-Ansatz produzierte einen Fehlalarm: ein <code>git commit -m "…docker build…"</code> wurde geblockt, weil die Phrase im Text vorkam.
+                    <span class="lehre">Der Hook prüft seither, ob <code>docker</code> der <strong>Ausführende</strong> ist (argv0), nicht ob das Wort irgendwo vorkommt.</span>
+                </div>
+                <div class="incident" style="font-size:0.54em;margin:8px auto;">
+                    <span class="datum">Produktionsschutz</span>
+                    <code>docker compose down</code> löscht auf prod das PostgreSQL-Volume. Ein pauschales Verbot hätte die <em>lokale</em> Entwicklung lahmgelegt.
+                    <span class="lehre"><code>block-prod-compose-down.py</code> blockt nur, wenn <strong>drei</strong> Bedingungen gleichzeitig zutreffen &mdash; siehe unten.</span>
+                </div>
+<div class="codeblock" style="font-size:0.38em;margin:2px auto;">
+<span class="c"># Lokales `docker compose down` bleibt erlaubt (die Dev-DB ist entbehrlich).</span><br/>
+                    is_executor      = first_token <span class="k">in</span> (<span class="s">"ssh"</span>, <span class="s">"docker"</span>, <span class="s">"docker-compose"</span>)<br/>
+                    has_compose_down = re.search(<span class="s">r"docker[-\s]+compose\s+down"</span>, low) <span class="k">is not</span> None<br/>
+                    targets_prod     = (PROD_EIP <span class="k">in</span> cmd) <span class="k">or</span> (<span class="s">"ssh "</span> <span class="k">in</span> low)<br/>
+<br/>
+<span class="k">if</span> is_executor <span class="k">and</span> has_compose_down <span class="k">and</span> targets_prod:<br/>
+                        <span class="hl">sys.exit(2)</span>  <span class="c"># Meldung nennt die erlaubte Alternative</span>
+</div>
+                <div class="merksatz bodenkasten xs"><i class="las la-balance-scale"></i> Das <strong>Predicate</strong> ist die Bedingung, die entscheidet &mdash; hier drei Prüfungen mit UND verknüpft, damit lokales Dev erlaubt bleibt.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-user-check icon-large"></i> Was ein Hook <em>nicht</em> kann</h2>
+                <div class="lead"><p>Der vierte Hook härtet die RFC-Status-Gates aus Modul 5: behauptet ein RFC den Status <em>Accepted / In Progress / Done</em>, muss das Beweis-Artefakt im Dokument stehen.</p></div>
+<div class="codeblock" style="font-size:0.46em;max-width:82%;">
+<span class="c">"""Was der Hook KANN (Mechanik/Evidenz):</span><br/>
+<span class="c">  - </span><span class="k">Struktur-Lint</span><span class="c"> (Pflichtfelder vollstaendig)</span><br/>
+<span class="c">  - </span><span class="k">Accepted / In Review</span><span class="c"> -&gt; Analyse-Review-Notiz (+ Datum) vorhanden?</span><br/>
+<span class="c">  - </span><span class="k">In Progress</span><span class="c"> -&gt; Design-Freigabe-Haken `- [x]` (oder Skip-Begruendung)?</span><br/>
+<span class="c">  - </span><span class="k">Done</span><span class="c"> -&gt; Closeout-Notiz (+ Datum) vorhanden?</span><br/>
+<span class="hl">Was er NICHT kann:</span><span class="c"> das *Urteil* des Reviews ersetzen — das bleibt der</span><br/>
+<span class="c">architecture-reviewer-Subagent. Der Hook prueft nur, DASS der Review</span><br/>
+<span class="c">dokumentiert ist, nicht ob er gut war."""</span>
+</div>
+<div class="layers" style="width:94%;">
+<div class="tool">Grep, Datei-Check</div><div class="lay" style="min-width:200px;padding:7px 16px;"><b>Hook</b><span>prüft Mechanik</span></div><div class="acc">Liegt der Beweis vor?</div>
+<div class="tool">Modell, Architektur-Doku</div><div class="lay" style="min-width:200px;padding:7px 16px;background:#6c5ce7;"><b>Subagent</b><span>fällt das Urteil</span></div><div class="acc" style="color:#4b3f9e;">War der Review gut?</div>
+<div class="tool">Erfahrung, Haftung</div><div class="lay" style="min-width:200px;padding:7px 16px;background:#e67e22;"><b>Mensch</b><span>trägt die Verantwortung</span></div><div class="acc" style="color:#a05512;">Geht das so raus?</div>
+</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-code-branch icon-large"></i> Autonomes Git-Handling &mdash; die CGS-Freigabetabelle</h2>
+                <table class="compact" style="font-size:0.44em;">
+                <thead><tr>
+                <th>Aktion</th>
+                <th>Freigabe</th>
+                </tr></thead>
+                <tbody>
+                <tr><td>Local builds, tests, commits</td><td><i class="las la-check-circle ok"></i> no need to ask</td></tr>
+                <tr><td><code>gh run list</code>, Log-Tails, DB-Leseabfragen, Backups</td><td><i class="las la-check-circle ok"></i> proactive OK, just announce</td></tr>
+                <tr><td><code>git push origin main</code></td><td><i class="las la-check-circle ok"></i> no need to ask &mdash; push when commits are ready</td></tr>
+                <tr><td><code>git push origin main --no-verify</code></td><td><i class="las la-exclamation-triangle warn"></i> ask first</td></tr>
+                <tr><td><code>docker compose pull &amp;&amp; up -d</code> auf prod</td><td><i class="las la-exclamation-triangle warn"></i> ALWAYS ask first</td></tr>
+                <tr><td><code>git push --force</code></td><td><i class="las la-exclamation-triangle warn"></i> ALWAYS ask first</td></tr>
+                <tr><td>Anything destructive</td><td><i class="las la-exclamation-triangle warn"></i> ALWAYS ask first</td></tr>
+                </tbody>
+                </table>
+                <div class="merksatz bodenkasten"><i class="las la-undo"></i> Die Trennlinie ist nicht „gefährlich / harmlos", sondern <strong>„reversibel / nicht reversibel"</strong>.<br>Ein Push nach main ist rückholbar.<br>Ein Deploy trifft echte Nutzer.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-lock icon-large"></i> Permissions: die Denylist</h2>
+<div class="codeblock" style="font-size:0.48em;max-width:78%;">
+<span class="k">"permissions"</span>: {<br/>
+  <span class="k">"allow"</span>: [ <span class="s">"Read(**)"</span>, <span class="s">"Write(**)"</span>, <span class="s">"Bash(**)"</span> ],<br/>
+  <span class="k">"deny"</span>: [<br/>
+    <span class="hl">"Bash(rm -rf /)"</span>,<br/>
+    <span class="hl">"Bash(git push --force *)"</span>,<br/>
+    <span class="hl">"Bash(git reset --hard*)"</span>,<br/>
+    <span class="hl">"Bash(git clean -fd*)"</span>,<br/>
+    <span class="hl">"Bash(docker compose down -v*)"</span>,<br/>
+    <span class="hl">"Bash(*DROP DATABASE*)"</span>,<br/>
+    <span class="hl">"Bash(aws rds delete-db-instance*)"</span>,<br/>
+    <span class="hl">"Bash(aws s3 rm*--recursive*)"</span>,<br/>
+    <span class="s">"Bash(npm publish*)"</span>,<br/>
+    <span class="s">"Bash(*pastebin*)"</span>, <span class="s">"Bash(*transfer.sh*)"</span>, <span class="s">"Bash(*file.io*)"</span><br/>
+  ]<br/>
+}
+                </div>
+<div class="split">
+<div>
+<h4><i class="las la-eraser"></i> Unwiederbringlich</h4>
+<p><code>reset --hard</code>, <code>clean -fd</code>,
+                        <code>compose down -v</code>, <code>DROP DATABASE</code> —
+                        alles, was <em>nicht committete</em> Arbeit oder Daten löscht.</p>
+</div>
+<div>
+<h4><i class="las la-cloud-upload-alt"></i> Exfiltration</h4>
+<p>Pastebin-Dienste stehen auf deny, damit kein Code oder Secret
+                        „mal eben zum Teilen" das Haus verlässt. (Modul 9)</p>
+</div>
+</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-comment-dots icon-large"></i> Commit-Konvention als Skill</h2>
+<div class="codeblock" style="font-size:0.48em;max-width:80%;">
+<span class="c">---</span><br/>
+<span class="k">name:</span> <span class="s">commit</span><br/>
+<span class="k">description:</span> <span class="s">Create git commits following cgsit-finance project conventions.</span><br/>
+  <span class="s">Use when the user asks to commit changes.</span><br/>
+<span class="k">disable-model-invocation:</span> <span class="s">true</span><br/>
+<span class="k">user-invocable:</span> <span class="s">true</span><br/>
+<span class="k">allowed-tools:</span> <span class="s">Bash(git *)</span><br/>
+<span class="k">argument-hint:</span> <span class="s">[message or "push"]</span><br/>
+<span class="c">---</span><br/>
+<br/>
+<span class="k">## Rules</span><br/>
+- <span class="hl">**NEVER**</span> add "Co-Authored-By" lines<br/>
+- <span class="hl">**NEVER**</span> add "Generated by" or similar AI attribution<br/>
+- Commit message format: `module: short description`<br/>
+- Use imperative mood (add, fix, update, remove — not added, fixed)
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-signature"></i> <code>disable-model-invocation: true</code> &mdash; der Agent darf committen, wenn man ihn schickt.<br>Er kommt nicht <strong>von selbst</strong> auf die Idee, mitten in einer Analyse Historie zu schreiben.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-sitemap icon-large"></i> MCP: das Vokabular</h2>
+                <div class="cards">
+                    <div class="card"><h4><i class="las la-desktop"></i>Client</h4><p>Die Anwendung, in der das Modell läuft &mdash; hier: Claude Code. Sie verbindet sich zu Servern.</p></div>
+                    <div class="card"><h4><i class="las la-server"></i>Server</h4><p>Ein Prozess, der Fähigkeiten anbietet. Lokal gestartet oder remote erreichbar.</p></div>
+                    <div class="card"><h4><i class="las la-tools"></i>Tools</h4><p>Aufrufbare Funktionen mit Parametern &mdash; das, was der Agent tatsächlich <em>ausführt</em>.</p></div>
+                    <div class="card"><h4><i class="las la-file-alt"></i>Resources</h4><p>Lesbare Inhalte, die der Server bereitstellt &mdash; Dokumente, Datensätze, Zustände.</p></div>
+                    <div class="card"><h4><i class="las la-comment"></i>Prompts</h4><p>Vom Server mitgelieferte Vorlagen, die der Nutzer auswählen kann.</p></div>
+                    <div class="card"><h4><i class="las la-link"></i>Connectors</h4><p>Fertige, gehostete Anbindungen an Dienste &mdash; MCP als Produkt statt als Selbstbau.</p></div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-usb"></i> MCP ist ein <strong>offenes Protokoll</strong>: ein Server, den ihr einmal baut, funktioniert an jedem Client, der MCP spricht &mdash; nicht nur an diesem.</div>
+                <div class="stamp">checked am 2026-07-21 gegen Doku</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-file-code icon-large"></i> Ein MCP-Server in der Praxis</h2>
+<div class="codeblock" style="font-size:0.48em;max-width:80%;">
+<span class="c">// cgsit-finance/.mcp.json</span><br/>
+{<br/>
+  <span class="k">"mcpServers"</span>: {<br/>
+    <span class="k">"angular"</span>: {<br/>
+      <span class="k">"command"</span>: <span class="s">"npx"</span>,<br/>
+      <span class="k">"args"</span>: [<span class="s">"-p"</span>, <span class="s">"@angular/cli"</span>, <span class="s">"ng"</span>, <span class="s">"mcp"</span>],<br/>
+      <span class="k">"cwd"</span>: <span class="s">"…/cgsit-finance-web"</span><br/>
+    }<br/>
+  }<br/>
+}
+                </div>
+<div class="codeblock" style="font-size:0.48em;max-width:80%;">
+<span class="c">// .claude/settings.local.json — Aktivierung ist ein SEPARATER Schritt</span><br/>
+<span class="k">"enableAllProjectMcpServers"</span>: <span class="s">true</span>,<br/>
+<span class="k">"enabledMcpjsonServers"</span>: [ <span class="s">"angular"</span> ]
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-toggle-on"></i> <code>.mcp.json</code> ist eine <strong>Angebotsliste</strong>, keine Einschaltliste.<br>Konfiguriert heißt nicht aktiv &mdash; und im Repo eingecheckt heißt: das ganze Team bekommt dieselbe Angebotsliste (Modul 10).</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-balance-scale icon-large"></i> MCP vs. CLI: Token Overhead</h2>
+                <div class="lead"><p>Jeder aktive MCP-Server lädt seine <strong>Tool-Definitionen in den Kontext</strong> &mdash; das kostet, <em>bevor</em> irgendetwas passiert, und in <em>jeder</em> Runde erneut (Modul 1: alles wird neu geschickt).</p></div>
+                <div class="split">
+                    <div class="neg">
+                        <h4><i class="las la-weight-hanging"></i> MCP-Server</h4>
+                        <p>Dauerhafte Kontextmiete für alle Tools, auch die nie benutzten. Zahlt sich aus bei Wissen, das der Agent sonst nicht hat.</p>
+                    </div>
+                    <div class="pos">
+                        <h4><i class="las la-terminal"></i> CLI</h4>
+                        <p>Kostet nur bei Benutzung. Der Agent kann ohnehin <code>Bash</code> &mdash; und <code>--help</code> lesen.</p>
+                    </div>
+                </div>
+                <div class="incident">
+                    <span class="datum">Beleg aus dem Repo</span>
+                    Für GitHub gibt es in <code>cgsit-finance</code> bewusst <strong>keinen</strong> MCP-Server &mdash; es läuft komplett über die <code>gh</code>-CLI: <code>gh issue create</code> im <code>rfcs</code>-Skill, <code>gh run list</code>/<code>watch</code> in <code>build</code>, <code>ship</code>, <code>deploy</code>.
+                    <span class="lehre">Wo eine CLI dasselbe kann, ist sie meist billiger &mdash; und man kann sie im Skill eng zuschneiden.</span>
+                </div>
+                <div class="merksatz bodenkasten neutral sm"><i class="las la-graduation-cap"></i> <strong>Vertiefung:</strong> ein eigenes MCP-Deck behandelt Konzepte, Server verwenden, einen <strong>eigenen Server bauen</strong> (Quarkus) und die Abgrenzung zur CLI &mdash; <a href="../modul-08b-mcp/">Modul 8 · MCP im Detail</a>.</div>
+            </section>
+
+            <section>
+                <h2><i class="las la-unlock icon-large"></i> Open Source &amp; Vendor Lock-in</h2>
+                <div class="split">
+                    <div class="pos">
+                        <h4><i class="las la-suitcase"></i> Portabel</h4>
+                        <p>RFCs und Specs als Markdown · Architektur- und Domänen-Doku · Tests und Build · CI-Pipeline · Commit- und Review-Konventionen · MCP-Server (offenes Protokoll) · die Arbeitsweise selbst</p>
+                    </div>
+                    <div class="neg">
+                        <h4><i class="las la-plug"></i> Toolspezifisch</h4>
+                        <p>Skill-Format inkl. Frontmatter-Feldern · Hook-Events und Registrierung · <code>settings.json</code>-Keys und Permission-Syntax · Rule-Autoloading per Glob · Slash-Command-Ablage</p>
+                    </div>
+                </div>
+                <div class="merksatz"><i class="las la-anchor"></i> Die <strong>Wertschöpfung</strong> steckt in den portablen Artefakten.<br>Toolspezifisch ist nur die <em>Verdrahtung</em> &mdash; und die ist in ein bis zwei Tagen neu gelegt.</div>
+<p class="small muted">Prüffrage fürs eigene Repo: Wenn morgen ein anderes Werkzeug käme — was wäre weg, und was bliebe?</p>
+            </section>
+
+            <section>
+                <h2><i class="las la-flag-checkered icon-large"></i> Modul 8 in fünf Sätzen</h2>
+                <div class="steps">
+                    <div class="step"><span class="num">1</span><span class="what"><strong>Skills</strong> sind Markdown mit Frontmatter &mdash; die <code>description</code> ist das Interface, <code>allowed-tools</code> die Allowlist, der Help-Pfad die Bremse.</span></div>
+                    <div class="step"><span class="num">2</span><span class="what"><strong>Ein Skill pro Phase</strong>, gebaut nach dem dritten manuellen Durchlauf &mdash; nicht vorher.</span></div>
+                    <div class="step"><span class="num">3</span><span class="what"><strong>Rules</strong> laden sich per Glob selbst &mdash; und schweigen, wenn der Glob nicht passt.</span></div>
+                    <div class="step"><span class="num">4</span><span class="what"><strong>Hooks</strong> sind das einzige deterministische Primitiv: exit 0 erlaubt, exit 2 blockt oder mahnt, jeder Fehler endet <em>fail open</em>. Gezielt, nicht pauschal.</span></div>
+                    <div class="step"><span class="num">5</span><span class="what"><strong>Autonomie nach Reversibilität</strong> vergeben: Push autonom, Deploy mit Gate, Unwiederbringliches auf <code>deny</code>.</span></div>
+                </div>
+                <div class="merksatz bodenkasten"><i class="las la-key"></i> Alles Gebaute ist nur so viel wert, wie es im Repo steht &mdash; versioniert, reviewbar, für alle (Modul 10).</div>
+            </section>
+
+            <section id="s-uebung">
+                <h2><i class="las la-dumbbell icon-large"></i> Übung 8 &mdash; Skill und Hook bauen</h2>
+<div class="uebung">
+<h3><i class="las la-tasks"></i> Aufgabe</h3>
+<p><strong>1. Skill:</strong> Baut in <code>seminar-api</code> einen eigenen Skill
+                    unter <code>.claude/skills/&lt;name&gt;/SKILL.md</code> mit Frontmatter
+                    (<code>name</code>, <code>description</code>, <code>allowed-tools</code>,
+                    <code>argument-hint</code>) und einem Help-Pfad, der nichts tut.
+                    Vorschlag: <code>/review-slice</code> — prüft den aktuellen Diff gegen
+                    eure Konventionen und meldet Findings nach Schweregrad.</p>
+<p style="margin-top:8px;"><strong>2. Hook:</strong> Registriert einen
+                    <code>PostToolUse</code>-Hook auf <code>Edit|Write</code>, der eine einzige
+                    projektspezifische Regel per Grep prüft — z. B.
+                    <code>System.out.println</code> in <code>*.java</code> oder ein fehlender
+                    <code>@Transactional</code>. <code>exit 0</code> wenn sauber,
+                    <code>exit 2</code> mit einer Meldung, die den <em>richtigen</em> Weg nennt.
+                    Fail open bei jedem Fehler.</p>
+<div class="ziel">
+<strong>Verifizierbares Ergebnis:</strong> Beide greifen nachweislich —
+                        der <strong>Skill wird aufgerufen</strong> (per <code>/name</code> und einmal
+                        vom Modell selbst, nur über die <code>description</code>), und der
+                        <strong>Hook meldet sich sichtbar bei einem Edit</strong>, der die Regel
+                        verletzt — und schweigt bei einem, der sie einhält.
+                    </div>
+</div>
+<p class="small muted">Dauer ca. 35 Minuten · Zweiergruppen</p>
+            </section>
+
+            <section class="section-slide">
+                <h1 style="font-size: 4em;"><i class="las la-copyright"></i></h1>
+                <h2>© 2026 CGS IT Solutions GmbH</h2>
+                <p style="margin-top: 0.8em; font-size: 0.9em;">Alle Rechte vorbehalten</p>
+                <p style="margin-top: 1.2em; font-size: 0.5em; max-width: 70%; margin-left: auto; margin-right: auto; opacity: 0.75;">
+                    Diese Schulungsunterlagen sind urheberrechtlich geschützt. Vervielfältigung,
+                    Weitergabe oder kommerzielle Nutzung &mdash; auch in Auszügen &mdash; nur mit
+                    ausdrücklicher schriftlicher Genehmigung der CGS IT Solutions GmbH.
+                </p>
+                <p style="margin-top: 1.5em; font-size: 0.45em; opacity: 0.5;">
+                    cgsit-claude-training · Modul 8 &middot; v0.11.5
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="../assets/vendor/reveal.js-5.1.0/reveal.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/highlight/highlight.min.js"></script>
+    <script src="../assets/vendor/reveal.js-5.1.0/plugin/notes/notes.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true, hashOneBasedIndex: true, slideNumber: 'c/t',
+            scrollLayout: true, scrollSnap: 'proximity', scrollProgress: true,
+            width: 1280, height: 720, margin: 0.08, center: false,
+            plugins: [ RevealHighlight, RevealNotes ]
+        });
+    </script>
+<script src="../assets/js/cgs-slides.js"></script>
+</body>
+</html>
