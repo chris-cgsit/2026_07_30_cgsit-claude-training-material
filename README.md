@@ -102,10 +102,9 @@ Der Katalog liegt zusätzlich öffentlich — so wird ein Plugin im Alltag verte
 
 ## Zum Weiterarbeiten
 
-Die drei Beispiel-Repositories haben ein Eigenleben und werden dort weiter gepflegt:
+`cgs-plugin/` hat ein Eigenleben und wird dort weiter gepflegt:
 
-- <https://github.com/chris-cgsit/cgsit-claude-training-ext> — `extended-example/`
-- <https://github.com/chris-cgsit/cgsit-claude-plugins> — `cgs-plugin/`
+- <https://github.com/chris-cgsit/cgsit-claude-plugins>
 
 Was hier liegt, ist eine **Kopie vom Kursstand**. Änderungen darin gehen verloren, wenn das
 Material aktualisiert wird — arbeitet in einer eigenen Kopie oder direkt in den Repositories

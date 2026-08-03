@@ -13,7 +13,7 @@ Der Skill stammt aus `cgsit-claude-scaffold` und ist parametrisiert. Fuer dieses
 | Platzhalter | Wert | Folge |
 |---|---|---|
 | `[TICKET_SYSTEM]` | **none** | Es gibt kein Ticketsystem. Jeder Schritt, der unten mit *only if `[TICKET_SYSTEM]`* markiert ist, **entfaellt** -- ein RFC ist eine Datei plus eine Zeile in `docs/rfcs/README.md`. |
-| `[REPO_SLUG]` | `chris-cgsit/cgsit-claude-training-ext` | nur fuer Permalinks relevant |
+| `[REPO_SLUG]` | **none** | Das Projekt hat kein eigenes Repository mehr -- es liegt als Beispiel im Kurs-Repo und wird als `extended-example/` ausgeliefert. Permalinks entfallen, und ohne `[TICKET_SYSTEM]` wurden sie ohnehin nie gebraucht. |
 | `[DEFAULT_BRANCH]` | `main` | |
 | `[DEPLOY_MODEL]` | **manual** | Es gibt keine Pipeline. Ein Merge macht **nichts** live: ein RFC bleibt nach dem Merge auf *In Review* und geht erst nach einem geprueften Deploy auf *Done*. |
 | `[TEST_COMMAND]` | `mvn -o test` | das Gate vor jedem Commit |
