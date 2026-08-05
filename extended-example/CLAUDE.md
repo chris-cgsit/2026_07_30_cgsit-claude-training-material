@@ -69,6 +69,62 @@ Schritte von der Vorprüfung bis zur Formatierung, jeder mit einem Exit-Code als
 
 Was hier sonst liegt und wozu, steht in `README.md`.
 
+## Die Berechtigungen in `.claude/settings.json`
+
+Drei Listen, und die Reihenfolge entscheidet: **`deny` schlägt `ask` schlägt `allow`.** Der
+erste Treffer gewinnt, die Spezifität einer Regel ändert daran nichts. Zwei Folgen, die man
+beim ersten eigenen Regelsatz falsch erwartet:
+
+- Ein breites `deny` kann **keine Ausnahme tragen**. Wer Ausnahmen braucht, schreibt das `deny`
+  enger — oder nimmt einen Hook.
+- Ein treffendes `ask` fragt auch dann, wenn ein engeres `allow` denselben Aufruf erlaubt.
+
+**Warum `git push` auf `ask` steht und nicht auf `deny`:** Man braucht es gelegentlich wirklich.
+Ein `deny` müsste man jedes Mal herausnehmen — und irgendwann nimmt man es nicht wieder hinein.
+
+**Warum `Bash(*)` hier fehlt:** Diese Datei ist eingecheckt. Wer das Repository klont, bekommt
+sie mit. Ein `Bash(*)` im `allow` würde jedem, der es öffnet, jeden Shell-Befehl ohne Rückfrage
+erlauben.
+
+**Die Domainlisten sind zwei verschiedene Dinge:**
+
+- `WebFetch(domain:…)` im `deny` betrifft **nur das WebFetch-Werkzeug**. Gegen `curl` in einem
+  Bash-Befehl wirkt es nicht — die Doku sagt das ausdrücklich.
+- `sandbox.network.deniedDomains` betrifft **jeden Prozess** in der Sandbox, also auch `curl`,
+  `wget` und jedes Kind eines Befehls.
+
+Die gesperrten Ziele sind Webhook-Fänger, Tunnel, Paste-Dienste und URL-Kürzer — die üblichen
+Endpunkte einer Exfiltration nach einer Indirect Prompt Injection. Sie stehen auf **keiner**
+Malware-Liste, weil es legitime Dienste sind; die eingebaute Prüfung von Claude Code fängt sie
+deshalb nicht.
+
+Die Kürzer sind der eigene Fall: Eine Domainregel prüft den **Hostnamen**, nicht das Ziel
+dahinter. Ein `bit.ly`-Link hängt damit jede Allowlist aus.
+
+### Die Sandbox steht hier, ist aber aus
+
+`sandbox.enabled` ist `false`. Der Block zeigt die Form, ohne dass hier etwas anspringt:
+
+- **Sie braucht einen nicht-privilegierten Benutzer.** Als root schlägt die seccomp-Stufe an
+  ihrem verschachtelten User-Namespace fehl — und dann bricht **jeder** Bash-Befehl ab, statt
+  wie dokumentiert ungesandboxt weiterzulaufen. In einem Container ein toter Arbeitsplatz.
+- **Zwei Schalter wirken aus dieser Datei ohnehin nicht.** `strictAllowlist` und
+  `filesystem.disabled` werden aus einer Projekt-`settings.json` **nicht gelesen**, nur aus den
+  Benutzer- oder Managed-Settings. Das ist Absicht: Ein geklontes fremdes Repository darf die
+  Grenze nicht lockern. Deshalb stehen sie hier **nicht** drin.
+- `allowedDomains` dagegen werden über alle Ebenen **verkettet** — ein Projekt darf ergänzen,
+  nicht ersetzen.
+
+### Wenn ihr die Datei ändert
+
+`settings.json` verträgt **keine Kommentare**. Ein `//` macht sie ungültig, und dann gilt
+**keine einzige** Einstellung daraus — auch die Hooks nicht. Es scheitert **still**, ohne
+Fehlermeldung beim Start. Nach jeder Änderung:
+
+```bash
+jq -e . .claude/settings.json
+```
+
 ## Zwei Dinge, die man wissen muss
 
 **Claude Code in *diesem* Verzeichnis starten.** Hooks aus `.claude/settings.json` werden aus
